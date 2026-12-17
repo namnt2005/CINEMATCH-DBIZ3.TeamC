@@ -1551,5 +1551,7 @@
   "glossary.error.term": "Mỗi thuật ngữ 1–120 ký tự.",
   "glossary.error.exists": "Thuật ngữ này đã có.",
   "glossary.error.limit": "Tối đa 200 thuật ngữ cho mỗi dự án.",
-  "dashboard.nav.drafts": "Nháp song ngữ"
+  "dashboard.nav.drafts": "Nháp song ngữ",
+  "precheck.min_words": "Cần ít nhất 20 từ (còn thiếu {n})",
+  "precheck.method.keywords_limit": "Chế độ từ khoá chỉ tìm đúng các từ trong bộ quy tắc và có thể bỏ sót cách diễn tả khác."
 }

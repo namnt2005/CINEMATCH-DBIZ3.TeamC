@@ -1551,5 +1551,7 @@
   "glossary.error.term": "Each term needs 1 to 120 characters.",
   "glossary.error.exists": "This term is already in the glossary.",
   "glossary.error.limit": "At most 200 terms per project.",
-  "dashboard.nav.drafts": "Bilingual drafts"
+  "dashboard.nav.drafts": "Bilingual drafts",
+  "precheck.min_words": "At least 20 words needed ({n} missing)",
+  "precheck.method.keywords_limit": "Keyword mode looks only for the exact words in the rule set and may miss other ways of saying the same thing."
 }

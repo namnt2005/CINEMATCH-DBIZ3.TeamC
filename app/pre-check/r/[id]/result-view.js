@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useT } from '../../../../lib/i18n/client.js';
 import { countWords } from '../../../../lib/content-check/words.js';
-import { highlightSegments, resultMessage, methodLineKey, resultFromStored, sessionKey } from '../../../../lib/content-check/view.js';
+import { highlightSegments, resultMessage, methodLineKey, keywordLimitKey, resultFromStored, sessionKey } from '../../../../lib/content-check/view.js';
 import { LEVELS } from '../../../../lib/content-check/attention.js';
 import FindingCard from '../../finding-card.js';
 
@@ -26,6 +26,7 @@ export default function ResultView({ stored, signedIn, projects }) {
   const answer = copy && copy.brief_id === stored.brief_id ? copy : { ...stored, state: stored.findings.length ? 'findings' : stored.attention_level ? 'none' : 'could_not_check' };
   const line = resultMessage(answer);
   const method = methodLineKey(answer);
+  const limit = keywordLimitKey(answer);
 
   async function save() {
     const findings = (copy?.findings || []).map(f => ({ rule_code: f.rule_code, quoted_text: f.quoted_text }));
@@ -43,6 +44,7 @@ export default function ResultView({ stored, signedIn, projects }) {
         <h1 style={{ fontSize: '1.6rem', margin: 0, color: C.navy }}>{t('precheck.result.title')}</h1>
         <p style={{ margin: '0.375rem 0 0', color: C.muted }}>{t('precheck.result.details', { date: vnDate(stored.created_at), version: stored.rule_version, words: result.text ? countWords(result.text) : '—', lang: t(`precheck.lang.${stored.lang}`) })}</p>
         {method ? <p style={{ margin: '0.25rem 0 0', fontSize: '0.875rem', color: C.amber }}>{t(method)}</p> : null}
+        {limit ? <p style={{ margin: '0.25rem 0 0', fontSize: '0.875rem', color: C.muted }}>{t(limit)}</p> : null}
       </header>
       <section style={box} aria-labelledby="level">
         <h2 id="level" style={{ fontSize: '1rem', margin: '0 0 0.5rem' }}>{t('precheck.level.label')}</h2>
