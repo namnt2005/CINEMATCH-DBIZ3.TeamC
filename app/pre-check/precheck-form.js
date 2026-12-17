@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useT } from '../../lib/i18n/client.js';
 import { countWords, MAX_WORDS, FLAG_KEYS, FLAG_VALUES } from '../../lib/content-check/words.js';
-import { canCheck, consentVisible, sessionKey } from '../../lib/content-check/view.js';
+import { canCheck, consentVisible, sessionKey, minWordsHint } from '../../lib/content-check/view.js';
 
 const C = { navy: '#0f2d52', blue: '#2563eb', muted: '#6b7280', border: '#e5e7eb', red: '#b91c1c', green: '#166534' };
 const box = { border: `1px solid ${C.border}`, borderRadius: '0.75rem', padding: '1rem', background: '#fff' };
@@ -27,6 +27,7 @@ export default function PrecheckForm({ basis }) {
   const [error, setError] = useState(null);
   const abort = useRef(null);
   const words = countWords(text);
+  const hint = minWordsHint(text);
 
   // SC-48 *Edit summary and re-check* brings the previous text back (kept in this browser only)
   useEffect(() => {
@@ -94,9 +95,10 @@ export default function PrecheckForm({ basis }) {
             <label style={{ fontSize: '0.875rem' }}><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> {t('precheck.consent')}</label>
           ) : null}
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-            <button type="submit" disabled={!canCheck(text) || busy} style={{ ...button, opacity: !canCheck(text) || busy ? 0.6 : 1 }}>{busy ? t('precheck.checking') : t('precheck.submit')}</button>
+            <button type="submit" aria-describedby={hint ? 'precheck-min-words' : undefined} disabled={!canCheck(text) || busy} style={{ ...button, opacity: !canCheck(text) || busy ? 0.6 : 1 }}>{busy ? t('precheck.checking') : t('precheck.submit')}</button>
             {busy ? <button type="button" onClick={() => { abort.current?.abort(); setBusy(false); }} style={{ ...button, background: '#fff', color: C.navy, border: `1px solid ${C.border}` }}>{t('precheck.cancel')}</button> : null}
           </div>
+          {hint ? <p id="precheck-min-words" style={{ margin: 0, fontSize: '0.8125rem', color: C.muted }}>{t(hint.key, hint.vars)}</p> : null}
           {error ? <p role="alert" style={{ margin: 0, color: C.red }}>{error}</p> : null}
           <p style={{ margin: 0, fontSize: '0.8125rem', color: C.muted }}>{t('precheck.privacy')}</p>
           <p style={{ margin: 0, fontSize: '0.8125rem', color: C.muted }}>{t('precheck.disclaimer')}</p>
