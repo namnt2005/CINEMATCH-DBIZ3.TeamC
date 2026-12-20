@@ -1,0 +1,57 @@
+/* Background: the screen frames show sage; the library component fills color/sand (X-19, CẦN XÁC NHẬN) */
+.footer {
+  margin-top: var(--space-48);
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-sage);
+  color: var(--color-navy);
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-16);
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-24) var(--content-gutter) var(--space-32);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-body);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  color: var(--color-navy);
+  font-size: var(--fs-control);
+  text-decoration: none;
+}
+
+.link:hover { text-decoration: underline; text-underline-offset: var(--underline-offset); }
+
+@media (min-width: 768px) {
+  .inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--footer-height);
+    padding-top: var(--space-24);
+    padding-bottom: var(--space-24);
+  }
+
+  .list {
+    display: flex;
+    column-gap: var(--space-48);
+  }
+}

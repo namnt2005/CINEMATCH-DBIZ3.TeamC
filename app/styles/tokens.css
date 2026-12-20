@@ -1,0 +1,135 @@
+/*
+ * CINEMATCH Light v4 design tokens (docs/design/integration-plan.md §1, docs/design/figma-tokens.md).
+ * The only file in app/ that may hold colour literals or a font-family (npm run check:ui, rules U1 and U4).
+ * Source of each value: the Figma variable or style named in the comment.
+ *
+ * Breakpoints (CSS variables cannot be used inside @media, so the values are written out where needed):
+ *   mobile  < 768 px     tablet 768–1279 px     desktop >= 1280 px
+ */
+:root {
+  /* Colour — collection "CINEMATCH / Light v4" */
+  --color-ivory: #FAF8F4;   /* color/ivory: page background */
+  --color-paper: #FFFFFF;   /* color/paper: cards, inputs, filters */
+  --color-navy: #0C3044;    /* color/navy: headings, names, text on gold */
+  --color-body: #344B58;    /* color/body: reading text */
+  --color-muted: #5D6B72;   /* color/muted: province, dates, secondary text */
+  --color-border: #DDDCD4;  /* color/border (Light v4): borders, dividers */
+  --color-teal: #147A74;    /* color/teal: links, focus, selected item */
+  --color-gold: #E9B95F;    /* color/gold: primary call to action */
+  --color-sage: #EAF2EC;    /* color/sage: verified, light information */
+  --color-sand: #F4EDDF;    /* color/sand: footer, notes, disabled */
+  --color-success: #176D4D; /* color/success */
+  --color-warning: #875A0C; /* color/warning */
+  --color-danger: #AD3F3E;  /* color/danger */
+
+  /* Derived colours — NO Figma variable, proposed in integration-plan.md §1.1 (CẦN XÁC NHẬN) */
+  --color-success-tint: color-mix(in srgb, var(--color-success) 9%, var(--color-paper));
+  --color-warning-tint: color-mix(in srgb, var(--color-warning) 9%, var(--color-paper));
+  --color-danger-tint: color-mix(in srgb, var(--color-danger) 8%, var(--color-paper));
+  --color-info-tint: var(--color-sage);
+  --color-overlay: rgb(12 48 68 / 0.45);                 /* behind a dialog: navy at 45 % */
+  --color-on-dark: var(--color-ivory);                   /* text and strokes on navy (FullInverse logo) */
+  /* Form-control outline: color/border (#DDDCD4) has 1.4:1 on paper, below the 3:1 of WCAG 1.4.11,
+     so editable fields use the muted colour (4.7:1). CẦN XÁC NHẬN with the designer. */
+  --color-control-border: var(--color-muted);
+
+  /* Font — loaded by next/font/google in app/layout.js (--font-inter, --font-noto-serif) */
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-noto-serif), "Noto Serif", Georgia, "Times New Roman", serif;
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  --lh-serif: 1.25;  /* every serif style of Light v4 */
+  --lh-sans: 1.5;    /* every sans style of Light v4 */
+
+  /* Type sizes — mobile first (390, also used at 360); tablet and desktop below */
+  --fs-page-title: 30px;    /* serif/bold/30 · 36 · 44 */
+  --fs-section-title: 24px; /* serif/bold/24 */
+  --fs-card-title: 22px;    /* serif/bold/22 */
+  --fs-step-number: 36px;   /* serif/bold/36, Journey Step only */
+  --fs-body: 15px;          /* sans/regular/15 · 16 */
+  --fs-lead: 17px;          /* lead paragraph under a page title (SC-01: 18 at 1440) */
+  --fs-control: 14px;       /* sans/regular/14, sans/bold/14 */
+  --fs-small: 13px;         /* sans/regular/13 */
+  --fs-caption: 12px;       /* sans/regular/12, sans/bold/12 */
+  --fs-micro: 11px;         /* sans/bold/11 */
+
+  /* Spacing — dimension/0 … dimension/80 */
+  --space-0: 0;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+
+  /* Radius, border, shadow */
+  --radius-control: 8px;   /* dimension/8: buttons, inputs, dropdown, Uncertainty Item */
+  --radius-card: 12px;     /* dimension/12: cards, badges, gallery, contact gate */
+  --radius-panel: 16px;    /* dimension/16: large panels (CẦN XÁC NHẬN, X-18) */
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --rule-width: 2px;       /* gold rule of Journey Step */
+  --underline-offset: 3px; /* link underline on hover */
+  --shadow-soft: 0 5px 18px rgb(13 38 46 / 0.06);  /* effect style "Soft elevation" */
+  --icon-stroke: 1.6px;    /* raw stroke of the Icon component, colour navy */
+
+  /* Focus ring — Figma draws a teal stroke without a width; 2 px proposed (CẦN XÁC NHẬN) */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-color: var(--color-teal);
+
+  /* Sizes */
+  --control-height: 48px;   /* Button, Search Field, Filter Dropdown */
+  --badge-height: 28px;     /* Status Badge */
+  --icon-size: 24px;
+  --logo-mark-small: 28px; /* logo mark in the header, measured on SC-01 */
+  --tap-target: 44px;       /* smallest touch target */
+  --button-min-width: 180px;       /* Button Size=Regular */
+  --button-min-width-small: 96px;  /* Button Size=Small */
+  --search-max-width: 640px;       /* Search Field */
+  --dropdown-width: 280px;         /* Filter Dropdown */
+  --card-compact-width: 400px;     /* Location Card Compact, Metadata Card */
+  --card-compact-height: 240px;    /* Location Card Compact */
+  --gallery-empty-height: 240px;   /* Image Gallery Empty (CẦN XÁC NHẬN: from the frame) */
+  --journey-step-height: 220px;    /* Journey Step */
+  --dialog-width: 560px;           /* confirmation dialog (CẦN XÁC NHẬN) */
+  --sidebar-width: 240px;          /* workspace navigation column at desktop (CẦN XÁC NHẬN) */
+  --footer-height: 112px;   /* Footer 1440 × 112 */
+  --header-height: 80px;    /* Responsive Header 768/390; 88 at desktop */
+  --content-max: 1200px;    /* handoff §4 (Figma grid: 1280, see X-04) */
+  --content-gutter: 16px;   /* handoff §4: 16 px side padding */
+  --measure: 70ch;          /* longest comfortable line of reading text */
+
+  /* Layers and motion — not in Figma (CẦN XÁC NHẬN) */
+  --z-header: 100;
+  --z-menu: 110;
+  --z-dialog: 200;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --fs-page-title: 36px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --fs-page-title: 44px;
+    --fs-body: 16px;
+    --fs-lead: 18px;
+    --header-height: 88px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

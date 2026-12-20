@@ -1,0 +1,37 @@
+.step {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  min-height: var(--journey-step-height);
+  padding: var(--space-20);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+
+.rule {
+  width: var(--space-32);
+  height: var(--rule-width);
+  background: var(--color-gold);
+}
+
+.number {
+  font-family: var(--font-serif);
+  font-size: var(--fs-step-number);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-serif);
+  color: var(--color-navy);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-navy);
+}
+
+.body {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-body);
+}

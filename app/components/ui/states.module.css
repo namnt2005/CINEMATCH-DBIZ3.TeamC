@@ -1,0 +1,55 @@
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-8);
+  padding: var(--space-32) var(--space-24);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-navy);
+  text-align: center;
+}
+
+.error { border-style: solid; border-color: var(--color-danger); background: var(--color-danger-tint); }
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-card-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-serif);
+}
+
+.error .title { color: var(--color-danger); }
+
+.text {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--fs-control);
+  color: var(--color-body);
+}
+
+.action { margin-top: var(--space-8); }
+
+.loading { display: grid; gap: var(--space-12); padding: var(--space-16) 0; }
+
+.line {
+  display: block;
+  height: var(--space-16);
+  border-radius: var(--radius-control);
+  background: linear-gradient(90deg, var(--color-sand), var(--color-ivory), var(--color-sand));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.line:nth-child(3n) { width: 60%; }
+.line:nth-child(3n + 2) { width: 85%; }
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line { animation: none; }
+}

@@ -1,0 +1,122 @@
+{
+  "fileKey": "y5PnoEvUHpzoo80IiLC7zg",
+  "status": "native-verified",
+  "librarySection": "CINEMATCH / Step 4 / Light v4",
+  "screenSection": "CINEMATCH / Step 5 / Light v4",
+  "componentSets": [
+    {
+      "family": "CINEMATCH / Light v4 / Icon",
+      "setId": "19:2070",
+      "variants": 8
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Logo",
+      "setId": "19:2071",
+      "variants": 2
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Button",
+      "setId": "19:2072",
+      "variants": 24
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Search Field",
+      "setId": "19:2073",
+      "variants": 4
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Filter Dropdown",
+      "setId": "19:2074",
+      "variants": 4
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Status Badge",
+      "setId": "19:2075",
+      "variants": 3
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Location Card",
+      "setId": "19:2076",
+      "variants": 3
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Metadata Card",
+      "setId": "19:2077",
+      "variants": 2
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Image Gallery",
+      "setId": "19:2078",
+      "variants": 3
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Contact Gate",
+      "setId": "19:2079",
+      "variants": 4
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Uncertainty Item",
+      "setId": "19:2080",
+      "variants": 2
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Journey Step",
+      "setId": "19:2081",
+      "variants": 1
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Header",
+      "setId": "19:2082",
+      "variants": 2
+    },
+    {
+      "family": "CINEMATCH / Light v4 / Footer",
+      "setId": "19:2083",
+      "variants": 1
+    }
+  ],
+  "frames": [
+    {
+      "id": "19:2085",
+      "name": "SC-14 / Desktop / 1440",
+      "width": 1440,
+      "height": 1320,
+      "counts": {
+        "INSTANCE": 23,
+        "FRAME": 25,
+        "VECTOR": 26,
+        "TEXT": 46,
+        "GROUP": 9
+      },
+      "broken": 0
+    },
+    {
+      "id": "19:2216",
+      "name": "SC-16 / Desktop / 1440",
+      "width": 1440,
+      "height": 1552,
+      "counts": {
+        "INSTANCE": 17,
+        "FRAME": 26,
+        "VECTOR": 19,
+        "TEXT": 58,
+        "GROUP": 5
+      },
+      "broken": 0
+    },
+    {
+      "id": "19:2344",
+      "name": "SC-01 / Desktop / 1440",
+      "width": 1440,
+      "height": 1512,
+      "counts": {
+        "INSTANCE": 19,
+        "FRAME": 18,
+        "VECTOR": 15,
+        "TEXT": 47,
+        "GROUP": 3
+      },
+      "broken": 0
+    }
+  ]
+}

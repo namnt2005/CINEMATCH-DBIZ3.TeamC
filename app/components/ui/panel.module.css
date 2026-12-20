@@ -1,0 +1,21 @@
+.panel {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-body);
+  min-width: 0;
+}
+
+.sage { background: var(--color-sage); border-color: var(--color-sage); }
+.sand { background: var(--color-sand); border-color: var(--color-sand); }
+
+.pad-none { padding: 0; }
+.pad-regular { padding: var(--space-16); }
+.pad-large { padding: var(--space-24); }
+
+.elevated { box-shadow: var(--shadow-soft); }
+
+@media (min-width: 1280px) {
+  .pad-regular { padding: var(--space-20); }
+  .pad-large { padding: var(--space-32); }
+}

@@ -1,0 +1,23 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--badge-height);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-card);
+  font-size: var(--fs-caption);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-sans);
+  white-space: nowrap;
+}
+
+.dot {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+
+.open { background: var(--color-sage); color: var(--color-success); }
+.survey_in_progress { background: var(--color-sand); color: var(--color-warning); }
+.paused { background: var(--color-sand); color: var(--color-danger); }

@@ -1,0 +1,83 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: var(--control-height);
+  min-width: var(--button-min-width);
+  padding: 0 var(--space-24);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
+  font-size: var(--fs-control);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-sans);
+  color: var(--color-navy);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.small {
+  min-width: var(--button-min-width-small);
+  padding: 0 var(--space-16);
+}
+
+.full {
+  width: 100%;
+}
+
+.label {
+  overflow-wrap: anywhere;
+}
+
+.primary { background: var(--color-gold); border-color: var(--color-gold); }
+.secondary { background: var(--color-sage); border-color: var(--color-sage); }
+.outline { background: var(--color-paper); border-color: var(--color-border); }
+
+.text {
+  min-width: 0;
+  padding: 0 var(--space-8);
+  background: transparent;
+  font-weight: var(--font-weight-regular);
+}
+
+.button:hover:not(:disabled):not([aria-disabled="true"]) {
+  box-shadow: var(--shadow-soft);
+}
+
+.text:hover:not(:disabled):not([aria-disabled="true"]) {
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Disabled: sand background, muted text (Figma State = Disabled) */
+.button:disabled,
+.button[aria-disabled="true"] {
+  background: var(--color-sand);
+  border-color: var(--color-sand);
+  color: var(--color-muted);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.text:disabled,
+.text[aria-disabled="true"] {
+  background: transparent;
+  border-color: transparent;
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+
+@media (max-width: 767px) {
+  .button { min-width: 0; }
+}

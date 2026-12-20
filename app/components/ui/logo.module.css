@@ -1,0 +1,46 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-navy);
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+
+.mark {
+  width: var(--space-48);
+  height: var(--space-48);
+  flex: none;
+}
+
+.wordmark {
+  font-family: var(--font-serif);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--fs-card-title);
+  line-height: var(--lh-serif);
+  letter-spacing: 0;
+}
+
+/* Header size, measured on the SC-01 frames (mark about 28 px, wordmark about 17 px) */
+.small .mark {
+  width: var(--logo-mark-small);
+  height: var(--logo-mark-small);
+}
+
+.small .wordmark {
+  font-size: var(--fs-lead);
+}
+
+.frame { fill: var(--color-ivory); stroke: var(--color-navy); stroke-width: 1.8; }
+.rail { fill: none; stroke: var(--color-navy); stroke-width: var(--icon-stroke); }
+.holes { fill: none; stroke: var(--color-navy); stroke-width: 1.5; }
+.screen { fill: var(--color-teal); }
+.road { fill: none; stroke: var(--color-ivory); stroke-width: 2; }
+.clap { fill: var(--color-gold); }
+
+.inverse { color: var(--color-on-dark); }
+.inverse .frame { fill: var(--color-navy); stroke: var(--color-on-dark); }
+.inverse .rail,
+.inverse .holes { stroke: var(--color-on-dark); }
+
+a.logo:hover .wordmark { text-decoration: underline; text-underline-offset: var(--underline-offset); }

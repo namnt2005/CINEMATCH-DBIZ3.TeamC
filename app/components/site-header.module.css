@@ -1,0 +1,44 @@
+/* Parts of the site header that belong to the CINEMATCH session (notifications, account, sign-out) */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--tap-target);
+  color: var(--color-navy);
+  font-size: var(--fs-control);
+  text-decoration: none;
+}
+
+.link:hover { text-decoration: underline; text-underline-offset: var(--underline-offset); }
+
+.link[aria-current="page"] { color: var(--color-teal); font-weight: var(--font-weight-bold); }
+
+.account { font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
+
+.badge {
+  min-width: var(--space-20);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-danger);
+  color: var(--color-paper);
+  font-size: var(--fs-caption);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-sans);
+  text-align: center;
+}
+
+/* In the folded menu the buttons take the whole width */
+.login,
+.signup,
+.logout { width: 100%; }
+
+@media (min-width: 768px) {
+  .login,
+  .logout { width: auto; }
+
+  .signup { width: auto; }
+}
+
+@media (max-width: 767px) {
+  .login.login { justify-content: center; border: var(--border-width) solid var(--color-border); background: var(--color-paper); }
+}
