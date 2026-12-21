@@ -124,6 +124,7 @@ CREATE TABLE public.moderation_item (
     reason TEXT,
     decided_by UUID,
     decided_at TIMESTAMPTZ,
+    submitted_content JSONB,
     CONSTRAINT pk_moderation_item PRIMARY KEY (content_id),
     CONSTRAINT ck_moderation_item_content_type CHECK (content_type IN ('org_profile', 'location_image', 'showcase')),
     CONSTRAINT ck_moderation_item_content_status CHECK (content_status IN ('pending', 'approved', 'hidden')),
@@ -132,7 +133,9 @@ CREATE TABLE public.moderation_item (
     -- M10 §5.1 FR-001 — the target matches the content type
     CONSTRAINT ck_moderation_item_target_matches_type CHECK ((content_type = 'org_profile' AND organisation_id IS NOT NULL) OR (content_type = 'location_image' AND location_image_id IS NOT NULL) OR content_type = 'showcase'),
     -- M10 BR-002 — hiding needs a reason
-    CONSTRAINT ck_moderation_item_hidden_needs_reason CHECK (content_status <> 'hidden' OR reason IS NOT NULL)
+    CONSTRAINT ck_moderation_item_hidden_needs_reason CHECK (content_status <> 'hidden' OR reason IS NOT NULL),
+    -- M10 BR-001 — a profile item carries the submitted version, a photo item none (specs/010-m10-backoffice D1)
+    CONSTRAINT ck_moderation_item_snapshot CHECK ((content_type = 'org_profile') = (submitted_content IS NOT NULL))
 );
 
 -- AUDIT_LOG: A permanent record of one administrative action: who did what to which record, and when. (owner M10; seed file 49_audit_log.csv)

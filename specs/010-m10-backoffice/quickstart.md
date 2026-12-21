@@ -32,12 +32,39 @@ npm run build && npm run build:ci-check                                   # OK
 3. *Hide with reason* with an empty reason → *A reason is required to hide content*; nothing changes (US-1 Sc2).
 4. *Approve* → *Approved — public within one minute*; signed out, the profile shows the new text (US-1 Sc3). As admin, `/admin/audit` → one `content.approve` record with Thu Hà, the item and the time.
 5. The pending photo `cai-rang/02.jpg`: hide with a reason → the partner gets the notice with the reason; the photo is not on the location page.
+6. **SC-001 timed session (online, Nam Tran, cinematch-dev only).**
+   - With `SUPABASE_DB_URL` exported in the terminal (never in a file), run `node scripts/fixtures/moderation-20.mjs`.
+     - It refuses any database other than the linked cinematch-dev project (the same guard as `scripts/seed-supabase.mjs`).
+     - It adds 20 synthetic `pending` items: `org_profile` items for organisations with no pending item, and `location_image` items on fixture images `…/fixtures/m10/NN.jpg`. It prints their ids.
+     - Nothing is added to `data/`.
+   - Two staff members clear the 20 items; the time is recorded below (target under 15 minutes).
+   - Then run `node scripts/seed-supabase.mjs --reset` to put cinematch-dev back to the seed.
 
 ## Slice 2 — audit log (US-4)
 
 1. As admin, `/admin/audit`, person *Nguyễn Thị Thu Hà*, From 01/09/2026 To 30/09/2026 → only her September records, newest first (US-4 Sc3).
 2. In the SQL editor (secret key, Nam Tran): `UPDATE public.audit_log SET action = 'x' WHERE …` and `DELETE …` → refused *Audit records are append-only* (US-4 Sc2).
 3. As staff, `/admin/audit` → not authorised (SR-413).
+4. **SC-004, offline:** `node --import ./scripts/test-env.mjs --test tests/unit/m10-audit-trace.test.js` runs these 30 actions on the sqlite seed and expects exactly 30 new audit records, one per action:
+
+   | Module | Action code | Times |
+   |---|---|---|
+   | M3 | `location.create` | 2 |
+   | M3 | `location.update` | 3 |
+   | M3 | `location.availability` | 1 |
+   | M3 | `location.contact_verify` | 2 |
+   | M3 | `location.publish` (one is *Tràng An*) | 2 |
+   | M3 | `location.unpublish` | 1 |
+   | M2 | `rule.save` | 2 |
+   | M2 | `rule.sign`, `rule.revise`, `rule.retire` | 1 each (3) |
+   | M4 | `partner.invite`, `role.grant` | 1 each (2) |
+   | M4 | `org.verify.approve`, `org.verify.reject` | 1 each (2) |
+   | M4 | `organisation.art13_on`, `organisation.art13_off`, `organisation.deactivate` | 1 each (3) |
+   | M7 | `notice.approve`, `notice.request_changes`, `notice.reply` | 1 each (3) |
+   | M10 | `content.approve`, `content.hide`, `report.reread`, `report.export` | 1 each (4) |
+   | **Total** | | **30** |
+
+   Until slice 4 exists, the four M10 rows are `todo` and 26 records are expected.
 
 ## Slice 3 — demand index (US-2)
 

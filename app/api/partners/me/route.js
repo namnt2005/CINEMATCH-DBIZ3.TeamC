@@ -16,7 +16,11 @@ export async function GET(req) {
   }
 }
 
-/** PATCH /api/partners/me — FR-001: layers 1–3, live at once (D3); VFDA's fields are refused (SR-326). */
+/**
+ * PATCH /api/partners/me — FR-001 with M10 D1: the private layer is saved at once; the public and member-layer fields wait
+ * in the organisation's pending moderation item (BR-001). Answers { …, pending, content_id, private_saved }. VFDA's fields
+ * are refused (SR-326).
+ */
 export async function PATCH(req) {
   const session = await memberSession(req);
   if (!session) return partnerError('UNAUTHENTICATED');

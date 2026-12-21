@@ -603,6 +603,7 @@ C["MODERATION_ITEM"] = [
  ("reason","TEXT","Opt","","M10 §5.1 FR-002; M10 §5.2 BR-002 (required when hidden)",None),
  ("decided_by",ND,"not declared","FK","M10 §6","USER_ACCOUNT"),
  ("decided_at",ND,"not declared","","M10 §6",None),
+ ("submitted_content","JSONB","Opt (CHECK)","","specs/010-m10-backoffice decision D1 (11/11/2026); M10 §5.2 BR-001; M10 §3 US-1 Sc1 — the submitted public and member-layer fields of an org_profile item and its resubmission count; empty for a photo",None),
 ]
 C["AUDIT_LOG"] = [
  ("audit_log_id","UUID","system-set","PK","M10 §5.1 FR-008 (OUT)",None),

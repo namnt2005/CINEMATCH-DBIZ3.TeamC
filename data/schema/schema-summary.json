@@ -49,8 +49,8 @@
  },
  "M10": {
   "tables": 3,
-  "columns": 24,
+  "columns": 25,
   "fks": 6,
-  "checks": 7
+  "checks": 8
  }
 }
