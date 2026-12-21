@@ -325,7 +325,8 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - every new file of the slice counts 0 in U1–U5;
   - no total rises;
   - `--update` only if counts fell, with the reason in the build log.
-- [X] T039 [US1] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js.
+- [ ] T039 [US1] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js.
+  - **Not done (22/12/2026):** the [X] of 21/12/2026 was a mistake. `check:i18n` is complete and `i18n-no-hardcoded` passes, but tests/unit/m10-wording.test.js does not exist yet (T009 is open), so the wording check of this task has not run.
 - [ ] T040 [US1] Close the slice:
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 1* (offline);
   - commit (by the human);
