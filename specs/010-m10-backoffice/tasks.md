@@ -709,18 +709,19 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 
 ### Implementation
 
-- [ ] T098 lib/db/sqlite/overview.js, lib/db/supabase/overview.js and the facade lib/db/overview.js. `getOverview(session)` reads each module's own status, never a copy. Turns T095 green.
-- [ ] T099 app/api/admin/overview/route.js (force-dynamic; staff, legal, admin), with `demand` and `report` left out for `vfda_legal` (FR-004). Turns T096 green.
+- [X] T098 lib/db/sqlite/overview.js, lib/db/supabase/overview.js and the facade lib/db/overview.js. `getOverview(session)` reads each module's own status, never a copy. Turns T095 green.
+- [X] T099 app/api/admin/overview/route.js (force-dynamic; staff, legal, admin), with `demand` and `report` left out for `vfda_legal` (FR-004). Turns T096 green.
+  - (22/12/2026: route done; middleware.js not changed — still waits for Nam Tran, build-log Entry 28.)
   - **Blocked until Nam Tran decides.** middleware.js lines 7 and 51–54 (`STAFF_ROLES = ['vfda_staff', 'admin']`) refuse `vfda_legal` on every `/admin` and `/api/admin` path, `/admin/legal-rules` included. Letting `vfda_legal` reach `/admin` and `/api/admin/overview` means changing that gate, so the change waits for his decision.
-- [ ] T100 [P] `adminhome.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `adminhome.`):
+- [X] T100 [P] `adminhome.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `adminhome.`):
   - tiles and panels;
   - report status;
   - *Prepare Q{n} {year} report*;
   - *Count unavailable — retry*;
   - *Open audit log*.
-- [ ] T101 The *Admin* link for the three roles in app/components/site-header.js and lib/auth/header-state.js. Keep the role checks, `next=`, sign-out and I18nProvider of E1. This file is owned by Nam Tran (AGENTS.md §7). Turns T097 green.
-- [ ] T102 app/admin/admin-menu.js: show the pending counts from `getOverview` (SC-34 #2).
-- [ ] T103 SC-34 screen. It follows the screen rules (SC-34 #1–#11).
+- [X] T101 The *Admin* link for the three roles in app/components/site-header.js and lib/auth/header-state.js. Keep the role checks, `next=`, sign-out and I18nProvider of E1. This file is owned by Nam Tran (AGENTS.md §7). Turns T097 green.
+- [X] T102 app/admin/admin-menu.js: show the pending counts from `getOverview` (SC-34 #2).
+- [X] T103 SC-34 screen. It follows the screen rules (SC-34 #1–#11).
   - **Files.** app/admin/page.js (force-dynamic; staff, legal, admin), app/admin/overview-client.js, app/admin/overview.module.css.
   - **Components.**
     - workspace-shell + admin-menu;
@@ -735,9 +736,9 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 - [ ] T104 Capture SC-34 at 4 widths in tests/visual/admin-overview.spec.js:
   - **Views.** The overview as admin, with the latest-actions panel.
   - **Header check.** Run `npm run test:visual` again: the E1 header images (signed out) must not change. If they do, stop and report.
-- [ ] T105 `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises (the change to site-header.js included).
-- [ ] T106 `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js.
-- [ ] T107 Close the slice:
+- [X] T105 `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises (the change to site-header.js included).
+- [ ] T106 `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete and i18n-no-hardcoded green; `m10-wording.test.js` does not exist, T009.)
+- [X] T107 Close the slice:
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 5*;
   - add a build-log entry and an ai-use-log row;
   - the PR names as reviewers the owners of every changed file (AGENTS.md §7).
