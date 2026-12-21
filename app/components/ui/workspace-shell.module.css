@@ -1,0 +1,21 @@
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-24) var(--content-gutter) var(--space-48);
+}
+
+.header, .nav, .content { min-width: 0; }
+
+@media (min-width: 1280px) {
+  .shell {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    gap: var(--space-32);
+    padding-bottom: var(--space-64);
+  }
+  .header { grid-column: 1 / -1; }
+  .nav { position: sticky; top: var(--space-24); align-self: start; }
+}

@@ -1,0 +1,32 @@
+CINEMATCH — FRONTEND INTEGRATION NOTES
+Git baseline: 704524ed900305102cd383e30969a7c255e8d07d (main, checked 27 November 2026)
+Vercel: https://cinematch-dbiz-3-team-c-zdb5.vercel.app
+
+Verified live (location listing rechecked 27 November 2026): location listing, partner directory, requirements detail, and projects-to-login redirect. Authenticated project/admin pages were checked against source and contracts, not a signed-in live session. Deployment commit is not independently verified.
+
+Routing corrections
+SC-15 -> /locations/match
+SC-26 -> /projects/[id]/documents
+SC-27 -> /projects/[id]/dossier
+SC-28 -> /projects/[id]/bilingual/[docCode]
+SC-11 is the create panel on /projects?new=1. SC-24 is /requests, in the SC-25 flow.
+Staff provincial notices use /admin/notices, not the member project route.
+Preserve next= on authentication, project= on requests, segment= on document previews and docCode on bilingual actions.
+
+Existing components to restyle
+app/components/site-header.js / site-footer.js: retain role checks, language state, logout and next redirects. Keep the max-width 1200px content and 16px padding model. The compact Figma menu is a redesign: the current web header wraps links.
+app/projects/[id]/project-nav.js: Overview, Content check, Dossier, Document kit, Bilingual drafts, Countdown, Partners, Provinces, Settings. Project content uses /projects/[id]/content rather than the public /pre-check route.
+app/projects/[id]/documents/documents-client.js: retain upload-url -> signed PUT -> record sequencing, validation, role gates and refresh.
+app/projects/[id]/bilingual/[docCode]/draft-editor.js: retain autosave, per-paragraph retry, glossary, consent and rights checks.
+Do not reimplement domain services, API handlers or Supabase policies as part of a visual integration.
+
+M5 requirements
+Document kit: PDF/DOCX <=25MB; law/common/location groups; four textual states; segment preview is read-only; provincial notice copies link to SC-32 and never upload/replace; templates may be pending VFDA.
+Bilingual: source read-only, Vietnamese fields, two columns from 768px; DOCX intake <=4MB or pasted text. Paid-service consent is conditional and unchecked initially. Autosave after 2 seconds; failed saves retain local text. Only nonempty machine paragraphs can be proofread. Editing resets review. Confirm whole document is limited to a confirmed partner with both NDA acceptances. PDF watermark stays on every page, including fully proofread documents.
+Countdown email reminders/calendar export are specified but not built in this main baseline.
+
+Not implemented on main
+SC-17, SC-18, SC-34, SC-38, SC-39, SC-40, SC-41 have no matching page.js. Retain as planned design, not ready-to-wire production screens.
+
+Design/source mapping
+See integration-map.json for 44 Screen IDs with exact page paths and implemented status. Figma frame metadata uses cinematchIntegration/contract. This is integration documentation, not a claim that frontend code has been merged or deployed.

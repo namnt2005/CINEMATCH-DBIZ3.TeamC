@@ -1,0 +1,48 @@
+/* Shared look of ProjectNav and AdminNav: a row that scrolls sideways on small screens; AdminNav becomes a column
+   at desktop inside WorkspaceShell */
+.nav { min-width: 0; }
+
+.list {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  list-style: none;
+  overflow-x: auto;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-control);
+  color: var(--color-body);
+  font-size: var(--fs-control);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover { background: var(--color-sand); color: var(--color-navy); }
+
+.link[aria-current="page"] {
+  background: var(--color-sage);
+  color: var(--color-navy);
+  font-weight: var(--font-weight-bold);
+  box-shadow: inset var(--space-4) 0 0 var(--color-teal);
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+@media (min-width: 1280px) {
+  .vertical .list {
+    flex-direction: column;
+    border-bottom: 0;
+    overflow: visible;
+  }
+  .vertical .link { white-space: normal; }
+}

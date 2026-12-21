@@ -1,0 +1,357 @@
+{
+  "commit": "704524ed900305102cd383e30969a7c255e8d07d",
+  "checked": "2026-11-27",
+  "vercel": "https://cinematch-dbiz-3-team-c-zdb5.vercel.app",
+  "authenticated_live_verified": false,
+  "screens": [
+    {
+      "screen": "SC-01",
+      "spec_route": "/",
+      "route": "/",
+      "page": "app/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-01.md"
+    },
+    {
+      "screen": "SC-02",
+      "spec_route": "/start",
+      "route": "/start",
+      "page": "app/start/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-02.md"
+    },
+    {
+      "screen": "SC-03",
+      "spec_route": "/pre-check",
+      "route": "/pre-check",
+      "page": "app/pre-check/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-03.md"
+    },
+    {
+      "screen": "SC-04",
+      "spec_route": "/signup · /login",
+      "route": "/signup",
+      "page": "app/signup/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-04.md"
+    },
+    {
+      "screen": "SC-05",
+      "route": "/login",
+      "page": "app/login/page.js",
+      "implemented": true,
+      "merged_into": "SC-04 auth family"
+    },
+    {
+      "screen": "SC-06",
+      "spec_route": "/forgot-password",
+      "route": "/forgot-password",
+      "page": "app/forgot-password/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-06.md"
+    },
+    {
+      "screen": "SC-07",
+      "spec_route": "/reset-password",
+      "route": "/reset-password",
+      "page": "app/reset-password/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-07.md"
+    },
+    {
+      "screen": "SC-08",
+      "spec_route": "/account",
+      "route": "/account",
+      "page": "app/account/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-08.md"
+    },
+    {
+      "screen": "SC-09",
+      "spec_route": "/notifications",
+      "route": "/notifications",
+      "page": "app/notifications/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-09.md"
+    },
+    {
+      "screen": "SC-10",
+      "spec_route": "/projects · /projects?new=1",
+      "route": "/projects",
+      "page": "app/projects/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-10.md"
+    },
+    {
+      "screen": "SC-11",
+      "route": "/projects?new=1",
+      "page": "app/projects/page.js",
+      "implemented": true,
+      "merged_into": "SC-10"
+    },
+    {
+      "screen": "SC-12",
+      "spec_route": "/projects/[id]",
+      "route": "/projects/[id]",
+      "page": "app/projects/[id]/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-12.md"
+    },
+    {
+      "screen": "SC-13",
+      "spec_route": "/projects/[id]/settings",
+      "route": "/projects/[id]/settings",
+      "page": "app/projects/[id]/settings/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-13.md"
+    },
+    {
+      "screen": "SC-14",
+      "spec_route": "/locations",
+      "route": "/locations",
+      "page": "app/locations/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-14.md"
+    },
+    {
+      "screen": "SC-15",
+      "spec_route": "/locations/describe",
+      "route": "/locations/match",
+      "page": "app/locations/match/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-15.md"
+    },
+    {
+      "screen": "SC-16",
+      "spec_route": "/locations/[slug]",
+      "route": "/locations/[slug]",
+      "page": "app/locations/[slug]/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-16.md"
+    },
+    {
+      "screen": "SC-17",
+      "spec_route": "/locations/compare",
+      "route": "/locations/compare",
+      "page": "app/locations/compare/page.js",
+      "implemented": false,
+      "spec": "docs/screens/screen-spec-SC-17.md"
+    },
+    {
+      "screen": "SC-18",
+      "spec_route": "/provinces/[slug]",
+      "route": "/provinces/[slug]",
+      "page": "app/provinces/[slug]/page.js",
+      "implemented": false,
+      "spec": "docs/screens/screen-spec-SC-18.md"
+    },
+    {
+      "screen": "SC-19",
+      "spec_route": "/partners",
+      "route": "/partners",
+      "page": "app/partners/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-19.md"
+    },
+    {
+      "screen": "SC-20",
+      "spec_route": "/partners/[slug]",
+      "route": "/partners/[slug]",
+      "page": "app/partners/[slug]/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-20.md"
+    },
+    {
+      "screen": "SC-21",
+      "spec_route": "/partners/me",
+      "route": "/partners/me",
+      "page": "app/partners/me/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-21.md"
+    },
+    {
+      "screen": "SC-22",
+      "spec_route": "/partners/me/verify",
+      "route": "/partners/me/verify",
+      "page": "app/partners/me/verify/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-22.md"
+    },
+    {
+      "screen": "SC-23",
+      "spec_route": "/partners/[slug]/request",
+      "route": "/partners/[slug]/request",
+      "page": "app/partners/[slug]/request/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-23.md"
+    },
+    {
+      "screen": "SC-24",
+      "route": "/requests",
+      "page": "app/requests/page.js",
+      "implemented": true,
+      "merged_into": "SC-25 inbox"
+    },
+    {
+      "screen": "SC-25",
+      "spec_route": "/requests/[id]",
+      "route": "/requests/[id]",
+      "page": "app/requests/[id]/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-25.md"
+    },
+    {
+      "screen": "SC-26",
+      "spec_route": "/projects/[id]/dossier",
+      "route": "/projects/[id]/documents",
+      "page": "app/projects/[id]/documents/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-26.md"
+    },
+    {
+      "screen": "SC-27",
+      "spec_route": "/projects/[id]/dossier-check",
+      "route": "/projects/[id]/dossier",
+      "page": "app/projects/[id]/dossier/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-27.md"
+    },
+    {
+      "screen": "SC-28",
+      "spec_route": "/projects/[id]/bilingual/[doc]",
+      "route": "/projects/[id]/bilingual/[docCode]",
+      "page": "app/projects/[id]/bilingual/[docCode]/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-28.md"
+    },
+    {
+      "screen": "SC-29",
+      "spec_route": "/projects/[id]/timeline",
+      "route": "/projects/[id]/timeline",
+      "page": "app/projects/[id]/timeline/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-29.md"
+    },
+    {
+      "screen": "SC-30",
+      "spec_route": "/requirements",
+      "route": "/requirements",
+      "page": "app/requirements/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-30.md"
+    },
+    {
+      "screen": "SC-31",
+      "spec_route": "/requirements/[slug]",
+      "route": "/requirements/[slug]",
+      "page": "app/requirements/[slug]/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-31.md"
+    },
+    {
+      "screen": "SC-32",
+      "spec_route": "/projects/[id]/provinces",
+      "route": "/projects/[id]/provinces",
+      "page": "app/projects/[id]/provinces/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-32.md"
+    },
+    {
+      "screen": "SC-33",
+      "spec_route": "/consult",
+      "route": "/consult",
+      "page": "app/consult/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-33.md"
+    },
+    {
+      "screen": "SC-34",
+      "spec_route": "/admin",
+      "route": "/admin",
+      "page": "app/admin/page.js",
+      "implemented": false,
+      "spec": "docs/screens/screen-spec-SC-34.md"
+    },
+    {
+      "screen": "SC-35",
+      "spec_route": "/admin/locations",
+      "route": "/admin/locations",
+      "page": "app/admin/locations/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-35.md"
+    },
+    {
+      "screen": "SC-36",
+      "spec_route": "/admin/verification",
+      "route": "/admin/verification",
+      "page": "app/admin/verification/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-36.md"
+    },
+    {
+      "screen": "SC-37",
+      "spec_route": "/admin/legal-rules",
+      "route": "/admin/legal-rules",
+      "page": "app/admin/legal-rules/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-37.md"
+    },
+    {
+      "screen": "SC-38",
+      "spec_route": "/admin/moderation",
+      "route": "/admin/moderation",
+      "page": "app/admin/moderation/page.js",
+      "implemented": false,
+      "spec": "docs/screens/screen-spec-SC-38.md"
+    },
+    {
+      "screen": "SC-39",
+      "spec_route": "/admin/demand",
+      "route": "/admin/demand",
+      "page": "app/admin/demand/page.js",
+      "implemented": false,
+      "spec": "docs/screens/screen-spec-SC-39.md"
+    },
+    {
+      "screen": "SC-40",
+      "spec_route": "/admin/reports",
+      "route": "/admin/reports",
+      "page": "app/admin/reports/page.js",
+      "implemented": false,
+      "spec": "docs/screens/screen-spec-SC-40.md"
+    },
+    {
+      "screen": "SC-41",
+      "spec_route": "/admin/audit",
+      "route": "/admin/audit",
+      "page": "app/admin/audit/page.js",
+      "implemented": false,
+      "spec": "docs/screens/screen-spec-SC-41.md"
+    },
+    {
+      "screen": "SC-42",
+      "spec_route": "/privacy",
+      "route": "/privacy",
+      "page": "app/privacy/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-42.md"
+    },
+    {
+      "screen": "SC-43",
+      "spec_route": "/terms",
+      "route": "/terms",
+      "page": "app/terms/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-43.md"
+    },
+    {
+      "screen": "SC-48",
+      "spec_route": "/pre-check/r/[id]",
+      "route": "/pre-check/r/[id]",
+      "page": "app/pre-check/r/[id]/page.js",
+      "implemented": true,
+      "spec": "docs/screens/screen-spec-SC-48.md"
+    }
+  ]
+}

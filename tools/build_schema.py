@@ -60,6 +60,7 @@ ROW_RULES = [
   "(content_type = 'org_profile' AND organisation_id IS NOT NULL) OR (content_type = 'location_image' AND location_image_id IS NOT NULL) OR content_type = 'showcase'",
   "M10 §5.1 FR-001 — the target matches the content type"),
  ("MODERATION_ITEM", "ck_moderation_item_hidden_needs_reason", "content_status <> 'hidden' OR reason IS NOT NULL", "M10 BR-002 — hiding needs a reason"),
+ ("MODERATION_ITEM", "ck_moderation_item_snapshot", "(content_type = 'org_profile') = (submitted_content IS NOT NULL)", "M10 BR-001 — a profile item carries the submitted version, a photo item none (specs/010-m10-backoffice D1)"),
  ("QUARTERLY_REPORT", "ck_quarterly_report_period", "period_end >= period_start", "M10 §5.1 FR-003 — a period"),
  ("QUARTERLY_REPORT", "ck_quarterly_report_reread_before_export", "exported_at IS NULL OR reread_by IS NOT NULL", "M10 BR-004 — no export before a reread"),
 ]

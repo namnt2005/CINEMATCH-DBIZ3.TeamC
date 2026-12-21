@@ -357,6 +357,14 @@ def validate(S, T):
         if len(refs) != 1 or (want and refs != want):
             err.append(f"MODERATION_ITEM {r['content_id']}: needs exactly one reference matching {r['content_type']}")
         if r["content_status"] == "hidden" and not r["reason"]: err.append(f"MODERATION_ITEM {r['content_id']}: hidden without a reason (M10 BR-002)")
+        # specs/010-m10-backoffice D1: a profile item carries its submitted version (with a resubmission count), a photo none;
+        # at most one pending profile item per organisation
+        if (r["content_type"] == "org_profile") != bool(r.get("submitted_content")):
+            err.append(f"MODERATION_ITEM {r['content_id']}: submitted_content must be present exactly for org_profile (D1)")
+        elif r.get("submitted_content") and not isinstance(json.loads(r["submitted_content"]).get("resubmissions"), int):
+            err.append(f"MODERATION_ITEM {r['content_id']}: the submitted version has no resubmission count (D1)")
+    _pending = [r["organisation_id"] for r in T["MODERATION_ITEM"] if r["content_type"] == "org_profile" and r["content_status"] == "pending"]
+    if len(_pending) != len(set(_pending)): err.append("MODERATION_ITEM: more than one pending profile item for one organisation (D1)")
     # M10 BR-003: below 5 records an indicator shows no value; BR-004: no export before a reread
     for r in T["QUARTERLY_REPORT"]:
         for ind in json.loads(r["demand_index"]):

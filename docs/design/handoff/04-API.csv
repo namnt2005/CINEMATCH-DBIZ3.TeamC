@@ -1,0 +1,91 @@
+﻿Đường dẫn,HTTP method khai báo,Handler trong repo
+/api/account/deactivate,POST,app/api/account/deactivate/route.js
+/api/account,"GET, PATCH",app/api/account/route.js
+/api/admin/legal-rules/[id]/retire,POST,app/api/admin/legal-rules/[id]/retire/route.js
+/api/admin/legal-rules/[id]/revise,POST,app/api/admin/legal-rules/[id]/revise/route.js
+/api/admin/legal-rules/[id],"GET, PATCH",app/api/admin/legal-rules/[id]/route.js
+/api/admin/legal-rules/[id]/sign,POST,app/api/admin/legal-rules/[id]/sign/route.js
+/api/admin/legal-rules,"GET, POST",app/api/admin/legal-rules/route.js
+/api/admin/locations/[id]/authority-contact,PUT,app/api/admin/locations/[id]/authority-contact/route.js
+/api/admin/locations/[id]/authority-contact/verify,POST,app/api/admin/locations/[id]/authority-contact/verify/route.js
+/api/admin/locations/[id]/publish,POST,app/api/admin/locations/[id]/publish/route.js
+/api/admin/locations/[id],"GET, PUT, DELETE",app/api/admin/locations/[id]/route.js
+/api/admin/locations/[id]/unpublish,POST,app/api/admin/locations/[id]/unpublish/route.js
+/api/admin/locations,"GET, POST",app/api/admin/locations/route.js
+/api/admin/notices/[id]/review,POST,app/api/admin/notices/[id]/review/route.js
+/api/admin/notices,GET,app/api/admin/notices/route.js
+/api/admin/organisations/[id]/art13,POST,app/api/admin/organisations/[id]/art13/route.js
+/api/admin/partner-invitations,"POST, GET",app/api/admin/partner-invitations/route.js
+/api/admin/rule-set-versions,GET,app/api/admin/rule-set-versions/route.js
+/api/admin/verification/[id]/decision,POST,app/api/admin/verification/[id]/decision/route.js
+/api/admin/verification/[id]/document,GET,app/api/admin/verification/[id]/document/route.js
+/api/admin/verification,GET,app/api/admin/verification/route.js
+/api/auth/forgot-password,POST,app/api/auth/forgot-password/route.js
+/api/auth/resend-verification,POST,app/api/auth/resend-verification/route.js
+/api/auth/reset-password,POST,app/api/auth/reset-password/route.js
+/api/auth/sign-in,POST,app/api/auth/sign-in/route.js
+/api/auth/sign-out,POST,app/api/auth/sign-out/route.js
+/api/auth/sign-up,POST,app/api/auth/sign-up/route.js
+/api/consultations,"POST, GET",app/api/consultations/route.js
+/api/content-findings/[id]/review,POST,app/api/content-findings/[id]/review/route.js
+/api/dev/org-documents/[...path],"PUT, GET",app/api/dev/org-documents/[...path]/route.js
+/api/dev/project-documents/[...path],"PUT, GET",app/api/dev/project-documents/[...path]/route.js
+/api/documents/[id]/download,GET,app/api/documents/[id]/download/route.js
+/api/invitations/[member_id]/accept,POST,app/api/invitations/[member_id]/accept/route.js
+/api/invitations,GET,app/api/invitations/route.js
+/api/locations/[slug]/authority-contact,GET,app/api/locations/[slug]/authority-contact/route.js
+/api/locations/[slug],GET,app/api/locations/[slug]/route.js
+/api/locations/extract-scene,POST,app/api/locations/extract-scene/route.js
+/api/locations/search,GET,app/api/locations/search/route.js
+/api/notices/[id]/download,POST,app/api/notices/[id]/download/route.js
+/api/notices/[id]/letter,GET,app/api/notices/[id]/letter/route.js
+/api/notices/[id]/reply,POST,app/api/notices/[id]/reply/route.js
+/api/notices/[id]/submit,POST,app/api/notices/[id]/submit/route.js
+/api/notifications/read,POST,app/api/notifications/read/route.js
+/api/notifications,GET,app/api/notifications/route.js
+/api/partner-invitations/[code]/accept,POST,app/api/partner-invitations/[code]/accept/route.js
+/api/partner-invitations/[code],GET,app/api/partner-invitations/[code]/route.js
+/api/partners/[slug],GET,app/api/partners/[slug]/route.js
+/api/partners/me/deactivate,POST,app/api/partners/me/deactivate/route.js
+/api/partners/me,"GET, PATCH",app/api/partners/me/route.js
+/api/partners/me/verification/[id]/document,GET,app/api/partners/me/verification/[id]/document/route.js
+/api/partners/me/verification,"GET, POST",app/api/partners/me/verification/route.js
+/api/partners/me/verification/upload,POST,app/api/partners/me/verification/upload/route.js
+/api/partners,GET,app/api/partners/route.js
+/api/precheck/[id],GET,app/api/precheck/[id]/route.js
+/api/precheck/basis,GET,app/api/precheck/basis/route.js
+/api/precheck,POST,app/api/precheck/route.js
+/api/projects/[id]/archive,POST,app/api/projects/[id]/archive/route.js
+/api/projects/[id]/content-checks/latest,GET,app/api/projects/[id]/content-checks/latest/route.js
+/api/projects/[id]/content-checks,POST,app/api/projects/[id]/content-checks/route.js
+/api/projects/[id]/countdown,GET,app/api/projects/[id]/countdown/route.js
+/api/projects/[id]/documents,"GET, POST",app/api/projects/[id]/documents/route.js
+/api/projects/[id]/documents/upload-url,POST,app/api/projects/[id]/documents/upload-url/route.js
+/api/projects/[id]/dossier,GET,app/api/projects/[id]/dossier/route.js
+/api/projects/[id]/drafts/[docCode]/confirm,POST,app/api/projects/[id]/drafts/[docCode]/confirm/route.js
+/api/projects/[id]/drafts/[docCode]/paragraphs/[idx]/review,POST,app/api/projects/[id]/drafts/[docCode]/paragraphs/[idx]/review/route.js
+/api/projects/[id]/drafts/[docCode]/paragraphs/[idx],PATCH,app/api/projects/[id]/drafts/[docCode]/paragraphs/[idx]/route.js
+/api/projects/[id]/drafts/[docCode]/pdf,POST,app/api/projects/[id]/drafts/[docCode]/pdf/route.js
+/api/projects/[id]/drafts/[docCode],"GET, POST",app/api/projects/[id]/drafts/[docCode]/route.js
+/api/projects/[id]/drafts/[docCode]/translate,POST,app/api/projects/[id]/drafts/[docCode]/translate/route.js
+/api/projects/[id]/drafts,GET,app/api/projects/[id]/drafts/route.js
+/api/projects/[id]/glossary/[term],DELETE,app/api/projects/[id]/glossary/[term]/route.js
+/api/projects/[id]/glossary,"GET, POST",app/api/projects/[id]/glossary/route.js
+/api/projects/[id]/interests,POST,app/api/projects/[id]/interests/route.js
+/api/projects/[id]/invitations,POST,app/api/projects/[id]/invitations/route.js
+/api/projects/[id]/notices,GET,app/api/projects/[id]/notices/route.js
+/api/projects/[id]/readiness,GET,app/api/projects/[id]/readiness/route.js
+/api/projects/[id],"GET, PATCH, DELETE",app/api/projects/[id]/route.js
+/api/projects/[id]/timeline,GET,app/api/projects/[id]/timeline/route.js
+/api/projects,"POST, GET",app/api/projects/route.js
+/api/requests/[id]/confirm,POST,app/api/requests/[id]/confirm/route.js
+/api/requests/[id]/messages,POST,app/api/requests/[id]/messages/route.js
+/api/requests/[id]/nda,POST,app/api/requests/[id]/nda/route.js
+/api/requests/[id]/respond,POST,app/api/requests/[id]/respond/route.js
+/api/requests/[id],GET,app/api/requests/[id]/route.js
+/api/requests/[id]/withdraw,POST,app/api/requests/[id]/withdraw/route.js
+/api/requests,"POST, GET",app/api/requests/route.js
+/api/requirements/[slug],GET,app/api/requirements/[slug]/route.js
+/api/requirements,GET,app/api/requirements/route.js
+/api/router/decisions/[id],PATCH,app/api/router/decisions/[id]/route.js
+/api/router/decisions,POST,app/api/router/decisions/route.js

@@ -1,0 +1,305 @@
+{
+  "note": "Counts per file of the rules in scripts/check-ui.mjs. They may only go down; rewrite with `node scripts/check-ui.mjs --update`.",
+  "totals": {
+    "U1": 609,
+    "U2": 1201,
+    "U3": 0,
+    "U4": 1,
+    "U5": 255
+  },
+  "files": {
+    "app/account/account-form.js": {
+      "U1": 5,
+      "U2": 39,
+      "U5": 10
+    },
+    "app/account/page.js": {
+      "U2": 1
+    },
+    "app/admin/legal-rules/page.js": {
+      "U1": 3,
+      "U2": 4
+    },
+    "app/admin/legal-rules/rules-client.js": {
+      "U1": 10,
+      "U2": 37,
+      "U5": 14
+    },
+    "app/admin/locations/admin-locations-client.js": {
+      "U1": 42,
+      "U2": 66,
+      "U5": 36
+    },
+    "app/admin/locations/page.js": {
+      "U1": 3,
+      "U2": 4,
+      "U4": 1
+    },
+    "app/admin/notices/notices-queue.js": {
+      "U1": 10,
+      "U2": 29,
+      "U5": 7
+    },
+    "app/admin/notices/page.js": {
+      "U1": 3,
+      "U2": 4
+    },
+    "app/admin/partners/invite/invite-form.js": {
+      "U1": 10,
+      "U2": 17,
+      "U5": 10
+    },
+    "app/admin/partners/invite/page.js": {
+      "U1": 3,
+      "U2": 4
+    },
+    "app/admin/verification/page.js": {
+      "U1": 3,
+      "U2": 4
+    },
+    "app/admin/verification/verification-queue.js": {
+      "U1": 8,
+      "U2": 30,
+      "U5": 10
+    },
+    "app/components/auth/auth-screen.js": {
+      "U1": 3,
+      "U2": 29,
+      "U5": 14
+    },
+    "app/components/auth/fields.js": {
+      "U1": 1,
+      "U2": 3,
+      "U5": 1
+    },
+    "app/components/auth/frame.js": {
+      "U2": 1
+    },
+    "app/components/auth/styles.js": {
+      "U1": 15
+    },
+    "app/components/legal/language-chips.js": {
+      "U1": 4,
+      "U2": 2,
+      "U5": 1
+    },
+    "app/components/legal/legal-page.js": {
+      "U1": 14,
+      "U2": 21
+    },
+    "app/components/map/location-map.js": {
+      "U1": 6,
+      "U2": 1
+    },
+    "app/consult/consultation-form.js": {
+      "U1": 15,
+      "U2": 32,
+      "U5": 6
+    },
+    "app/forgot-password/forgot-form.js": {
+      "U2": 13,
+      "U5": 2
+    },
+    "app/invitations/partner/[code]/accept-button.js": {
+      "U1": 3,
+      "U2": 3,
+      "U5": 1
+    },
+    "app/invitations/partner/[code]/page.js": {
+      "U1": 6,
+      "U2": 10
+    },
+    "app/legal/nda/page.js": {
+      "U1": 4,
+      "U2": 4
+    },
+    "app/locations/[slug]/interest-button.js": {
+      "U1": 7,
+      "U2": 6,
+      "U5": 3
+    },
+    "app/locations/[slug]/location-photo.js": {
+      "U1": 5,
+      "U2": 3
+    },
+    "app/locations/[slug]/page.js": {
+      "U1": 47,
+      "U2": 39
+    },
+    "app/locations/match/page.js": {
+      "U1": 31,
+      "U2": 22,
+      "U5": 4
+    },
+    "app/locations/page.js": {
+      "U1": 40,
+      "U2": 30,
+      "U5": 3
+    },
+    "app/notifications/notification-centre.js": {
+      "U1": 17,
+      "U2": 21,
+      "U5": 4
+    },
+    "app/page.js": {
+      "U1": 11,
+      "U2": 23
+    },
+    "app/partners/[slug]/page.js": {
+      "U1": 12,
+      "U2": 41
+    },
+    "app/partners/[slug]/request/request-form.js": {
+      "U1": 17,
+      "U2": 29,
+      "U5": 4
+    },
+    "app/partners/me/org-form.js": {
+      "U1": 17,
+      "U2": 25,
+      "U5": 17
+    },
+    "app/partners/me/page.js": {
+      "U2": 1
+    },
+    "app/partners/me/verify/page.js": {
+      "U2": 1
+    },
+    "app/partners/me/verify/verify-form.js": {
+      "U1": 11,
+      "U2": 25,
+      "U5": 4
+    },
+    "app/partners/page.js": {
+      "U1": 15,
+      "U2": 36,
+      "U5": 7
+    },
+    "app/pre-check/finding-card.js": {
+      "U1": 6,
+      "U2": 9
+    },
+    "app/pre-check/precheck-form.js": {
+      "U1": 9,
+      "U2": 31,
+      "U5": 6
+    },
+    "app/pre-check/r/[id]/page.js": {
+      "U2": 1
+    },
+    "app/pre-check/r/[id]/result-view.js": {
+      "U1": 12,
+      "U2": 25,
+      "U5": 2
+    },
+    "app/projects/[id]/bilingual/[docCode]/draft-editor.js": {
+      "U1": 17,
+      "U2": 44,
+      "U5": 16
+    },
+    "app/projects/[id]/bilingual/[docCode]/page.js": {
+      "U2": 3
+    },
+    "app/projects/[id]/content/content-client.js": {
+      "U1": 9,
+      "U2": 17,
+      "U5": 2
+    },
+    "app/projects/[id]/content/page.js": {
+      "U2": 1
+    },
+    "app/projects/[id]/dashboard-client.js": {
+      "U1": 13,
+      "U2": 32,
+      "U5": 1
+    },
+    "app/projects/[id]/documents/documents-client.js": {
+      "U1": 14,
+      "U2": 40,
+      "U5": 8
+    },
+    "app/projects/[id]/documents/page.js": {
+      "U2": 2
+    },
+    "app/projects/[id]/dossier/dossier-deadline.js": {
+      "U1": 1,
+      "U2": 2
+    },
+    "app/projects/[id]/dossier/page.js": {
+      "U1": 10,
+      "U2": 29
+    },
+    "app/projects/[id]/page.js": {
+      "U2": 1
+    },
+    "app/projects/[id]/project-nav.js": {
+      "U1": 3,
+      "U2": 3
+    },
+    "app/projects/[id]/provinces/[noticeId]/print/page.js": {
+      "U2": 3
+    },
+    "app/projects/[id]/provinces/[noticeId]/print/print-button.js": {
+      "U1": 2,
+      "U2": 1,
+      "U5": 1
+    },
+    "app/projects/[id]/provinces/page.js": {
+      "U2": 1
+    },
+    "app/projects/[id]/provinces/provinces-client.js": {
+      "U1": 15,
+      "U2": 43,
+      "U5": 12
+    },
+    "app/projects/[id]/settings/page.js": {
+      "U2": 1
+    },
+    "app/projects/[id]/settings/settings-client.js": {
+      "U1": 12,
+      "U2": 25,
+      "U5": 9
+    },
+    "app/projects/[id]/timeline/page.js": {
+      "U2": 1
+    },
+    "app/projects/[id]/timeline/timeline-client.js": {
+      "U1": 9,
+      "U2": 26,
+      "U5": 2
+    },
+    "app/projects/projects-client.js": {
+      "U1": 15,
+      "U2": 41,
+      "U5": 15
+    },
+    "app/requests/[id]/request-client.js": {
+      "U1": 16,
+      "U2": 41,
+      "U5": 9
+    },
+    "app/requests/page.js": {
+      "U1": 6,
+      "U2": 8
+    },
+    "app/requirements/[slug]/page.js": {
+      "U1": 8,
+      "U2": 23
+    },
+    "app/requirements/library-client.js": {
+      "U1": 11,
+      "U2": 22,
+      "U5": 5
+    },
+    "app/reset-password/reset-form.js": {
+      "U1": 2,
+      "U2": 12,
+      "U5": 3
+    },
+    "app/start/router-form.js": {
+      "U1": 18,
+      "U2": 53,
+      "U5": 6
+    }
+  }
+}

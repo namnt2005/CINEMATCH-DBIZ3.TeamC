@@ -72,6 +72,7 @@ Every attribute traces to a §5.1 field, a §6.1 declared type, a key, or a deli
 | `reason` | `TEXT` | Opt |  | §5.1 field | M10 §5.1 FR-002; M10 §5.2 BR-002 (required when hidden) |
 | `decided_by` | `UUID` | Opt | FK → `USER_ACCOUNT` | §6.1 declared type | M10 §6; M10 §6.1 |
 | `decided_at` | `TIMESTAMPTZ` | Opt |  | §6.1 declared type | M10 §6; M10 §6.1 |
+| `submitted_content` | `JSONB` | Opt (CHECK) |  | audit column | specs/010-m10-backoffice decision D1 (11/11/2026); M10 §5.2 BR-001; M10 §3 US-1 Sc1 — the submitted public and member-layer fields of an org_profile item and its resubmission count; empty for a photo |
 
 **Natural key:** organisation_id or location_image_id + submitted_at; one pending item per content (M10 §3 Edge cases: the queue keeps only the latest version).
 
@@ -139,6 +140,7 @@ erDiagram
         string reason
         uuid decided_by FK
         datetime decided_at
+        string submitted_content
     }
     AUDIT_LOG {
         uuid audit_log_id PK
@@ -160,7 +162,7 @@ erDiagram
     }
 ```
 
-Renders with mermaid-cli: **yes**.
+Renders with mermaid-cli: **not checked in this build**.
 
 **Diagram check** — computed by the generator; the build stops if a pair differs.
 
@@ -168,7 +170,7 @@ Renders with mermaid-cli: **yes**.
 |---|---|---|---|---|
 | Entities owned and stored (catalogue §2) | 3 | entity blocks in the ERD (§5) | 3 | ✓ |
 | Entities owned and stored (catalogue §2) | 3 | tables in `schema-M10.sql` | 3 | ✓ |
-| Attributes (§3) | 24 | columns in `schema-M10.sql` | 24 | ✓ |
+| Attributes (§3) | 25 | columns in `schema-M10.sql` | 25 | ✓ |
 | Relationships with the child in this module (§4) | 6 | FOREIGN KEY constraints in `schema-M10.sql` | 6 | ✓ |
 | Relationships touching this module (§4) | 6 | relationship lines in the ERD (§5) | 6 | ✓ |
 | Seed files of this module (§9) | 3 | tables in `schema-M10.sql` | 3 | ✓ |
@@ -194,7 +196,7 @@ Renders with mermaid-cli: **yes**.
 
 | Rule | Statement | Enforced in | Named object | Seed rows that show it |
 |---|---|---|---|---|
-| BR-001 | Content published by partners (profile text, photos) is shown to the public only after VFDA staff approve it; until then the last approved version stays public. | SCHEMA + RLS (Plan step) | `ck_moderation_item_content_status`; policy `rls_public_reads_approved_only` | `48_moderation_item.csv` — org_profile · pending; location_image · pending — waiting: the public sees the last approved version |
+| BR-001 | Content published by partners (profile text, photos) is shown to the public only after VFDA staff approve it; until then the last approved version stays public. | SCHEMA + RLS (Plan step) | `ck_moderation_item_content_status`; `ck_moderation_item_snapshot` (the submitted version waits on the item, specs/010-m10-backoffice D1); policy `rls_public_reads_approved_only` | `48_moderation_item.csv` — org_profile · pending; location_image · pending — waiting: the public sees the last approved version |
 | BR-002 | Hiding content requires a written reason, which is sent to the author. | SCHEMA | `ck_moderation_item_hidden_needs_reason` | `48_moderation_item.csv` — location_image · hidden — hidden with a reason |
 | BR-003 | Every indicator shows the number of records it was computed from; below 5 records it shows *Not enough data* instead of a value. | SEED CHECK + VIEW | seed_rules: indicators below 5 records carry no value; view `v_demand_index` | `50_quarterly_report.csv` — 2026-07-01 · 2026-09-30 — Q3 2026: indicators 4–6 below 5 records → *not enough data* |
 | BR-004 | A quarterly report can be exported only after a named staff member has marked it reread; the draft commentary is never sent as written by the model. | SCHEMA | `ck_quarterly_report_reread_before_export` | `50_quarterly_report.csv` — 2026-07-01 · 2026-09-30 — reread by Nguyễn Thị Thu Hà, then exported |
@@ -202,7 +204,7 @@ Renders with mermaid-cli: **yes**.
 
 ## 8. Schema (mandatory)
 
-`data/schema/schema-M10.sql` — 3 tables in load order: `moderation_item`, `audit_log`, `quarterly_report`; 6 foreign keys; 7 CHECK constraints. Portable SQL (SQLite 3 and PostgreSQL 14+).
+`data/schema/schema-M10.sql` — 3 tables in load order: `moderation_item`, `audit_log`, `quarterly_report`; 6 foreign keys; 8 CHECK constraints. Portable SQL (SQLite 3 and PostgreSQL 14+).
 
 Load test: `python3 data/schema/load_check.py` runs every schema file, then every seed file in filename order with foreign keys on — **PASS** (also on PostgreSQL 16 with `--postgres`).
 

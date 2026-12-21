@@ -8,7 +8,7 @@ sources: FUNCTIONS, FIELDS, ENTITIES, RULES, SCENARIOS, FLOWS, SCREENS, BOUNDARY
 
 # Logical Data Model — CINEMATCH
 
-50 tables, 345 columns. Every column is **copied** from a FIELDS row (section 5.1) or an ENTITIES attribute (section 6), with its declared type and Req / Opt flag. *system-set* = an output field (the system fills it); *not declared* = no flag in the input.
+50 tables, 346 columns. Every column is **copied** from a FIELDS row (section 5.1) or an ENTITIES attribute (section 6), with its declared type and Req / Opt flag. *system-set* = an output field (the system fills it); *not declared* = no flag in the input.
 
 **Every column has a declared type** — the types of the section 6 attributes that no 5.1 field declares come from section 6.1 of the owning Spec Document (cited as `<MODULE> §6.1`). Technical columns (`created_at`, `updated_at`) appear only where the spec declares them. The physical schema built from this model is in `data/schema/schema-<MODULE>.sql`; one readable view per module is in `data/data-model-<MODULE>.md`.
 
@@ -774,6 +774,7 @@ Tables are grouped by owning module, in the order SYS → M1 → M0 → M2 → M
 | `reason` | `TEXT` | Opt |  | M10 §5.1 FR-002; M10 §5.2 BR-002 (required when hidden) |
 | `decided_by` | `UUID` | Opt | FK → `USER_ACCOUNT` | M10 §6; M10 §6.1 |
 | `decided_at` | `TIMESTAMPTZ` | Opt |  | M10 §6; M10 §6.1 |
+| `submitted_content` | `JSONB` | Opt (CHECK) |  | specs/010-m10-backoffice decision D1 (11/11/2026); M10 §5.2 BR-001; M10 §3 US-1 Sc1 — the submitted public and member-layer fields of an org_profile item and its resubmission count; empty for a photo |
 
 **Natural key:** organisation_id or location_image_id + submitted_at; one pending item per content (M10 §3 Edge cases: the queue keeps only the latest version).
 
@@ -1380,6 +1381,7 @@ erDiagram
         string reason "M10 s5.1 FR-002; M10 s5.2 BR-002 (required when hidden)"
         uuid decided_by FK "M10 s6; M10 s6.1"
         datetime decided_at "M10 s6; M10 s6.1"
+        string submitted_content "declared JSONB - specs/010-m10-backoffice decision D1 (11/11/2026); M10 s5.2 BR-001; M10 s3 US-1 Sc1 - the submitted public and member-layer fields of"
     }
     AUDIT_LOG {
         uuid audit_log_id PK "M10 s5.1 FR-008 (OUT)"

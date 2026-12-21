@@ -1,0 +1,97 @@
+/* SC-38 Content moderation — tokens of app/styles/tokens.css only. Queue on the left, item on the right (screen spec
+   SC-38 layout; the Figma frame puts the queue on the right, recorded as a difference). Below 768 px the screen is two
+   steps: the queue, then the item with "Back to queue". */
+.page {
+  --queue-width: 360px; /* queue column at 1280/1440, measured on Figma frame SC-38 */
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.summary { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
+
+.columns {
+  display: grid;
+  gap: var(--space-16);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.queue, .detail { display: grid; gap: var(--space-16); min-width: 0; }
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-card-title);
+  line-height: var(--lh-serif);
+  color: var(--color-navy);
+}
+
+.filters { display: grid; gap: var(--space-8); }
+.filterLabel { margin: 0; font-size: var(--fs-small); color: var(--color-muted); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+
+.queueItem { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; min-width: 0; }
+
+.meta {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-sans);
+  color: var(--color-muted);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+}
+
+.value { white-space: pre-line; overflow-wrap: anywhere; }
+
+.inserted {
+  text-decoration: none;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--color-navy);
+  font-weight: var(--font-weight-bold);
+}
+
+.item { display: grid; gap: var(--space-20); min-width: 0; }
+.itemHeader { display: grid; gap: var(--space-8); justify-items: start; }
+.badges { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+
+.photo { margin: 0; display: grid; gap: var(--space-8); }
+.image {
+  display: block;
+  width: 100%;
+  max-width: var(--card-compact-width);
+  height: auto;
+  border-radius: var(--radius-card);
+  border: var(--border-width) solid var(--color-border);
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+
+.note {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--color-sand);
+  font-size: var(--fs-small);
+  color: var(--color-body);
+}
+
+/* Two steps below 768 px: one of the queue and the item is shown at a time */
+.columns[data-step='list'] .detail { display: none; }
+.columns[data-step='item'] .queue { display: none; }
+.back { display: block; }
+
+@media (min-width: 768px) {
+  .columns[data-step] .detail, .columns[data-step] .queue { display: grid; }
+  .back { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .columns { grid-template-columns: var(--queue-width) minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .actions > * { flex: 1 1 100%; }
+}

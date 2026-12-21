@@ -73,3 +73,20 @@ END;
 
 -- M2 plan D2 (Clarifications Q13): at most one approved revision per rule code (twin of uq_legal_rule_one_approved)
 CREATE UNIQUE INDEX uq_legal_rule_one_approved ON legal_rule (rule_code) WHERE status = 'approved';
+
+-- M10 D1 (specs/010-m10-backoffice research R1): one pending profile item per organisation (twin of the migration index).
+CREATE UNIQUE INDEX uq_moderation_item_one_pending_org ON moderation_item (organisation_id) WHERE content_status = 'pending';
+
+-- M10 D2, FR-008, BR-005: a moderation decision writes its audit record in the same transaction (twin of
+-- app.audit_moderation_item). SQLite has no signed-in user, so the actor and the time come from the row.
+CREATE TRIGGER trg_moderation_item_audit
+AFTER UPDATE OF content_status ON moderation_item
+WHEN NEW.content_status IN ('approved', 'hidden') AND OLD.content_status IS NOT NEW.content_status
+BEGIN
+  INSERT INTO audit_log (audit_log_id, action, admin_id, target_id, logged_at)
+  VALUES (
+    lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-'
+      || substr('89ab', 1 + (abs(random()) % 4), 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6))),
+    CASE WHEN NEW.content_status = 'approved' THEN 'content.approve' ELSE 'content.hide' END,
+    NEW.decided_by, NEW.content_id, NEW.decided_at);
+END;

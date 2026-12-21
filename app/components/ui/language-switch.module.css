@@ -1,0 +1,47 @@
+.switch {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--fs-control);
+  line-height: var(--lh-sans);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.divider {
+  color: var(--color-teal);
+  font-weight: var(--font-weight-bold);
+  padding: 0 var(--space-4);
+}
+
+.option {
+  min-width: var(--space-32);
+  min-height: var(--space-32);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-teal);
+  font-weight: var(--font-weight-regular);
+  cursor: pointer;
+}
+
+/* The current language: bold and underlined, so it is not told by colour alone */
+.option[aria-pressed="true"] {
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+  cursor: default;
+}
+
+.option:hover:not([aria-pressed="true"]) {
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+}
+
+.option:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 0;
+}

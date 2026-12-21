@@ -166,7 +166,7 @@ BR_ENF = {
                 [E("PROVINCE_NOTICE", {"response": "received"}, "a reply with its time")]),
  "M7 BR-005": ("APP", "SC-33 request form (`app_request_consultation`, email to VFDA); no slot calendar",
                 [E("CONSULTATION_BOOKING", {}, "requests with 1–3 preferred times; VFDA replies by email")]),
- "M10 BR-001": ("SCHEMA + RLS (Plan step)", "`ck_moderation_item_content_status`; policy `rls_public_reads_approved_only`",
+ "M10 BR-001": ("SCHEMA + RLS (Plan step)", "`ck_moderation_item_content_status`; `ck_moderation_item_snapshot` (the submitted version waits on the item, specs/010-m10-backoffice D1); policy `rls_public_reads_approved_only`",
                 [E("MODERATION_ITEM", {"content_status": "pending"}, "waiting: the public sees the last approved version")]),
  "M10 BR-002": ("SCHEMA", "`ck_moderation_item_hidden_needs_reason`",
                 [E("MODERATION_ITEM", {"content_status": "hidden"}, "hidden with a reason")]),

@@ -1,0 +1,75 @@
+.wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-control);
+  color: var(--color-body);
+}
+
+.caption {
+  padding: var(--space-16);
+  text-align: left;
+  font-family: var(--font-serif);
+  font-size: var(--fs-card-title);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-navy);
+}
+
+.table th,
+.table td {
+  padding: var(--space-12) var(--space-16);
+  border-top: var(--border-width) solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  border-top: 0;
+  background: var(--color-sand);
+  font-size: var(--fs-caption);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-navy);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table tbody th { font-weight: var(--font-weight-bold); color: var(--color-navy); }
+
+.table tbody tr:hover { background: var(--color-ivory); }
+
+.end { text-align: right !important; }
+
+@media (max-width: 767px) {
+  .wrap { border: 0; background: transparent; overflow: visible; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table, .table tbody, .table tr, .table th, .table td { display: block; }
+  .table tbody tr {
+    margin-bottom: var(--space-12);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-paper);
+  }
+  .table tbody th,
+  .table tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-12);
+    border-top: 0;
+    padding: var(--space-8) var(--space-16);
+    text-align: left !important;
+  }
+  .table tbody th::before,
+  .table tbody td::before {
+    content: attr(data-label);
+    font-size: var(--fs-caption);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-muted);
+  }
+}

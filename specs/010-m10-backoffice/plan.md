@@ -182,6 +182,36 @@ tests/unit/…, tests/contracts/…, tests/rls/rls.test.js (member fixtures only
 - **M4 code touched (D1)**: `lib/db/sqlite/partners.js` `saveOrgProfile`, `lib/db/supabase/partners.js`, `app_save_org_profile` (replaced in the M10 migration), `app/partners/me/org-form.js` (text).
 - **M0 and M3 code touched (D3)**: `app_create_project` and its sqlite twin, `lib/db/sqlite/queries.js`, `lib/db/supabase/queries.js`.
 
+## Dependencies on E1
+
+The five screens are built on the E1 UI foundation: commit `601e998`, log `1f265e8`, branch `integration/frontend-light-v4`. E1 is merged into this branch by Nam Tran (tasks T001). The following files of this feature use the **tokens of `app/styles/tokens.css`** and the **components of `app/components/ui/`** (workspace-shell, admin-nav, data-table, panel, button and the others) as listed in `docs/design/integration-plan.md`:
+
+| File or tool | Use |
+|---|---|
+| `lib/admin/menu.js` | menu items per role, copied from the role checks of `app/admin/*/page.js` (tasks T010) |
+| `app/admin/admin-menu.js` | renders `app/components/ui/admin-nav.js` with those items and the pending counts |
+| `app/admin/**/*.module.css` (overview, moderation, demand, reports, audit) | layout only, with tokens; no colour literal, no raw font (check-ui U1–U5 = 0 for a new file) |
+| `app/admin/demand/demand-chart.js` | SVG bars; fills from token classes; values also as text with a table alternative |
+| `tests/visual/admin.config.mjs` and the script `test:visual:admin` | captures at 360, 390, 768 and 1440 px of the admin screens, signed in as admin through `MOCK_AUTH_DEFAULT_ROLE`; only states that write no data |
+| `npm run check:ui` (`scripts/check-ui.mjs`, `docs/design/ui-baseline.json`) | ratchet on U1–U5 after each slice |
+| Figma comparison | each screen against the frame with the same SC code (`docs/design/figma/index.md`); differences in the build log |
+
+No new dependency: `@playwright/test` was already a devDependency before E1.
+
+## Decisions after /speckit-analyze (Nguyễn Trần Nam, 21/12/2026)
+
+| # | Topic | Decision |
+|---|---|---|
+| A-F1 | `vfda_legal` and the indicators (FR-004) | `vfda_legal` gets 403 on `/api/admin/demand` and `/api/admin/reports`. On SC-34, panels #10 (demand summary) and #11 (report status) are hidden for `vfda_legal`, and the overview answer leaves out `demand` and `report` for that role. |
+| A-A1 | Admin menu per role | Copied from the role checks of the existing pages (tasks T010 lists the file and line of each). `vfda_staff` gets the overview (without latest actions), locations, verification, notices, partner invitation, moderation, demand and reports. `vfda_legal` gets the overview (draft-rule tile only) and legal rules. `admin` gets everything, with legal rules read only, plus the audit log. |
+| A-OQ14 | Narratives needed for export (research Open question 14) | Both `narrative_vi` and `narrative_en` are required, as SC-40 says. A missing one blocks the export with a message that names it. |
+| A-C2 | SC-001 test data | 20 pending items are put into cinematch-dev by `scripts/fixtures/moderation-20.mjs` for the timed session only, never into the seed. Afterwards `node scripts/seed-supabase.mjs --reset` restores the seed. |
+| A-G1 | New RLS cases | They go in `tests/rls/m10-rls.test.js`; `tests/rls/rls.test.js` is not changed. |
+
+**Open, found while applying these decisions**:
+- `middleware.js` (`STAFF_ROLES = ['vfda_staff', 'admin']`, lines 7 and 51–54) refuses `vfda_legal` on every `/admin` and `/api/admin` path, `/admin/legal-rules` included. A-F1 and A-A1 need `vfda_legal` to reach `/admin` and `/api/admin/overview`, so the gate must change, which needs Nam Tran's decision (tasks T099).
+- `moderation_item` has no `is_sample` column, so the A-C2 fixture rows are marked by a fixed id namespace and fixture image URLs (tasks T111). Adding the column is a data change through the generators.
+
 ## Waiting for VFDA confirmation
 
 | Point | Interim choice |

@@ -1977,7 +1977,8 @@
    "content_status",
    "reason",
    "decided_by",
-   "decided_at"
+   "decided_at",
+   "submitted_content"
   ],
   "pk": [
    "content_id"

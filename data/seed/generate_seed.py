@@ -680,10 +680,20 @@ MOD = [  # key, type, org, image, submitted_by, submitted, status, reason, decid
   "Source and usage right are unclear; upload a photo you own or have a licence for.","phuc","2026-09-03T10:15"),
 ]
 MID = {k: U("moderation:" + k) for k, *_ in MOD}
+# specs/010-m10-backoffice D1: a profile item carries the submitted public and member-layer fields and a resubmission
+# count; the approved item holds the live text, the pending one differs in capability_desc_en and was saved twice
+# (SC-38 "Updated after submission"). Photo items carry none.
+_LAYER = {k: (vi, en, langs) for k, vi, en, _, langs in LAYERS}
+SNAPSHOT = {
+ "mod-mekong-1": dict(capability_desc_vi=_LAYER["mekong"][0], capability_desc_en=_LAYER["mekong"][1], working_languages=_LAYER["mekong"][2], resubmissions=0),
+ "mod-mekong-2": dict(capability_desc_vi=_LAYER["mekong"][0], capability_desc_en="Production, logistics and river transport across the Mekong Delta.",
+                      working_languages=_LAYER["mekong"][2], resubmissions=1),
+}
 for k, ct, org, img, by, sub, st, reason, dec, dat in MOD:
     add("MODERATION_ITEM", content_id=MID[k], content_type=ct, organisation_id=OID[org] if org else "",
         location_image_id=img, submitted_by=UID[by], submitted_at=sub + ":00+07:00", content_status=st, reason=reason,
-        decided_by=UID[dec] if dec else "", decided_at=(dat + ":00+07:00") if dat else "")
+        decided_by=UID[dec] if dec else "", decided_at=(dat + ":00+07:00") if dat else "",
+        submitted_content=J(SNAPSHOT[k]) if ct == "org_profile" else "")
 REPORT = U("report:2026-Q3")
 AUD = [  # key, action, admin, target, logged
  ("a01","role.grant","ducanh",UID["lan"],"2026-06-10T10:30"),                 # SYS BR-002

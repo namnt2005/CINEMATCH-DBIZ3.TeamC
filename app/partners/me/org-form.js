@@ -4,6 +4,7 @@
 // say who sees them (SR-321); the badge and the Article 13 flag are read-only (SR-326). Every text from lib/i18n.
 import { useState } from 'react';
 import { useT } from '../../../lib/i18n/client.js';
+import Notice from '../../components/ui/notice.js';
 import { SERVICE_GROUPS } from '../../../lib/partners/service-groups.js';
 import { canSave, changedFields, previewAs, PORTFOLIO_HINT } from './partner-view.js';
 
@@ -14,8 +15,14 @@ const vnDate = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/')
 const lines = (s) => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
 const commas = (s) => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
 
+const ORG_KEYS = ['org_name', 'legal_form', 'founded_year', 'hq_province', 'service_groups', 'provinces'];
+const MEMBER_KEYS = ['capability_desc_en', 'capability_desc_vi', 'working_languages', 'portfolio'];
+const pick = (obj, keys) => Object.fromEntries(keys.filter(k => k in obj).map(k => [k, obj[k]]));
+
 function draftOf(mine) {
-  const o = mine.organisation; const m = mine.member || {}; const p = mine.private || {};
+  // M10 D1: a submission waiting for VFDA review is shown in the form, over the live values it will replace
+  const sub = mine.submission?.fields || {};
+  const o = { ...mine.organisation, ...pick(sub, ORG_KEYS) }; const m = { ...(mine.member || {}), ...pick(sub, MEMBER_KEYS) }; const p = mine.private || {};
   return { org_name: o.org_name, legal_form: o.legal_form, founded_year: o.founded_year ?? '', hq_province: o.hq_province ?? '', service_groups: o.service_groups || [],
     provinces: (o.provinces || []).map(Number), capability_desc_en: m.capability_desc_en || '', capability_desc_vi: m.capability_desc_vi || '',
     working_languages: m.working_languages || [], portfolio: m.portfolio || [],
@@ -62,7 +69,12 @@ export default function OrgForm({ initial, provinces }) {
           : v.status === 'rejected' ? t('org.verification.rejected', { reason: v.reason || '—' }) : t('org.verification.none')}
         {' '}{v.status !== 'pending' ? <a href="/partners/me/verify" style={{ color: '#2563eb' }}>{t('org.verification.link')}</a> : null}
       </p>
-      <p style={{ margin: 0, fontSize: '0.875rem', color: C.muted }}>{t('org.readonly')} {t('org.no_moderation')}</p>
+      <p style={{ margin: 0, fontSize: '0.875rem', color: C.muted }}>{t('org.readonly')} {t('org.moderation_note')}</p>
+      {mine.submission ? (
+        <Notice tone="warning" title={t('org.pending_review')}>
+          {t('org.pending_review.since', { date: vnDate(mine.submission.submitted_at), time: String(mine.submission.submitted_at || '').slice(11, 16) })}
+        </Notice>
+      ) : null}
 
       <form onSubmit={save} style={{ display: 'grid', gap: '1rem' }}>
         <section style={box} aria-labelledby="l1">
