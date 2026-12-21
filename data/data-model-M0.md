@@ -76,6 +76,7 @@ Every attribute traces to a §5.1 field, a §6.1 declared type, a key, or a deli
 | `logline` | `VARCHAR(500)` | Opt |  | §5.1 field | M0 §5.1 FR-001 |
 | `stage` | `ENUM(draft, preparing, archived)` | Opt |  | §5.1 field | M0 §5.1 FR-002; M0 §6; M0 §5.2 BR-005 (archived, never deleted) |
 | `updated_at` | `TIMESTAMPTZ` | system-set |  | §5.1 field | M0 §5.1 FR-002 (OUT) |
+| `created_at` | `TIMESTAMPTZ` | system-set |  | §5.1 field | specs/010-m10-backoffice decision D3 (11/11/2026); M10 §5.1 FR-003, FR-005; M10 BR-003 — the demand index counts a project in the period it was created, never by updated_at |
 
 **Natural key:** producer_org_id + project_name — proposed (open question).
 
@@ -179,6 +180,7 @@ erDiagram
         string logline
         enum stage
         datetime updated_at
+        datetime created_at
     }
     PROJECT_MEMBER {
         uuid member_id PK
@@ -212,7 +214,7 @@ Renders with mermaid-cli: **yes**.
 |---|---|---|---|---|
 | Entities owned and stored (catalogue §2) | 5 | entity blocks in the ERD (§5) | 5 | ✓ |
 | Entities owned and stored (catalogue §2) | 5 | tables in `schema-M0.sql` | 5 | ✓ |
-| Attributes (§3) | 26 | columns in `schema-M0.sql` | 26 | ✓ |
+| Attributes (§3) | 27 | columns in `schema-M0.sql` | 27 | ✓ |
 | Relationships with the child in this module (§4) | 6 | FOREIGN KEY constraints in `schema-M0.sql` | 6 | ✓ |
 | Relationships touching this module (§4) | 16 | relationship lines in the ERD (§5) | 16 | ✓ |
 | Seed files of this module (§9) | 5 | tables in `schema-M0.sql` | 5 | ✓ |

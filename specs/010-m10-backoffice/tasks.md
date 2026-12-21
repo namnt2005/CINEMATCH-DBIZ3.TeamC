@@ -175,7 +175,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 
 ### Implementation
 
-- [ ] T011 Data change D1 and D3 **through the generators only** (AGENTS.md §4.1). This runs only when the implement prompt authorises it; `tools/specs_types.py` needs Nam Tran's explicit authorisation.
+- [ ] T011 Data change D1 and D3 **through the generators only** (AGENTS.md §4.1). This runs only when the implement prompt authorises it; `tools/specs_types.py` needs Nam Tran's explicit authorisation. (22/12/2026: D3 done through `tools/dm_model2.py`, `generate_seed.py`, `seed_rules.py` and the rebuilds, as Nam Tran chose; **not** run: `tools/specs_types.py` (docs/spec unchanged) and `build_supabase.py` (the base migration is not rebuilt, so `tests/unit/migrations-schema.test.js` R1 is red and `build_supabase.py --check` reports *Out of date*); the PostgreSQL columns come from the M10 migration.)
   - **Edit:**
     - tools/dm_model2.py and tools/dm_model.py: the column `moderation_item.submitted_content` and its CHECK; the columns `project.created_at` and `location_query.created_at`.
     - tools/build_schema.py: the partial unique index.
@@ -503,18 +503,18 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 
 ### Implementation
 
-- [ ] T062 [P] [US2] lib/demand/period.js (FR-005). Turns T057 green.
-- [ ] T063 [P] [US2] lib/demand/index.js — one pure function, no stored view (FR-003, BR-003, Q1, D3). Turns T058 green.
-- [ ] T064 [P] [US2] lib/demand/view.js (SC-39). Turns T060 green.
-- [ ] T065 [US2] lib/db/sqlite/demand.js, lib/db/supabase/demand.js and the facade lib/db/demand.js: they read the rows for a period and call `demandIndex`. Turns T059 green.
-- [ ] T066 [US2] app/api/admin/demand/route.js (force-dynamic; `vfda_staff` / `admin`). Turns T061 green.
-- [ ] T067 [P] [US2] `demand.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `demand.`):
+- [X] T062 [P] [US2] lib/demand/period.js (FR-005). Turns T057 green.
+- [X] T063 [P] [US2] lib/demand/index.js — one pure function, no stored view (FR-003, BR-003, Q1, D3). Turns T058 green.
+- [X] T064 [P] [US2] lib/demand/view.js (SC-39). Turns T060 green.
+- [X] T065 [US2] lib/db/sqlite/demand.js, lib/db/supabase/demand.js and the facade lib/db/demand.js: they read the rows for a period and call `demandIndex`. Turns T059 green.
+- [X] T066 [US2] app/api/admin/demand/route.js (force-dynamic; `vfda_staff` / `admin`). Turns T061 green.
+- [X] T067 [P] [US2] `demand.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `demand.`):
   - granularity, period, the six indicator names;
   - *Not enough data*, *Post-launch — no data source yet*, sample size;
   - Charts / Data table;
   - *Computing indicators for {period}…*;
   - *The indicators could not be computed — try again*.
-- [ ] T068 [US2] SC-39 screen. It follows the screen rules (FR-003..FR-005, BR-003, Q1, SC-39 #1–#13 and #15).
+- [X] T068 [US2] SC-39 screen. It follows the screen rules (FR-003..FR-005, BR-003, Q1, SC-39 #1–#13 and #15).
   - **Files.** app/admin/demand/page.js (force-dynamic; staff and admin), app/admin/demand/demand-client.js, app/admin/demand/demand.module.css, app/admin/demand/demand-chart.js.
   - **Chart.** An SVG bar chart. Fills come from token classes in the CSS module, with no colour literal and no inline style; values are also written as text.
   - **Components.**
@@ -530,9 +530,9 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 - [ ] T069 [US2] Capture SC-39 at 4 widths in tests/visual/admin-demand.spec.js:
   - **Views.** Q3 2026 with charts; Q3 2026 as the data table; September 2026.
   - **Runs.** Reference images are written after the Figma comparison; a second run must pass.
-- [ ] T070 [US2] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
-- [ ] T071 [US2] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js.
-- [ ] T072 [US2] Close the slice:
+- [X] T070 [US2] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
+- [ ] T071 [US2] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete, i18n-no-hardcoded green; m10-wording.test.js does not exist yet, T009.)
+- [X] T072 [US2] Close the slice:
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 3*;
   - add a build-log entry and an ai-use-log row;
   - the PR names as reviewers the owners of every changed file (AGENTS.md §7).

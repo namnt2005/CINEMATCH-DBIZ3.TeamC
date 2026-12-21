@@ -162,7 +162,7 @@ erDiagram
     }
 ```
 
-Renders with mermaid-cli: **not checked in this build**.
+Renders with mermaid-cli: **yes**.
 
 **Diagram check** — computed by the generator; the build stops if a pair differs.
 

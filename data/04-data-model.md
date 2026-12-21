@@ -8,7 +8,7 @@ sources: FUNCTIONS, FIELDS, ENTITIES, RULES, SCENARIOS, FLOWS, SCREENS, BOUNDARY
 
 # Logical Data Model — CINEMATCH
 
-50 tables, 346 columns. Every column is **copied** from a FIELDS row (section 5.1) or an ENTITIES attribute (section 6), with its declared type and Req / Opt flag. *system-set* = an output field (the system fills it); *not declared* = no flag in the input.
+50 tables, 348 columns. Every column is **copied** from a FIELDS row (section 5.1) or an ENTITIES attribute (section 6), with its declared type and Req / Opt flag. *system-set* = an output field (the system fills it); *not declared* = no flag in the input.
 
 **Every column has a declared type** — the types of the section 6 attributes that no 5.1 field declares come from section 6.1 of the owning Spec Document (cited as `<MODULE> §6.1`). Technical columns (`created_at`, `updated_at`) appear only where the spec declares them. The physical schema built from this model is in `data/schema/schema-<MODULE>.sql`; one readable view per module is in `data/data-model-<MODULE>.md`.
 
@@ -167,6 +167,7 @@ Tables are grouped by owning module, in the order SYS → M1 → M0 → M2 → M
 | `logline` | `VARCHAR(500)` | Opt |  | M0 §5.1 FR-001 |
 | `stage` | `ENUM(draft, preparing, archived)` | Opt |  | M0 §5.1 FR-002; M0 §6; M0 §5.2 BR-005 (archived, never deleted) |
 | `updated_at` | `TIMESTAMPTZ` | system-set |  | M0 §5.1 FR-002 (OUT) |
+| `created_at` | `TIMESTAMPTZ` | system-set |  | specs/010-m10-backoffice decision D3 (11/11/2026); M10 §5.1 FR-003, FR-005; M10 BR-003 — the demand index counts a project in the period it was created, never by updated_at |
 
 **Natural key:** producer_org_id + project_name — proposed (open question).
 
@@ -415,6 +416,7 @@ Tables are grouped by owning module, in the order SYS → M1 → M0 → M2 → M
 | `scene_description` | `TEXT` | Req |  | M3 §5.1 FR-010, FR-011 (10–1000 characters); M3 §6 description |
 | `shoot_month` | `INTEGER` | Opt |  | M3 §5.1 FR-011 (1–12, FR-007); M3 §6 month |
 | `attributes` | `JSONB` | system-set |  | M3 §5.1 FR-011 (OUT); M3 §5.2 BR-009 (no personal data) |
+| `created_at` | `TIMESTAMPTZ` | system-set |  | specs/010-m10-backoffice decision D3 (11/11/2026); M10 §5.1 FR-003, FR-005; M10 BR-003 — the demand index counts a query in the period it was logged |
 
 **Natural key:** None (an event).
 
@@ -1040,6 +1042,7 @@ erDiagram
         string logline "M0 s5.1 FR-001"
         enum stage "M0 s5.1 FR-002; M0 s6; M0 s5.2 BR-005 (archived, never deleted)"
         datetime updated_at "M0 s5.1 FR-002 (OUT)"
+        datetime created_at "specs/010-m10-backoffice decision D3 (11/11/2026); M10 s5.1 FR-003, FR-005; M10 BR-003 - the demand index counts a project in the period it was create"
     }
     PROJECT_MEMBER {
         uuid member_id PK "M0 s5.1 FR-004 (OUT)"
@@ -1183,6 +1186,7 @@ erDiagram
         string scene_description "M3 s5.1 FR-010, FR-011 (10–1000 characters); M3 s6 description"
         int shoot_month "M3 s5.1 FR-011 (1–12, FR-007); M3 s6 month"
         string attributes "declared JSONB - M3 s5.1 FR-011 (OUT); M3 s5.2 BR-009 (no personal data)"
+        datetime created_at "specs/010-m10-backoffice decision D3 (11/11/2026); M10 s5.1 FR-003, FR-005; M10 BR-003 - the demand index counts a query in the period it was logged"
     }
     PROJECT_SHORTLIST {
         uuid shortlist_id PK "M3 s5.1 FR-018 (OUT)"

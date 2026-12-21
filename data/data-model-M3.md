@@ -141,6 +141,7 @@ Every attribute traces to a §5.1 field, a §6.1 declared type, a key, or a deli
 | `scene_description` | `TEXT` | Req |  | §5.1 field | M3 §5.1 FR-010, FR-011 (10–1000 characters); M3 §6 description |
 | `shoot_month` | `INTEGER` | Opt |  | §5.1 field | M3 §5.1 FR-011 (1–12, FR-007); M3 §6 month |
 | `attributes` | `JSONB` | system-set |  | §5.1 field | M3 §5.1 FR-011 (OUT); M3 §5.2 BR-009 (no personal data) |
+| `created_at` | `TIMESTAMPTZ` | system-set |  | §5.1 field | specs/010-m10-backoffice decision D3 (11/11/2026); M10 §5.1 FR-003, FR-005; M10 BR-003 — the demand index counts a query in the period it was logged |
 
 **Natural key:** None (an event).
 
@@ -251,6 +252,7 @@ erDiagram
         string scene_description
         int shoot_month
         string attributes
+        datetime created_at
     }
     PROJECT_SHORTLIST {
         uuid shortlist_id PK
@@ -268,7 +270,7 @@ Renders with mermaid-cli: **yes**.
 |---|---|---|---|---|
 | Entities owned and stored (catalogue §2) | 6 | entity blocks in the ERD (§5) | 6 | ✓ |
 | Entities owned and stored (catalogue §2) | 6 | tables in `schema-M3.sql` | 6 | ✓ |
-| Attributes (§3) | 52 | columns in `schema-M3.sql` | 52 | ✓ |
+| Attributes (§3) | 53 | columns in `schema-M3.sql` | 53 | ✓ |
 | Relationships with the child in this module (§4) | 7 | FOREIGN KEY constraints in `schema-M3.sql` | 7 | ✓ |
 | Relationships touching this module (§4) | 13 | relationship lines in the ERD (§5) | 13 | ✓ |
 | Seed files of this module (§9) | 6 | tables in `schema-M3.sql` | 6 | ✓ |

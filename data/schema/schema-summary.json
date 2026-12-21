@@ -13,7 +13,7 @@
  },
  "M0": {
   "tables": 5,
-  "columns": 26,
+  "columns": 27,
   "fks": 6,
   "checks": 9
  },
@@ -25,7 +25,7 @@
  },
  "M3": {
   "tables": 6,
-  "columns": 52,
+  "columns": 53,
   "fks": 7,
   "checks": 11
  },

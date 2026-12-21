@@ -19,6 +19,7 @@ CREATE TABLE project (
     logline VARCHAR(500),
     stage VARCHAR(20),
     updated_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ,
     CONSTRAINT pk_project PRIMARY KEY (project_id),
     CONSTRAINT ck_project_format CHECK (format IN ('feature', 'documentary', 'commercial', 'tv', 'music_video')),
     CONSTRAINT ck_project_segment CHECK (segment IN ('A', 'B', 'C')),

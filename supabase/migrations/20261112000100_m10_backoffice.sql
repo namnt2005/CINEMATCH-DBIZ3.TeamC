@@ -179,3 +179,14 @@ REVOKE ALL ON FUNCTION public.app_decide_moderation(uuid, text, text) FROM PUBLI
 REVOKE ALL ON FUNCTION app.audit_moderation_item() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.app_save_org_profile(uuid, jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.app_decide_moderation(uuid, text, text) TO authenticated;
+
+-- ==== Slice 3 — demand index (US-2) =================================================================================
+-- ---- D3: when a project was created and when a location query was logged (FR-003, FR-005, research R5) -----------
+-- data/schema (regenerated from tools/dm_model2.py) has both columns; this brings a database pushed before 22/12/2026
+-- to the same shape. The column is added without a default, so rows that already exist keep NULL (they are not
+-- counted in any period) instead of all falling into the quarter of the push; the seed values come with
+-- node scripts/seed-supabase.mjs --reset. New rows get now() (app_create_project and the M3 query log set nothing).
+ALTER TABLE public.project ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ;
+ALTER TABLE public.project ALTER COLUMN created_at SET DEFAULT now();
+ALTER TABLE public.location_query ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ;
+ALTER TABLE public.location_query ALTER COLUMN created_at SET DEFAULT now();
