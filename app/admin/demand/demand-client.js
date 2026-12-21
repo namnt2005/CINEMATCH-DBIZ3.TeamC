@@ -1,10 +1,10 @@
 'use client';
 // SC-39 in the order of docs/screens/screen-spec-SC-39.md: title and period (#3), Month / Quarter / Year (#4), period
 // picker with no future period (#5), Charts / Data table (#6), the six indicators (#7–#12) each with its sample size
-// (#13), the data-source note (#15). #14 Prepare quarterly report comes with slice 4. Only app/components/ui/ and tokens;
+// (#13), Prepare quarterly report in the Quarter view (#14, FR-007), the data-source note (#15). Only app/components/ui/ and tokens;
 // every text from lib/i18n (FR-003..FR-005, BR-003, Q1, SR-391–SR-395).
-import { useEffect, useMemo, useState } from 'react';
-import { useLocale, useT } from '../../../lib/i18n/client.js';
+import { useEffect, useState } from 'react';
+import { useT } from '../../../lib/i18n/client.js';
 import { formatDate, formatTime } from '../../../lib/i18n/format.js';
 import { demandView } from '../../../lib/demand/view.js';
 import PageHeader from '../../components/ui/page-header.js';
@@ -13,10 +13,12 @@ import Select from '../../components/ui/select.js';
 import Panel from '../../components/ui/panel.js';
 import Badge from '../../components/ui/badge.js';
 import Notice from '../../components/ui/notice.js';
+import Button from '../../components/ui/button.js';
 import DataTable from '../../components/ui/data-table.js';
 import LoadingState from '../../components/ui/loading-state.js';
 import ErrorState from '../../components/ui/error-state.js';
 import DemandChart from './demand-chart.js';
+import { useItemLabel } from './labels.js';
 import styles from './demand.module.css';
 
 const COUNT = { month: 24, quarter: 8, year: 5 };
@@ -40,12 +42,13 @@ const vietnamToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice
 
 export default function DemandClient({ initial, initialPeriod }) {
   const t = useT();
-  const locale = useLocale();
   const [granularity, setGranularity] = useState(initialPeriod.granularity);
   const [start, setStart] = useState(initialPeriod.start);
   const [body, setBody] = useState(initial);
   const [state, setState] = useState(initial ? 'ready' : 'failed');
   const [view, setView] = useState('charts');
+  const [preparing, setPreparing] = useState(false);
+  const [prepareFailed, setPrepareFailed] = useState(false);
 
   // Below 768 px the data table is shown first (plan: the charts are desktop-first).
   useEffect(() => {
@@ -74,24 +77,30 @@ export default function DemandClient({ initial, initialPeriod }) {
     }
   }
 
-  const regions = useMemo(() => {
-    try { return new Intl.DisplayNames([locale], { type: 'region' }); } catch { return null; }
-  }, [locale]);
-  const itemLabel = (item) => {
-    if (item.kind === 'segment_format') {
-      const [segment, format] = item.label.split('|');
-      return `${t('router.segment_label', { letter: segment })} · ${t(`projects.format.${format}`)}`;
-    }
-    if (item.kind === 'country') { try { return regions?.of(item.label) || item.label; } catch { return item.label; } }
-    if (item.kind === 'scene_type') return t(`scene.${item.label}`);
-    if (item.kind === 'conversion') return t(`demand.conversion.${item.label}`);
-    return item.label;
-  };
+  const itemLabel = useItemLabel();
 
   const shown = state === 'ready' && body ? demandView(body) : null;
   const period = shown ? body.period : { granularity, start, end: start };
   const starts = periodStarts(granularity, vietnamToday());
   const lead = shown ? t('demand.lead', { period: periodName(period.granularity, period.start), start: dmy(period.start), end: dmy(period.end) }) : null;
+
+  // #14: freezes the figures of the shown quarter and opens SC-40 (FR-007); no data → disabled.
+  const hasData = Boolean(shown?.panels.some(p => p.status === 'ok'));
+  async function prepare() {
+    setPreparing(true);
+    setPrepareFailed(false);
+    try {
+      const res = await fetch('/api/admin/reports', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ start: period.start }) });
+      if (!res.ok) throw new Error(String(res.status));
+      window.location.assign(`/admin/reports?start=${period.start}`);
+    } catch {
+      setPreparing(false);
+      setPrepareFailed(true);
+    }
+  }
+  const prepareButton = granularity === 'quarter' && shown && period.granularity === 'quarter' ? (
+    <Button onClick={prepare} busy={preparing} disabled={!hasData}>{t('reports.prepare')}</Button>
+  ) : null;
 
   function onGranularity(g) {
     const first = periodStarts(g, vietnamToday())[0];
@@ -100,7 +109,8 @@ export default function DemandClient({ initial, initialPeriod }) {
 
   return (
     <div className={styles.page}>
-      <PageHeader eyebrow={t('moderation.eyebrow')} title={t('demand.title')} lead={lead} />
+      <PageHeader eyebrow={t('moderation.eyebrow')} title={t('demand.title')} lead={lead} actions={prepareButton} />
+      {prepareFailed ? <Notice tone="danger" role="status" title={t('reports.error.action')} /> : null}
 
       <div className={styles.controls}>
         <div className={styles.periodControls}>

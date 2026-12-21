@@ -1,0 +1,45 @@
+/* SC-40 Quarterly report — tokens of app/styles/tokens.css only. Editors side by side from 1024 px with the figures
+   and the reread / export panel on the right from 1280 px (screen spec mockup); one column below. */
+.page { display: grid; gap: var(--space-20); min-width: 0; }
+.picker { min-width: 0; width: 100%; }
+.steps { min-width: 0; }
+
+.layout { display: grid; gap: var(--space-20); grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.main { display: grid; gap: var(--space-12); align-content: start; min-width: 0; }
+.side { display: grid; gap: var(--space-16); align-content: start; min-width: 0; }
+.editors { display: grid; gap: var(--space-16); grid-template-columns: minmax(0, 1fr); }
+
+.saveState { margin: 0; min-height: var(--space-20); font-size: var(--fs-small); color: var(--color-muted); }
+.refs { display: grid; gap: var(--space-8); }
+.refsTitle { margin: 0; font-size: var(--fs-small); font-weight: var(--font-weight-bold); color: var(--color-navy); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.muted { margin: 0; font-size: var(--fs-small); color: var(--color-muted); overflow-wrap: anywhere; }
+.list { margin: 0; padding-inline-start: var(--space-20); display: grid; gap: var(--space-4); }
+
+.figures, .gate { display: grid; gap: var(--space-12); align-content: start; }
+.sideHead { display: flex; flex-wrap: wrap; gap: var(--space-8); justify-content: space-between; align-items: baseline; }
+.sideTitle { margin: 0; font-size: var(--fs-card-title); color: var(--color-navy); }
+.figureList { list-style: none; margin: 0; padding: 0; display: grid; }
+.figure, .figureOn {
+  display: grid; grid-template-columns: var(--space-32) minmax(0, 1fr) auto; gap: var(--space-8);
+  padding: var(--space-8) var(--space-4); border-bottom: 1px solid var(--color-border); align-items: start;
+}
+.figureOn { background: var(--color-warning-tint); }
+.ref { font-weight: var(--font-weight-bold); color: var(--color-navy); }
+.figureText { display: grid; gap: var(--space-4); min-width: 0; }
+.figureName { overflow-wrap: anywhere; }
+.n { font-size: var(--fs-small); white-space: nowrap; color: var(--color-body); }
+.done { margin: 0; font-weight: var(--font-weight-bold); color: var(--color-success); overflow-wrap: anywhere; }
+.blockers { margin: 0; padding-inline-start: var(--space-20); display: grid; gap: var(--space-4); color: var(--color-warning); font-weight: var(--font-weight-bold); font-size: var(--fs-small); }
+
+@media (min-width: 768px) {
+  .picker { width: auto; min-width: calc(var(--space-80) * 3); justify-self: start; }
+}
+
+@media (min-width: 1024px) {
+  .editors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1280px) {
+  .layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}

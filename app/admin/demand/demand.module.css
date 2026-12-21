@@ -2,8 +2,8 @@
    three from 1280 (screen spec mockup); the chart rows keep label, bar and number on one line. */
 .page { display: grid; gap: var(--space-20); min-width: 0; }
 
-.controls { display: flex; flex-wrap: wrap; gap: var(--space-16); justify-content: space-between; align-items: end; }
-.periodControls { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: end; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-16); justify-content: space-between; align-items: flex-end; }
+.periodControls { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: flex-end; min-width: 0; }
 .picker { min-width: 0; width: 100%; }
 
 .grid { display: grid; gap: var(--space-16); grid-template-columns: minmax(0, 1fr); min-width: 0; }

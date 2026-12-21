@@ -421,7 +421,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 - [X] T047 [P] [US4] lib/audit/view.js — filters, target links, *Former member* (FR-009). Turns T043 green.
 - [X] T048 [US4] lib/db/sqlite/audit-log.js, lib/db/supabase/audit-log.js and the facade lib/db/audit-log.js: `searchAudit({ admin_id, action, from, to, page })`, newest first, 50 per page (FR-009). Turns T044 green.
 - [X] T049 [US4] app/api/admin/audit/route.js (force-dynamic, admin only). Turns T045 green.
-- [ ] T050 [US4] If T041 or T042 is still red after T047–T049, fix the gap in the source that owns the action and report it before changing anything outside M10. (22/12/2026: only the 30-action SC-004 case is red; it needs `lib/db/reports.js`, slice 4.)
+- [X] T050 [US4] If T041 or T042 is still red after T047–T049, fix the gap in the source that owns the action and report it before changing anything outside M10. (22/12/2026: only the 30-action SC-004 case was red; green since `lib/db/reports.js`, slice 4. Nothing outside M10 changed.)
   - Possible sources: supabase/migrations/20261112000100_m10_backoffice.sql or lib/db/local-triggers.sql.
   - Existing actions keep writing inside their own functions (research R4).
 - [X] T051 [P] [US4] `audit.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `audit.`):
@@ -609,22 +609,22 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 
 ### Implementation
 
-- [ ] T080 [P] [US3] lib/reports/commentary.js — `draftCommentary`, `verifyReferences`, with an injectable Gemini client following the M2/M5 pattern (FR-006, BR-004). Turns T073 green.
-- [ ] T081 [P] [US3] lib/reports/view.js — status, steps, export gate (SC-40). Turns T074 green.
-- [ ] T082 [P] [US3] lib/reports/report-pdf.js — `React.createElement` + Noto Sans, text header (FR-007). Turns T075 green.
-- [ ] T083 [P] [US3] lib/storage/vfda-reports.js — signed links, offline temp folder, memory adapter. Turns T076 green.
-- [ ] T084 [US3] Add to supabase/migrations/20261112000100_m10_backoffice.sql (BR-004, BR-005, D2; turns T078 green):
+- [X] T080 [P] [US3] lib/reports/commentary.js — `draftCommentary`, `verifyReferences`, with an injectable Gemini client following the M2/M5 pattern (FR-006, BR-004). Turns T073 green.
+- [X] T081 [P] [US3] lib/reports/view.js — status, steps, export gate (SC-40). Turns T074 green.
+- [X] T082 [P] [US3] lib/reports/report-pdf.js — `React.createElement` + Noto Sans, text header (FR-007). Turns T075 green.
+- [X] T083 [P] [US3] lib/storage/vfda-reports.js — signed links, offline temp folder, memory adapter. Turns T076 green.
+- [X] T084 [US3] Add to supabase/migrations/20261112000100_m10_backoffice.sql (BR-004, BR-005, D2; turns T078 green):
   - the functions `app_save_quarterly_report`, `app_mark_report_reread`, `app_export_report`;
   - the trigger function `app.audit_quarterly_report()` and trigger `trg_quarterly_report_audit`.
-- [ ] T085 [US3] lib/db/local-triggers.sql: add the SQLite `report.reread` trigger, which takes the actor from `reread_by` (D2).
-- [ ] T086 [US3] lib/db/sqlite/reports.js, with export plus `writeAudit` in one `withTransaction`; lib/db/supabase/reports.js; and the facade lib/db/reports.js. Turns T077 green.
-- [ ] T087 [US3] API routes, all `force-dynamic` (turns T079 green):
+- [X] T085 [US3] lib/db/local-triggers.sql: add the SQLite `report.reread` trigger, which takes the actor from `reread_by` (D2).
+- [X] T086 [US3] lib/db/sqlite/reports.js, with export plus `writeAudit` in one `withTransaction`; lib/db/supabase/reports.js; and the facade lib/db/reports.js. Turns T077 green.
+- [X] T087 [US3] API routes, all `force-dynamic` (turns T079 green):
   - app/api/admin/reports/route.js;
   - app/api/admin/reports/[id]/route.js;
   - app/api/admin/reports/[id]/draft/route.js;
   - app/api/admin/reports/[id]/reread/route.js;
   - app/api/admin/reports/[id]/export/route.js.
-- [ ] T088 [P] [US3] `reports.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `reports.`):
+- [X] T088 [P] [US3] `reports.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `reports.`):
   - steps;
   - *Draft commentary*, *Draft commentary again*;
   - *I have reread this report*, *Export PDF*;
@@ -633,8 +633,8 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - *No figures for this period — the report cannot be drafted*;
   - *Report exported — {file}*;
   - the reference chips.
-- [ ] T089 [US3] SC-39 #14: add *Prepare quarterly report* to app/admin/demand/demand-client.js. It shows in the Quarter view only, is disabled without data, sends `POST /api/admin/reports` and opens SC-40 (FR-007).
-- [ ] T090 [US3] SC-40 screen. It follows the screen rules (FR-006, FR-007, BR-004, SC-40 #1–#13).
+- [X] T089 [US3] SC-39 #14: add *Prepare quarterly report* to app/admin/demand/demand-client.js. It shows in the Quarter view only, is disabled without data, sends `POST /api/admin/reports` and opens SC-40 (FR-007).
+- [X] T090 [US3] SC-40 screen. It follows the screen rules (FR-006, FR-007, BR-004, SC-40 #1–#13).
   - **Files.** app/admin/reports/page.js (force-dynamic; staff and admin), app/admin/reports/reports-client.js, app/admin/reports/reports.module.css.
   - **Components.**
     - workspace-shell + admin-menu;
@@ -655,9 +655,9 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **If a draft must be pictured later.** Each project uses its own quarter (w360 → Q1 2026, w390 → Q2 2026, w768 → Q3 2026, w1440 → Q4 2026). The test creates, drafts and captures inside one test, so a second run gives the same image.
   - **SC-39 references.** Re-capture tests/visual/admin-demand.spec.js for the #14 button and say in the build log why those images changed.
   - **Runs.** A second run without `--update-snapshots` must pass.
-- [ ] T092 [US3] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
-- [ ] T093 [US3] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js.
-- [ ] T094 [US3] Close the slice:
+- [X] T092 [US3] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
+- [ ] T093 [US3] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete and i18n-no-hardcoded green; `m10-wording.test.js` does not exist, T009.)
+- [X] T094 [US3] Close the slice:
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 4* with `LLM_PROVIDER=mock`;
   - the Gemini run with a key is Nam Tran's, through `.env` only;
   - add a build-log entry and an ai-use-log row;
