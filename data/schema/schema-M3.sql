@@ -93,6 +93,7 @@ CREATE TABLE location_query (
     scene_description TEXT NOT NULL,
     shoot_month INTEGER,
     attributes JSONB,
+    created_at TIMESTAMPTZ,
     CONSTRAINT pk_location_query PRIMARY KEY (query_id),
     CONSTRAINT fk_location_query_project_id FOREIGN KEY (project_id) REFERENCES project (project_id),
     -- M3 §5.1 FR-010 — 10 to 1000 characters

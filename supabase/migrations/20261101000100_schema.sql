@@ -16,6 +16,7 @@ CREATE TABLE public.project (
     logline VARCHAR(500),
     stage VARCHAR(20),
     updated_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ,
     CONSTRAINT pk_project PRIMARY KEY (project_id),
     CONSTRAINT ck_project_format CHECK (format IN ('feature', 'documentary', 'commercial', 'tv', 'music_video')),
     CONSTRAINT ck_project_segment CHECK (segment IN ('A', 'B', 'C')),
@@ -351,6 +352,7 @@ CREATE TABLE public.location_query (
     scene_description TEXT NOT NULL,
     shoot_month INTEGER,
     attributes JSONB,
+    created_at TIMESTAMPTZ,
     CONSTRAINT pk_location_query PRIMARY KEY (query_id),
     -- M3 §5.1 FR-010 — 10 to 1000 characters
     CONSTRAINT ck_location_query_length CHECK (LENGTH(scene_description) BETWEEN 10 AND 1000)

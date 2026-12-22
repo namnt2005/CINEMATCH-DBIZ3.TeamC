@@ -22,6 +22,7 @@ export function LanguageSwitch() {
 /** The navigation links of a visitor, by role (unchanged rules). */
 function navItems(state, t) {
   const staff = ['vfda_staff', 'admin'].includes(state.role);
+  const backOffice = ['vfda_staff', 'vfda_legal', 'admin'].includes(state.role);
   return [
     { href: '/locations', label: t('frame.nav.locations') },
     { href: '/locations/match', label: t('header.match') },
@@ -31,7 +32,7 @@ function navItems(state, t) {
     state.signedIn && state.role !== 'partner' ? { href: '/projects', label: t('header.projects') } : null,
     state.role === 'partner' ? { href: '/partners/me', label: t('partners.header.my_organisation') } : null,
     state.role === 'partner' ? { href: '/requests', label: t('partners.header.requests') } : null,
-    staff ? { href: '/admin/locations', label: t('header.admin') } : null,
+    backOffice ? { href: '/admin', label: t('header.admin') } : null,
     staff ? { href: '/admin/notices', label: t('notices.staff.header_link') } : null,
     staff ? { href: '/admin/verification', label: t('partners.header.verification') } : null,
     staff ? { href: '/admin/partners/invite', label: t('partners.header.invite') } : null,

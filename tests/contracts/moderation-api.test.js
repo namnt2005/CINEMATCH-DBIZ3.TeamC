@@ -122,10 +122,12 @@ describe('Moderation routes on node:sqlite (T023)', () => {
   });
 
   test('FR-002: deciding an item that is no longer pending answers 409 NOT_PENDING and writes no record', async () => {
+    // The seed already holds the record of the item's earlier approval (FR-002); the refused decision adds none.
+    const before = auditOf(DECIDED).length;
     const res = await call('decision', 'POST', { id: DECIDED, body: { decision: 'hidden', reason: REASON } });
     assert.equal(res.status, 409);
     assert.equal((await res.json()).error, 'NOT_PENDING');
-    assert.equal(auditOf(DECIDED).length, 0);
+    assert.equal(auditOf(DECIDED).length, before);
   });
 
   test('D4, BR-001: the pending photo is not on GET /api/locations/cai-rang; after Approve it is', async () => {

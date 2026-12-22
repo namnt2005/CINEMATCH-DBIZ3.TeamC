@@ -176,10 +176,15 @@ PROJ = {  # key: org, name, format, segment, shoot, buffer, days, crew, logline,
          "Cancelled after the co-producer withdrew.","archived","2026-05-01"),
 }
 PID = {k: U("project:" + k) for k in PROJ}
+# specs/010-m10-backoffice D3: when each project was created (the demand index counts by created_at, not updated_at).
+# Six are created in Q3 2026 (only Monsoon Signal in September), one in June and one in February; each is created
+# before its updated_at and before every record that refers to it.
+CREATED = {"ferry": "2026-07-08", "rice": "2026-07-21", "signal": "2026-09-21", "sapa": "2026-08-04",
+           "lantern": "2026-08-19", "blues": "2026-08-12", "long": "2026-06-20", "old": "2026-02-14"}
 for k, (org, name, fmt, seg, shoot, buf, days, crew, log, stage, upd) in PROJ.items():
     add("PROJECT", project_id=PID[k], producer_org_id=PO[org], project_name=name, format=fmt, segment=seg,
         shoot_date=shoot, buffer_days=buf, shoot_days_vn=days, crew_size_band=crew, logline=log, stage=stage,
-        updated_at=TS(upd, "17:30"))
+        updated_at=TS(upd, "17:30"), created_at=TS(CREATED[k], "08:00"))
 MEM = [("ferry","park","park@","edit","accepted"),("ferry","han","han@","edit","accepted"),
        ("rice","laurent","laurent@","edit","accepted"),("signal","park","park@","edit","accepted"),
        ("sapa","walsh","walsh@","edit","accepted"),("lantern","tanaka","tanaka@","edit","accepted"),
@@ -653,9 +658,11 @@ LQ = [  # key, project, month, description, attributes
   1000, " Then the road continues to the next province."),
   {"scene_types":["mangrove","sea","village"],"era":"contemporary","time_of_day":"any","water":"sea","terrain":["mudflat"],"crowd_scale":"small","constraints":[]}),  # 1000 characters, the maximum
 ]
+# specs/010-m10-backoffice D3: when each query was logged; five in Q3 2026 and one in June 2026 (outside the quarter)
+LQ_AT = {"q1": "2026-08-10", "q2": "2026-07-15", "q3": "2026-09-12", "q4": "2026-08-25", "q5": "2026-06-18", "q6": "2026-09-26"}
 for k, proj, month, desc, attrs in LQ:
     add("LOCATION_QUERY", query_id=U("query:" + k), project_id=PID[proj] if proj else "", scene_description=desc,
-        shoot_month=month if month else "", attributes=J(attrs))
+        shoot_month=month if month else "", attributes=J(attrs), created_at=TS(LQ_AT[k], "10:00"))
 
 # ------------------------------------------------------------------ M4 request messages (F-M4-14, M4 BR-009)
 for k, req, author, d, body in [

@@ -1,0 +1,47 @@
+/* SC-39 Demand index — tokens of app/styles/tokens.css only. One indicator card per row below 768 px, two at 768,
+   three from 1280 (screen spec mockup); the chart rows keep label, bar and number on one line. */
+.page { display: grid; gap: var(--space-20); min-width: 0; }
+
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-16); justify-content: space-between; align-items: flex-end; }
+.periodControls { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: flex-end; min-width: 0; }
+.picker { min-width: 0; width: 100%; }
+
+.grid { display: grid; gap: var(--space-16); grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.card { display: grid; gap: var(--space-12); align-content: start; min-width: 0; }
+.cardTitle { margin: 0; font-size: var(--fs-card-title); color: var(--color-navy); overflow-wrap: anywhere; }
+.number { color: var(--color-muted); }
+.meta { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
+.source { font-size: var(--fs-small); color: var(--color-muted); overflow-wrap: anywhere; }
+
+.group { display: grid; gap: var(--space-8); min-width: 0; }
+.group + .group { border-top: 1px solid var(--color-border); padding-top: var(--space-12); }
+.groupTitle { margin: 0; font-size: var(--fs-small); color: var(--color-muted); }
+
+.chart { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); }
+.chartRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4) var(--space-12); align-items: center; }
+.chartLabel { overflow-wrap: anywhere; font-size: var(--fs-small); color: var(--color-body); }
+.chartValue { font-weight: var(--font-weight-bold); color: var(--color-navy); text-align: end; white-space: nowrap; }
+.chartNote { font-weight: normal; color: var(--color-muted); font-size: var(--fs-small); }
+.track { grid-column: 1 / -1; width: 100%; height: var(--space-8); display: block; border-radius: var(--radius-pill); overflow: hidden; }
+.trackBg { fill: var(--color-sand); }
+.bar { fill: var(--color-navy); }
+.barTeal { fill: var(--color-teal); }
+
+.empty, .emptyQuiet {
+  display: grid; gap: var(--space-4); text-align: center; padding: var(--space-24) var(--space-16);
+  border: 1px dashed var(--color-border); border-radius: var(--radius-card); background: var(--color-sand);
+}
+.emptyQuiet { background: var(--color-paper); }
+.emptyTitle { margin: 0; font-weight: var(--font-weight-bold); color: var(--color-navy); }
+.emptyNote { margin: 0; font-size: var(--fs-small); color: var(--color-muted); }
+
+@media (min-width: 768px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .picker { width: auto; min-width: calc(var(--space-80) * 3); }
+  .chartRow { grid-template-columns: minmax(0, 9fr) minmax(0, 10fr) var(--space-80); }
+  .track { grid-column: auto; }
+}
+
+@media (min-width: 1280px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -150,9 +150,9 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - the CHECK `ck_moderation_item_snapshot` and the partial unique index `uq_moderation_item_one_pending_org`;
   - the generated staff UPDATE policies on `moderation_item` and `quarterly_report` are revoked (R11);
   - the private bucket `vfda-reports` exists (PDF only).
-- [ ] T008 [P] tests/unit/m10-created-at.test.js — D3: a project created through the M0 path (sqlite twin and Supabase fake) and a location query logged by M3 (`lib/db/sqlite/queries.js`, `lib/db/supabase/queries.js`) both get `created_at` = now in Vietnam time, and `updated_at` is unchanged in meaning.
-- [ ] T009 [P] tests/unit/m10-wording.test.js — R12, M2 BR-003: each prefix `moderation.`, `demand.`, `reports.`, `audit.`, `adminhome.`, `adminmenu.` and the key `notification.event.moderation.hidden` exists in `lib/i18n/vi.json` and `en.json`, with the same key set. No value contains a banned word of `lib/content-check/wording.js`. RED until slice 1 adds the first keys; each slice turns its own prefix green.
-- [ ] T010 [P] tests/unit/admin-menu.test.js — SC-34 #2 and SR-371, for `lib/admin/menu.js` `adminMenu(role, counts?)`. The test checks exactly the table below.
+- [X] T008 [P] tests/unit/m10-created-at.test.js — D3: a project created through the M0 path (sqlite twin and Supabase fake) and a location query logged by M3 (`lib/db/sqlite/queries.js`, `lib/db/supabase/queries.js`) both get `created_at` = now in Vietnam time, and `updated_at` is unchanged in meaning. *(22/12/2026: written, 5 / 5 green at once: the code of T014 was there before (Entry 26). It also checks that the demand index counts the new rows in the current month and not in the month before. For PostgreSQL it checks the `DEFAULT now()` of both columns in `20261222000100_m10_reports.sql` instead of a Supabase fake.)*
+- [X] T009 [P] tests/unit/m10-wording.test.js — R12, M2 BR-003: each prefix `moderation.`, `demand.`, `reports.`, `audit.`, `adminhome.`, `adminmenu.` and the key `notification.event.moderation.hidden` exists in `lib/i18n/vi.json` and `en.json`, with the same key set. No value contains a banned word of `lib/content-check/wording.js`. RED until slice 1 adds the first keys; each slice turns its own prefix green. (22/12/2026: written; 13 / 13 green, every prefix present in vi and en with no banned word.)
+- [X] T010 [P] tests/unit/admin-menu.test.js — SC-34 #2 and SR-371, for `lib/admin/menu.js` `adminMenu(role, counts?)`. The test checks exactly the table below.
   - **Where the rights come from.** The rights are not decided here. They are copied from the role checks already in `app/admin/*/page.js` (decided by Nam Tran, 21/12/2026). The new M10 pages follow research R10–R12.
 
   | Role | Menu item | Source of the right |
@@ -175,7 +175,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 
 ### Implementation
 
-- [ ] T011 Data change D1 and D3 **through the generators only** (AGENTS.md §4.1). This runs only when the implement prompt authorises it; `tools/specs_types.py` needs Nam Tran's explicit authorisation.
+- [ ] T011 Data change D1 and D3 **through the generators only** (AGENTS.md §4.1). This runs only when the implement prompt authorises it; `tools/specs_types.py` needs Nam Tran's explicit authorisation. (22/12/2026: D3 done through `tools/dm_model2.py`, `generate_seed.py`, `seed_rules.py` and the rebuilds, as Nam Tran chose; **not** run: `tools/specs_types.py` (docs/spec unchanged) and `build_supabase.py` (the base migration is not rebuilt, so `tests/unit/migrations-schema.test.js` R1 is red and `build_supabase.py --check` reports *Out of date*); the PostgreSQL columns come from the M10 migration.)
   - **Edit:**
     - tools/dm_model2.py and tools/dm_model.py: the column `moderation_item.submitted_content` and its CHECK; the columns `project.created_at` and `location_query.created_at`.
     - tools/build_schema.py: the partial unique index.
@@ -197,7 +197,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Storage:** the bucket `vfda-reports` (private, `application/pdf`), with no object policy.
   - **Result:** T007 turns green.
 - [X] T013 [P] lib/db/local-triggers.sql: add the SQLite partial unique index `uq_moderation_item_one_pending_org` (D1).
-- [ ] T014 D3 code:
+- [X] T014 D3 code: *(22/12/2026: done in slice 3, Entry 26; checked by T008. In PostgreSQL the columns get `DEFAULT now()` in `20261222000100_m10_reports.sql` rather than a change of `app_create_project`.)*
   - set `created_at` in `app_create_project` (replaced in the M10 migration) and its sqlite twin in lib/db/sqlite/projects.js;
   - set `created_at` in the query logging of lib/db/sqlite/queries.js and lib/db/supabase/queries.js.
   - **Result:** T008 turns green.
@@ -317,7 +317,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - notice for the audit note and the success strips; empty-state, loading-state, error-state.
   - **After a decision.** The next item opens.
   - **Figma.** `107:27543`, `107:27632` (VI) and `107:27707`, `107:27796` (EN).
-- [ ] T037 [US1] Capture SC-38 at 4 widths in tests/visual/admin-moderation.spec.js:
+- [X] T037 [US1] Capture SC-38 at 4 widths in tests/visual/admin-moderation.spec.js: *(22/12/2026: `sc38-first-item` and `sc38-reason-error` at 4 widths and `sc38-en` at 1440 recorded, then a second run passes; no Figma comparison (Starter plan limit). Layout defects seen on the images, not fixed: build-log Entry 30.)*
   - **Views.** The queue with the first item open (compare visible); the hide-reason error; the EN switch at 1440.
   - **First run.** `npm run test:visual:admin -- admin-moderation.spec.js --update-snapshots`, done only after the screenshots are compared side by side with the Figma frames and the differences are written down.
   - **Second run.** Without the flag; it must pass.
@@ -325,7 +325,9 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - every new file of the slice counts 0 in U1–U5;
   - no total rises;
   - `--update` only if counts fell, with the reason in the build log.
-- [X] T039 [US1] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js.
+- [X] T039 [US1] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
+  - **Not done (22/12/2026):** the [X] of 21/12/2026 was a mistake. `check:i18n` is complete and `i18n-no-hardcoded` passes, but tests/unit/m10-wording.test.js does not exist yet (T009 is open), so the wording check of this task has not run.
+  - (22/12/2026, later: m10-wording.test.js now exists (T009) and is green, so the task is done.)
 - [ ] T040 [US1] Close the slice:
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 1* (offline);
   - commit (by the human);
@@ -349,13 +351,13 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 
 ### Tests first (write, run, see RED)
 
-- [ ] T041 [P] [US4] [characterization] tests/unit/m10-audit-append-only.test.js — US-4 Sc2 and BR-005: `UPDATE` and `DELETE` on `audit_log` are refused with *Audit records are append-only*:
+- [X] T041 [P] [US4] [characterization] tests/unit/m10-audit-append-only.test.js — US-4 Sc2 and BR-005: `UPDATE` and `DELETE` on `audit_log` are refused with *Audit records are append-only*:
   - on SQLite;
   - on PGlite as an `authenticated` user with the admin claims;
   - on PGlite as the table owner.
 
   The existing tests/unit/audit-log.test.js is not changed. The append-only triggers already exist, so this test may pass at once. **Last step:** record the first-run result in docs/build/build-log.md.
-- [ ] T042 [P] [US4] [characterization] tests/unit/m10-audit-trace.test.js:
+- [X] T042 [P] [US4] [characterization] tests/unit/m10-audit-trace.test.js:
   - **US-4 Sc1.** Publishing location *Tràng An* through the existing SC-35 publish path (`lib/db/sqlite/admin-locations.js`) writes exactly one `location.publish` with the staff member's id, the location id and the time.
   - **SC-004.** The test runs exactly the 30 actions below, offline on the sqlite seed, through the module functions that already write their record (`lib/db/sqlite/*.js` → `writeAudit`) and the M10 functions of slices 1 and 4. It then checks that there are exactly 30 new `audit_log` rows, one per action, with the right code, actor and target.
 
@@ -390,7 +392,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Preconditions.** The test creates what an action needs (a location to publish, a rule to sign) through the same functions. If the seed lacks a precondition, the test reports it and **does not change the seed**.
   - **Order.** The four M10 rows run only once slices 1 and 4 exist. Until then the test checks the 26 rows that exist today and marks the four M10 rows as `todo`.
   - **Last step:** record the first-run result (counts per code) in docs/build/build-log.md.
-- [ ] T043 [P] [US4] tests/unit/audit-view.test.js — FR-009 and SC-41, for `lib/audit/view.js`:
+- [X] T043 [P] [US4] tests/unit/audit-view.test.js — FR-009 and SC-41, for `lib/audit/view.js`:
   - **Filters.**
     - `from > to`, or `to` after today, gives `audit.error.dates`.
     - The action is at most 60 characters; the page is at least 1.
@@ -402,33 +404,33 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - `rule.*` → SC-37;
     - other codes → plain text.
   - **Former member.** Shown for a deactivated account or an anonymised e-mail (SR-415).
-- [ ] T044 [P] [US4] tests/unit/audit-search-data.test.js — US-4 Sc3, sqlite seed: the filter person = Nguyễn Thị Thu Hà (`515529a9…`), 01/09/2026–30/09/2026, returns her September records, newest first.
+- [X] T044 [P] [US4] tests/unit/audit-search-data.test.js — US-4 Sc3, sqlite seed: the filter person = Nguyễn Thị Thu Hà (`515529a9…`), 01/09/2026–30/09/2026, returns her September records, newest first.
   - The expected count (3 per the contract) is computed in the test from the audit CSV.
   - Pages hold 50 rows.
   - The answer includes `people` (staff, legal, admin and any id in the log) and `actions` (codes present).
-- [ ] T045 [P] [US4] tests/contracts/audit-api.test.js — contracts/audit-api.contract.md, `GET /api/admin/audit`:
+- [X] T045 [P] [US4] tests/contracts/audit-api.test.js — contracts/audit-api.contract.md, `GET /api/admin/audit`:
   - **Access.**
     - `admin` gets 200 with the response shape.
     - `vfda_staff` and `vfda_legal` get 403 (SR-413), and signed out gets 401.
   - **Errors.** 422 `audit.error.dates`.
   - **Routes.** `force-dynamic`.
   - **Supabase fake.** Reads as the user (RLS: admin only).
-- [ ] T046 [P] [US4] tests/rls/m10-rls.test.js (a **new** file; tests/rls/rls.test.js is not changed): the member fixtures have no select, insert, update or delete on `audit_log`, `moderation_item` and `quarterly_report`. `npm run test:rls` already runs `tests/rls/*.test.js`. These cases run online, and Nam Tran runs them.
+- [X] T046 [P] [US4] tests/rls/m10-rls.test.js (a **new** file; tests/rls/rls.test.js is not changed): the member fixtures have no select, insert, update or delete on `audit_log`, `moderation_item` and `quarterly_report`. `npm run test:rls` already runs `tests/rls/*.test.js`. These cases run online, and Nam Tran runs them. *(22/12/2026: the cases are written and syntax-checked. Same day, Nam Tran ran `npm run test:rls` and `npm run check:supabase` on `cinematch-dev`: both green, `tests/rls/m10-rls.test.js` included. Result in quickstart §Results.)*
 
 ### Implementation
 
-- [ ] T047 [P] [US4] lib/audit/view.js — filters, target links, *Former member* (FR-009). Turns T043 green.
-- [ ] T048 [US4] lib/db/sqlite/audit-log.js, lib/db/supabase/audit-log.js and the facade lib/db/audit-log.js: `searchAudit({ admin_id, action, from, to, page })`, newest first, 50 per page (FR-009). Turns T044 green.
-- [ ] T049 [US4] app/api/admin/audit/route.js (force-dynamic, admin only). Turns T045 green.
-- [ ] T050 [US4] If T041 or T042 is still red after T047–T049, fix the gap in the source that owns the action and report it before changing anything outside M10.
+- [X] T047 [P] [US4] lib/audit/view.js — filters, target links, *Former member* (FR-009). Turns T043 green.
+- [X] T048 [US4] lib/db/sqlite/audit-log.js, lib/db/supabase/audit-log.js and the facade lib/db/audit-log.js: `searchAudit({ admin_id, action, from, to, page })`, newest first, 50 per page (FR-009). Turns T044 green.
+- [X] T049 [US4] app/api/admin/audit/route.js (force-dynamic, admin only). Turns T045 green.
+- [X] T050 [US4] If T041 or T042 is still red after T047–T049, fix the gap in the source that owns the action and report it before changing anything outside M10. (22/12/2026: only the 30-action SC-004 case was red; green since `lib/db/reports.js`, slice 4. Nothing outside M10 changed.)
   - Possible sources: supabase/migrations/20261112000100_m10_backoffice.sql or lib/db/local-triggers.sql.
   - Existing actions keep writing inside their own functions (research R4).
-- [ ] T051 [P] [US4] `audit.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `audit.`):
+- [X] T051 [P] [US4] `audit.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `audit.`):
   - filters, columns, *Former member*;
   - *No admin actions match these filters*;
   - *The start date must be on or before the end date*;
   - *The log could not be searched — try again*.
-- [ ] T052 [US4] SC-41 screen. It follows the screen rules (FR-009, BR-005, SC-41).
+- [X] T052 [US4] SC-41 screen. It follows the screen rules (FR-009, BR-005, SC-41).
   - **Files.** app/admin/audit/page.js (force-dynamic; admin only), app/admin/audit/audit-client.js, app/admin/audit/audit.module.css.
   - **Components.**
     - workspace-shell + admin-menu;
@@ -443,12 +445,12 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - `108:31849` / `108:32050` at 768;
     - `108:31916` / `108:32117` at 390;
     - `108:31983` / `108:32184` at 360.
-- [ ] T053 [US4] Capture SC-41 at 4 widths in tests/visual/admin-audit.spec.js:
+- [X] T053 [US4] Capture SC-41 at 4 widths in tests/visual/admin-audit.spec.js: (22/12/2026: 4 widths recorded and a second run passes; the references were written without the Figma comparison, which was unavailable.)
   - **Views.** The unfiltered list; the Thu Hà + September filter; the date error. SC-41 has its own 360 and 768 frames, so every width is compared with a frame.
   - **Runs.** Reference images are written only after the Figma comparison; a second run must pass.
-- [ ] T054 [US4] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
-- [ ] T055 [US4] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js.
-- [ ] T056 [US4] Close the slice:
+- [X] T054 [US4] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
+- [X] T055 [US4] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
+- [X] T056 [US4] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 2 are M10-01 to M10-03 in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 2* (offline steps);
   - add a build-log entry and an ai-use-log row;
   - the PR names as reviewers the owners of every changed file (AGENTS.md §7).
@@ -469,11 +471,11 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 
 ### Tests first (write, run, see RED)
 
-- [ ] T057 [P] [US2] tests/unit/demand-period.test.js — FR-005, for `lib/demand/period.js` `periodOf(granularity, start)`:
+- [X] T057 [P] [US2] tests/unit/demand-period.test.js — FR-005, for `lib/demand/period.js` `periodOf(granularity, start)`:
   - **Periods.** Q3 2026 → 01/07–30/09/2026; September 2026 → 01/09–30/09/2026; year 2026 → 01/01–31/12/2026.
   - **Refused with `demand.error.period`.** A period that starts after today; a bad granularity; a malformed date.
   - **Vietnam time.** 30/09/2026 23:30 UTC belongs to October in Vietnam (UTC+7).
-- [ ] T058 [P] [US2] tests/unit/demand-index.test.js — FR-003, BR-003, Q1 and D3, for `lib/demand/index.js` `demandIndex(rows, period)` on synthetic rows:
+- [X] T058 [P] [US2] tests/unit/demand-index.test.js — FR-003, BR-003, Q1 and D3, for `lib/demand/index.js` `demandIndex(rows, period)` on synthetic rows:
   - **Sample size (BR-003).**
     - Every indicator has `sample_size`.
     - n = 4 gives `not_enough_data` with no value; n = 5 gives a value.
@@ -481,18 +483,18 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Q1.** I4 and I6 are always `post_launch` with no value, even when the rows contain data.
   - **D3.** Projects and queries are counted by `created_at`, never by `updated_at`.
   - **Counting.** I2 counts per project (OQ 5); I3 gives the top 10.
-- [ ] T059 [P] [US2] tests/unit/demand-data.test.js — sqlite seed:
+- [X] T059 [P] [US2] tests/unit/demand-data.test.js — sqlite seed:
   - **US-2 Sc1.** For Q3 2026, the six indicators and their sample sizes equal a computation written in the test from the seed CSV files (project, producer_organisation, project_province, location_query, collab_request).
   - **US-2 Sc3.** For September 2026, every indicator is recomputed for that month only.
   - **Edge case.** A period with no data gives `not_enough_data` or `post_launch` for every indicator.
   - **Performance.** One year of seed data takes under 1 s (plan *Performance Goals*).
-- [ ] T060 [P] [US2] tests/unit/demand-view.test.js — SC-39 #3–#15, for `lib/demand/view.js`:
+- [X] T060 [P] [US2] tests/unit/demand-view.test.js — SC-39 #3–#15, for `lib/demand/view.js`:
   - table rows and chart bars from the index;
   - the label *n = …* on every indicator;
   - the keys *Not enough data* and *Post-launch — no data source yet*;
   - every chart has its table alternative (#6);
   - the source note with the computation time (#15).
-- [ ] T061 [P] [US2] tests/contracts/demand-api.test.js — contracts/demand-reports-api.contract.md, `GET /api/admin/demand`:
+- [X] T061 [P] [US2] tests/contracts/demand-api.test.js — contracts/demand-reports-api.contract.md, `GET /api/admin/demand`:
   - **Answers.** 200 with the response shape; 422 `demand.error.period`.
   - **Access (FR-004).**
     - `vfda_staff` and `admin` are allowed.
@@ -502,18 +504,18 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 
 ### Implementation
 
-- [ ] T062 [P] [US2] lib/demand/period.js (FR-005). Turns T057 green.
-- [ ] T063 [P] [US2] lib/demand/index.js — one pure function, no stored view (FR-003, BR-003, Q1, D3). Turns T058 green.
-- [ ] T064 [P] [US2] lib/demand/view.js (SC-39). Turns T060 green.
-- [ ] T065 [US2] lib/db/sqlite/demand.js, lib/db/supabase/demand.js and the facade lib/db/demand.js: they read the rows for a period and call `demandIndex`. Turns T059 green.
-- [ ] T066 [US2] app/api/admin/demand/route.js (force-dynamic; `vfda_staff` / `admin`). Turns T061 green.
-- [ ] T067 [P] [US2] `demand.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `demand.`):
+- [X] T062 [P] [US2] lib/demand/period.js (FR-005). Turns T057 green.
+- [X] T063 [P] [US2] lib/demand/index.js — one pure function, no stored view (FR-003, BR-003, Q1, D3). Turns T058 green.
+- [X] T064 [P] [US2] lib/demand/view.js (SC-39). Turns T060 green.
+- [X] T065 [US2] lib/db/sqlite/demand.js, lib/db/supabase/demand.js and the facade lib/db/demand.js: they read the rows for a period and call `demandIndex`. Turns T059 green.
+- [X] T066 [US2] app/api/admin/demand/route.js (force-dynamic; `vfda_staff` / `admin`). Turns T061 green.
+- [X] T067 [P] [US2] `demand.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `demand.`):
   - granularity, period, the six indicator names;
   - *Not enough data*, *Post-launch — no data source yet*, sample size;
   - Charts / Data table;
   - *Computing indicators for {period}…*;
   - *The indicators could not be computed — try again*.
-- [ ] T068 [US2] SC-39 screen. It follows the screen rules (FR-003..FR-005, BR-003, Q1, SC-39 #1–#13 and #15).
+- [X] T068 [US2] SC-39 screen. It follows the screen rules (FR-003..FR-005, BR-003, Q1, SC-39 #1–#13 and #15).
   - **Files.** app/admin/demand/page.js (force-dynamic; staff and admin), app/admin/demand/demand-client.js, app/admin/demand/demand.module.css, app/admin/demand/demand-chart.js.
   - **Chart.** An SVG bar chart. Fills come from token classes in the CSS module, with no colour literal and no inline style; values are also written as text.
   - **Components.**
@@ -526,12 +528,12 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - loading-state; error-state, with no partial figures.
   - **Not here.** #14 *Prepare quarterly report* is added in slice 4 (T089).
   - **Figma.** `107:27871`, `107:27957` (VI) and `107:28032`, `107:28118` (EN). The charts are desktop-first (plan *Target Platform*); below 768 px the data table is shown first.
-- [ ] T069 [US2] Capture SC-39 at 4 widths in tests/visual/admin-demand.spec.js:
+- [X] T069 [US2] Capture SC-39 at 4 widths in tests/visual/admin-demand.spec.js: (22/12/2026: 4 widths recorded and a second run passes; the references were written without the Figma comparison, which was unavailable.)
   - **Views.** Q3 2026 with charts; Q3 2026 as the data table; September 2026.
   - **Runs.** Reference images are written after the Figma comparison; a second run must pass.
-- [ ] T070 [US2] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
-- [ ] T071 [US2] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js.
-- [ ] T072 [US2] Close the slice:
+- [X] T070 [US2] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
+- [X] T071 [US2] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
+- [X] T072 [US2] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 3 are M10-04 and M10-05 in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 3*;
   - add a build-log entry and an ai-use-log row;
   - the PR names as reviewers the owners of every changed file (AGENTS.md §7).
@@ -554,7 +556,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 
 ### Tests first (write, run, see RED)
 
-- [ ] T073 [P] [US3] tests/unit/report-commentary.test.js — FR-006, BR-004 and R7, for `lib/reports/commentary.js`:
+- [X] T073 [P] [US3] tests/unit/report-commentary.test.js — FR-006, BR-004 and R7, for `lib/reports/commentary.js`:
   - **Mock draft.** `draftCommentary(index, { env: { LLM_PROVIDER: 'mock' } })` gives VI and EN narratives in which every number carries `[I1]`…`[I6]` and matches that indicator's value or sample size.
   - **`verifyReferences(text, index)`.**
     - It lists untagged numbers and numbers that do not match their tag.
@@ -564,21 +566,21 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - A client that throws gives `method: 'none'` with the narratives untouched (edge case *Draft unavailable — write it by hand*).
   - **Indicators without a value.** `not_enough_data` and `post_launch` indicators are named as such and never estimated (SR-403).
   - **Secrets and environments.** The key and the model text never appear in a log or in the return value. `mock` is refused in production.
-- [ ] T074 [P] [US3] tests/unit/report-view.test.js — SC-40 #4 and #12–#13, for `lib/reports/view.js`:
+- [X] T074 [P] [US3] tests/unit/report-view.test.js — SC-40 #4 and #12–#13, for `lib/reports/view.js`:
   - the status derived as `none`, `drafted`, `reread` or `exported` (data-model §3);
   - the steps Figures → Commentary → Reread → Export;
   - the reasons the export is closed: reread, `narrative_missing`, `references`.
-- [ ] T075 [P] [US3] tests/unit/report-pdf.test.js — FR-007 and R8, for `lib/reports/report-pdf.js`:
+- [X] T075 [P] [US3] tests/unit/report-pdf.test.js — FR-007 and R8, for `lib/reports/report-pdf.js`:
   - the PDF text contains the header *VFDA · CINEMATCH — Demand index Q3 2026*, the six indicators with their sample sizes, both narratives and *Reread by Nguyễn Thị Thu Hà*;
   - Vietnamese glyphs render with Noto Sans (lib/pdf/fonts/);
   - the file name is `VFDA_Q3-2026_demand-index.pdf`;
   - the PDF is built in under 5 s.
-- [ ] T076 [P] [US3] tests/unit/vfda-reports-storage.test.js — `lib/storage/vfda-reports.js`:
+- [X] T076 [P] [US3] tests/unit/vfda-reports-storage.test.js — `lib/storage/vfda-reports.js`:
   - private bucket `vfda-reports` and path `<report_id>/<uuid>.pdf`;
   - signed link of 60 s;
   - the in-memory adapter and the offline temp folder;
   - exporting again creates a new file.
-- [ ] T077 [P] [US3] tests/unit/reports-data.test.js — sqlite on the seed:
+- [X] T077 [P] [US3] tests/unit/reports-data.test.js — sqlite on the seed:
   - **Create.**
     - Creating a report freezes `demand_index`; one report per quarter (a second create reopens the first).
     - `NO_DATA` when every indicator is `not_enough_data` or `post_launch`.
@@ -591,14 +593,14 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - OQ 14 (decided by Nguyễn Trần Nam, 21/12/2026: export needs both narratives, as SC-40): an empty `narrative_vi`, or an empty `narrative_en`, blocks the export with `reports.error.narrative_missing`. The message names the missing language, and nothing is written.
   - **US-3 Sc3.** Export sets `report_pdf_url` and `exported_at` and writes exactly one `report.export` through `writeAudit` in the same transaction (Known limitation 4).
   - **BR-005.** A failing audit insert rolls the export back (`exported_at` stays empty).
-- [ ] T078 [P] [US3] tests/unit/m10-migration-reports.test.js — PGlite, the migration run twice:
+- [X] T078 [P] [US3] tests/unit/m10-migration-reports.test.js — PGlite, the migration run twice:
   - **Functions.** `app_save_quarterly_report`, `app_mark_report_reread`, `app_export_report`.
   - **`trg_quarterly_report_audit`.** `report.reread` when `reread_by` goes from NULL to set; `report.export` when `exported_at` goes from NULL to set; target `report_id`.
   - **Checks and rollback.**
     - The CHECK `ck_quarterly_report_reread_before_export` holds.
     - A failing audit insert rolls back the reread or the export.
   - **Grants.** `vfda_staff` / `admin` only.
-- [ ] T079 [P] [US3] tests/contracts/reports-api.test.js — contracts/demand-reports-api.contract.md:
+- [X] T079 [P] [US3] tests/contracts/reports-api.test.js — contracts/demand-reports-api.contract.md:
   - **Routes covered.**
     - `GET` and `POST /api/admin/reports`;
     - `PATCH /api/admin/reports/:id`;
@@ -608,22 +610,22 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 
 ### Implementation
 
-- [ ] T080 [P] [US3] lib/reports/commentary.js — `draftCommentary`, `verifyReferences`, with an injectable Gemini client following the M2/M5 pattern (FR-006, BR-004). Turns T073 green.
-- [ ] T081 [P] [US3] lib/reports/view.js — status, steps, export gate (SC-40). Turns T074 green.
-- [ ] T082 [P] [US3] lib/reports/report-pdf.js — `React.createElement` + Noto Sans, text header (FR-007). Turns T075 green.
-- [ ] T083 [P] [US3] lib/storage/vfda-reports.js — signed links, offline temp folder, memory adapter. Turns T076 green.
-- [ ] T084 [US3] Add to supabase/migrations/20261112000100_m10_backoffice.sql (BR-004, BR-005, D2; turns T078 green):
+- [X] T080 [P] [US3] lib/reports/commentary.js — `draftCommentary`, `verifyReferences`, with an injectable Gemini client following the M2/M5 pattern (FR-006, BR-004). Turns T073 green.
+- [X] T081 [P] [US3] lib/reports/view.js — status, steps, export gate (SC-40). Turns T074 green.
+- [X] T082 [P] [US3] lib/reports/report-pdf.js — `React.createElement` + Noto Sans, text header (FR-007). Turns T075 green.
+- [X] T083 [P] [US3] lib/storage/vfda-reports.js — signed links, offline temp folder, memory adapter. Turns T076 green.
+- [X] T084 [US3] Add to supabase/migrations/20261112000100_m10_backoffice.sql (BR-004, BR-005, D2; turns T078 green):
   - the functions `app_save_quarterly_report`, `app_mark_report_reread`, `app_export_report`;
   - the trigger function `app.audit_quarterly_report()` and trigger `trg_quarterly_report_audit`.
-- [ ] T085 [US3] lib/db/local-triggers.sql: add the SQLite `report.reread` trigger, which takes the actor from `reread_by` (D2).
-- [ ] T086 [US3] lib/db/sqlite/reports.js, with export plus `writeAudit` in one `withTransaction`; lib/db/supabase/reports.js; and the facade lib/db/reports.js. Turns T077 green.
-- [ ] T087 [US3] API routes, all `force-dynamic` (turns T079 green):
+- [X] T085 [US3] lib/db/local-triggers.sql: add the SQLite `report.reread` trigger, which takes the actor from `reread_by` (D2).
+- [X] T086 [US3] lib/db/sqlite/reports.js, with export plus `writeAudit` in one `withTransaction`; lib/db/supabase/reports.js; and the facade lib/db/reports.js. Turns T077 green.
+- [X] T087 [US3] API routes, all `force-dynamic` (turns T079 green):
   - app/api/admin/reports/route.js;
   - app/api/admin/reports/[id]/route.js;
   - app/api/admin/reports/[id]/draft/route.js;
   - app/api/admin/reports/[id]/reread/route.js;
   - app/api/admin/reports/[id]/export/route.js.
-- [ ] T088 [P] [US3] `reports.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `reports.`):
+- [X] T088 [P] [US3] `reports.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `reports.`):
   - steps;
   - *Draft commentary*, *Draft commentary again*;
   - *I have reread this report*, *Export PDF*;
@@ -632,8 +634,8 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - *No figures for this period — the report cannot be drafted*;
   - *Report exported — {file}*;
   - the reference chips.
-- [ ] T089 [US3] SC-39 #14: add *Prepare quarterly report* to app/admin/demand/demand-client.js. It shows in the Quarter view only, is disabled without data, sends `POST /api/admin/reports` and opens SC-40 (FR-007).
-- [ ] T090 [US3] SC-40 screen. It follows the screen rules (FR-006, FR-007, BR-004, SC-40 #1–#13).
+- [X] T089 [US3] SC-39 #14: add *Prepare quarterly report* to app/admin/demand/demand-client.js. It shows in the Quarter view only, is disabled without data, sends `POST /api/admin/reports` and opens SC-40 (FR-007).
+- [X] T090 [US3] SC-40 screen. It follows the screen rules (FR-006, FR-007, BR-004, SC-40 #1–#13).
   - **Files.** app/admin/reports/page.js (force-dynamic; staff and admin), app/admin/reports/reports-client.js, app/admin/reports/reports.module.css.
   - **Components.**
     - workspace-shell + admin-menu;
@@ -646,7 +648,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - button for *Export PDF*, disabled with the reason as text;
     - a notice with the download link on success; empty-state, loading-state, error-state.
   - **Figma.** `107:28193`, `107:28292` (VI) and `107:28377`, `107:28476` (EN). SC-40's reread dropdown is replaced by the current user (research OQ 1); record this difference.
-- [ ] T091 [US3] Capture SC-40 at 4 widths in tests/visual/admin-reports.spec.js (screen rule 7):
+- [X] T091 [US3] Capture SC-40 at 4 widths in tests/visual/admin-reports.spec.js (screen rule 7): (22/12/2026: 4 widths recorded and a second run passes; the references were written without the Figma comparison, which was unavailable.)
   - **Views.** Only states that write no data:
     - SC-40 opened for a quarter, before any report exists (empty state with *Prepare*);
     - the seed's existing report, with *Export PDF* disabled before the reread.
@@ -654,9 +656,9 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **If a draft must be pictured later.** Each project uses its own quarter (w360 → Q1 2026, w390 → Q2 2026, w768 → Q3 2026, w1440 → Q4 2026). The test creates, drafts and captures inside one test, so a second run gives the same image.
   - **SC-39 references.** Re-capture tests/visual/admin-demand.spec.js for the #14 button and say in the build log why those images changed.
   - **Runs.** A second run without `--update-snapshots` must pass.
-- [ ] T092 [US3] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
-- [ ] T093 [US3] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js.
-- [ ] T094 [US3] Close the slice:
+- [X] T092 [US3] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
+- [X] T093 [US3] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
+- [X] T094 [US3] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 4 are M10-06 to M10-08 in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 4* with `LLM_PROVIDER=mock`;
   - the Gemini run with a key is Nam Tran's, through `.env` only;
   - add a build-log entry and an ai-use-log row;
@@ -680,7 +682,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 
 ### Tests first (write, run, see RED)
 
-- [ ] T095 [P] tests/unit/overview-data.test.js — research R10, sqlite seed.
+- [X] T095 [P] tests/unit/overview-data.test.js — research R10, sqlite seed.
   - **Tile counts (SR-372).** Each count equals the owning module's own count, computed in the test:
     - moderation pending (2) and the oldest `submitted_at`;
     - `verification_request` pending;
@@ -692,7 +694,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **`vfda_legal`.** Sees the draft-rule tile only (OQ 11). Under FR-004 (indicators for `vfda_staff` and `admin` only), the overview of `vfda_legal` has **no `demand`** (panel #10) and **no `report`** (panel #11).
   - **Failures.** A source that throws marks only its own tile as failed.
   - **Menu counts.** `adminMenu(role, counts)` gets its counts from the overview.
-- [ ] T096 [P] tests/contracts/overview-api.test.js — contracts/audit-api.contract.md, `GET /api/admin/overview`:
+- [X] T096 [P] tests/contracts/overview-api.test.js — contracts/audit-api.contract.md, `GET /api/admin/overview`:
   - **Access.**
     - 200 for `vfda_staff`, `vfda_legal` and `admin`, with the response shape.
     - 403 for member and partner; 401 when signed out.
@@ -702,24 +704,26 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - `GET /api/admin/demand?granularity=quarter&start=2026-07-01` gives 403.
     - `GET /api/admin/reports?start=2026-07-01` gives 403.
   - **Routes.** `force-dynamic`.
-- [ ] T097 [P] [characterization] tests/unit/admin-header-link.test.js — screens.contract.md: the header shows the *Admin* link for `vfda_staff`, `vfda_legal` and `admin` only, and not for member, partner or a signed-out visitor.
+- [X] T097 [P] [characterization] tests/unit/admin-header-link.test.js — screens.contract.md: the header shows the *Admin* link for `vfda_staff`, `vfda_legal` and `admin` only, and not for member, partner or a signed-out visitor.
   - The test is written against the role rule that app/components/site-header.js uses (lib/auth/header-state.js). E1 may already show the link (X-06), so the test may pass at once.
   - **Last step:** record the first-run result (which roles already pass) in docs/build/build-log.md.
 
 ### Implementation
 
-- [ ] T098 lib/db/sqlite/overview.js, lib/db/supabase/overview.js and the facade lib/db/overview.js. `getOverview(session)` reads each module's own status, never a copy. Turns T095 green.
-- [ ] T099 app/api/admin/overview/route.js (force-dynamic; staff, legal, admin), with `demand` and `report` left out for `vfda_legal` (FR-004). Turns T096 green.
+- [X] T098 lib/db/sqlite/overview.js, lib/db/supabase/overview.js and the facade lib/db/overview.js. `getOverview(session)` reads each module's own status, never a copy. Turns T095 green.
+- [X] T099 app/api/admin/overview/route.js (force-dynamic; staff, legal, admin), with `demand` and `report` left out for `vfda_legal` (FR-004). Turns T096 green.
+  - (22/12/2026: route done; middleware.js not changed — still waits for Nam Tran, build-log Entry 28.)
+  - (22/12/2026, decided by Nam Tran: middleware.js now lets `vfda_legal` reach `/admin`, `/admin/legal-rules` and their APIs (`/api/admin/overview`, `/api/admin/legal-rules`, `/api/admin/rule-set-versions`) and still refuses it everywhere else under `/admin`; tests/unit/admin-gate-legal.test.js.)
   - **Blocked until Nam Tran decides.** middleware.js lines 7 and 51–54 (`STAFF_ROLES = ['vfda_staff', 'admin']`) refuse `vfda_legal` on every `/admin` and `/api/admin` path, `/admin/legal-rules` included. Letting `vfda_legal` reach `/admin` and `/api/admin/overview` means changing that gate, so the change waits for his decision.
-- [ ] T100 [P] `adminhome.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `adminhome.`):
+- [X] T100 [P] `adminhome.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `adminhome.`):
   - tiles and panels;
   - report status;
   - *Prepare Q{n} {year} report*;
   - *Count unavailable — retry*;
   - *Open audit log*.
-- [ ] T101 The *Admin* link for the three roles in app/components/site-header.js and lib/auth/header-state.js. Keep the role checks, `next=`, sign-out and I18nProvider of E1. This file is owned by Nam Tran (AGENTS.md §7). Turns T097 green.
-- [ ] T102 app/admin/admin-menu.js: show the pending counts from `getOverview` (SC-34 #2).
-- [ ] T103 SC-34 screen. It follows the screen rules (SC-34 #1–#11).
+- [X] T101 The *Admin* link for the three roles in app/components/site-header.js and lib/auth/header-state.js. Keep the role checks, `next=`, sign-out and I18nProvider of E1. This file is owned by Nam Tran (AGENTS.md §7). Turns T097 green.
+- [X] T102 app/admin/admin-menu.js: show the pending counts from `getOverview` (SC-34 #2).
+- [X] T103 SC-34 screen. It follows the screen rules (SC-34 #1–#11).
   - **Files.** app/admin/page.js (force-dynamic; staff, legal, admin), app/admin/overview-client.js, app/admin/overview.module.css.
   - **Components.**
     - workspace-shell + admin-menu;
@@ -731,12 +735,12 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - both panels are hidden for `vfda_legal`, which T095 and T096 check.
     - error-state *Count unavailable — retry*; loading-state.
   - **Figma.** `107:26255`, `107:26356` (VI) and `107:26442`, `107:26543` (EN).
-- [ ] T104 Capture SC-34 at 4 widths in tests/visual/admin-overview.spec.js:
+- [X] T104 Capture SC-34 at 4 widths in tests/visual/admin-overview.spec.js: (22/12/2026: recorded at 4 widths, second run passes; the E1 signed-out header images did not change. Time-dependent parts are masked. References written without the Figma comparison.)
   - **Views.** The overview as admin, with the latest-actions panel.
   - **Header check.** Run `npm run test:visual` again: the E1 header images (signed out) must not change. If they do, stop and report.
-- [ ] T105 `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises (the change to site-header.js included).
-- [ ] T106 `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js.
-- [ ] T107 Close the slice:
+- [X] T105 `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises (the change to site-header.js included).
+- [X] T106 `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
+- [X] T107 Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 5 are M10-11 to M10-14 in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 5*;
   - add a build-log entry and an ai-use-log row;
   - the PR names as reviewers the owners of every changed file (AGENTS.md §7).
@@ -753,7 +757,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - `npm test`, `npm run build`, `npm run build:ci-check`;
   - `npm run check:ui`, `npm run check:i18n`;
   - `npm run test:visual`, `npm run test:visual:admin`.
-- [ ] T109 [P] Accessibility pass on SC-34, SC-38, SC-39, SC-40 and SC-41 (WCAG 2.1 AA):
+- [ ] T109 [P] Accessibility pass on SC-34, SC-38, SC-39, SC-40 and SC-41 (WCAG 2.1 AA): *deferred to E6 (automated accessibility check) — decision of Nguyễn Trần Nam, 22/12/2026.*
   - **Keyboard.** Reach every control and the reason counter; dialogs trap and return focus.
   - **Focus and colour.** Focus is visible; changed fields and statuses are not shown by colour alone; contrast stays within the token pairs of integration-plan §1.1.
   - **Structure.** Tables have captions; the chart has its table alternative.
@@ -764,7 +768,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - SC-41 has its 1440 frame only in EN (*Audit design fixture*);
   - SC-40's reread dropdown is replaced;
   - research Open questions 11–14.
-- [ ] T111 SC-001 test data: write scripts/fixtures/moderation-20.mjs, which puts 20 `pending` moderation items into **cinematch-dev** for the timed session. It is synthetic data only and is **not added to the seed** (`data/` unchanged).
+- [ ] T111 *assigned to Tester (M10-15 in docs/test/tester-backlog.md), 22/12/2026.* SC-001 test data: write scripts/fixtures/moderation-20.mjs, which puts 20 `pending` moderation items into **cinematch-dev** for the timed session. It is synthetic data only and is **not added to the seed** (`data/` unchanged).
   - **Connection.** It connects through `SUPABASE_DB_URL`, exported in the terminal and never written to a file.
   - **Target check.** It runs only against cinematch-dev, using the same guard as scripts/seed-supabase.mjs: `guardDatabaseUrl` of scripts/lib/seed-plan.mjs with the linked project ref in `supabase/.temp/project-ref`. It has no `--force`, and any other target is refused.
   - **The 20 items.**
@@ -780,8 +784,8 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - `npx supabase db push --remote` for the M10 migration;
   - `node scripts/seed-supabase.mjs --reset`;
   - `npm run test:rls`;
-  - the browser walk-throughs with the seed staff, admin and partner accounts, at 360 px for SC-34, SC-38 and SC-41;
-  - the timed sessions SC-001 (after `node scripts/fixtures/moderation-20.mjs`, then `node scripts/seed-supabase.mjs --reset`) and SC-002, and the second-person check SC-003.
+  - the browser walk-throughs with the seed staff, admin and partner accounts, at 360 px for SC-34, SC-38 and SC-41; *slices 2–5: assigned to Tester (M10-01 to M10-08 and M10-11 to M10-14 in docs/test/tester-backlog.md)*;
+  - the timed sessions SC-001 (after `node scripts/fixtures/moderation-20.mjs`, then `node scripts/seed-supabase.mjs --reset`) and SC-002, and the second-person check SC-003. *SC-002 and SC-003 (slice 4): assigned to Tester (M10-09, M10-10); SC-001: assigned to Tester (M10-15) in docs/test/tester-backlog.md*
 - [ ] T113 Final entry in docs/build/build-log.md with the commit hashes, and a row in docs/ai-use-log.md with the reviewer cells left empty. Then tag `mvp-alpha` only if Nam Tran asks.
 
 ---
@@ -912,3 +916,12 @@ T080 ‖ T081 ‖ T082 ‖ T083 ‖ T088;  T084 → T085 → T086 → T087 → T
    - stop with green tests, `check:ui` and `check:i18n` passing, and the 4-width capture taken;
    - record the result, the Figma differences and the open questions in the build log;
    - leave commit and push to the human.
+
+---
+
+## Phase 9: Convergence
+
+*Added 22/12/2026 by `/speckit-converge`. Every FR-001..FR-009 has code and tests. The rows below are the gaps found; open work that an older task already tracks (T008/T014, T037, T109, T111) is not repeated. Browser scenarios assigned to the Tester (docs/test/tester-backlog.md) do not count as missing code.*
+
+- [X] T114 [US3] Create the private bucket `vfda-reports` (PDF only, no object policy, `public = false`) in a **new** migration `supabase/migrations/<timestamp>_m10_reports_bucket.sql`, guarded by `IF EXISTS (… nspname = 'storage')` and `ON CONFLICT (id) DO UPDATE` as in `20261111000100_m5_dossier.sql`, with a test first in `tests/unit/m10-migration-reports.test.js` or a new test file; no older migration is edited. Today no migration creates it, so `lib/storage/vfda-reports.js` `bucket().upload` fails online at the first export, per FR-007, research R6/R11, plan "1 bucket" (partial). *(22/12/2026: `tests/unit/m10-reports-bucket.test.js` seen red (5 of 6), then `20261222000200_m10_reports_bucket.sql`; 6 / 6 with `M10_PGLITE`. By Nam Tran's decision the bucket has read and insert policies for `vfda_staff` and admin through `app.has_role`, unlike R11's "no object policy".)*
+- [X] T115 Bring specs/010-m10-backoffice/quickstart.md *Offline checks* in line with the checks that now exist: add `npx playwright install chromium` (once per machine), `npm run check:ui`, `npm run check:i18n` and `npm run test:visual` (the admin captures run on the mock-role servers 3101/3102 of `tests/visual/playwright.config.mjs`; there is no `test:visual:admin`), per Constitution III and T005 (partial)

@@ -1,0 +1,38 @@
+/* SC-41 Audit log — tokens of app/styles/tokens.css only. Filters in one row at 1280/1440 (screen spec mockup),
+   buttons under them; two columns at 768, one column below; every record becomes a card below 768 px (data-table). */
+.page { display: grid; gap: var(--space-16); min-width: 0; }
+
+.filters { display: grid; gap: var(--space-16); }
+.fields { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); }
+/* Person and action lists take their column, past the 280 px of Filter Dropdown, so long names stay whole */
+.fields .wide { max-width: none; }
+
+/* Up to 390 px the person list takes the whole width of the filters with less side padding, so the longest name
+   ("Trần Minh Quân · Ban Pháp chế VFDA") shows whole while the list is closed, in VI and EN */
+@media (max-width: 390px) {
+  .fields .personField { width: 100%; }
+  .fields .personField select { padding-left: var(--space-12); padding-right: calc(var(--space-8) + var(--icon-size) + var(--space-4)); }
+  .fields .personField svg { right: var(--space-8); }
+}
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; }
+
+.results { display: grid; gap: var(--space-12); min-width: 0; }
+.summary { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); justify-content: space-between; align-items: baseline; }
+.count { margin: 0; font-weight: var(--font-weight-bold); color: var(--color-navy); overflow-wrap: anywhere; }
+.muted { margin: 0; font-size: var(--fs-small); color: var(--color-muted); }
+.person { overflow-wrap: anywhere; }
+.code { font-size: var(--fs-small); background: var(--color-sand); border-radius: var(--radius-control); padding: var(--space-4) var(--space-8); white-space: nowrap; }
+.link { color: var(--color-teal); overflow-wrap: anywhere; text-underline-offset: var(--underline-offset); }
+
+.pager { display: flex; flex-wrap: wrap; gap: var(--space-12); justify-content: space-between; align-items: center; }
+.pagerButtons { display: flex; gap: var(--space-8); }
+
+@media (min-width: 768px) {
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The four filters stay on one row; the buttons go under them so each field keeps room for its longest option
+   (VI and EN) and for a whole dd/mm/yyyy date. */
+@media (min-width: 1280px) {
+  .fields { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
+}

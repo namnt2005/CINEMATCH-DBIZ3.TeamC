@@ -365,6 +365,12 @@ def validate(S, T):
             err.append(f"MODERATION_ITEM {r['content_id']}: the submitted version has no resubmission count (D1)")
     _pending = [r["organisation_id"] for r in T["MODERATION_ITEM"] if r["content_type"] == "org_profile" and r["content_status"] == "pending"]
     if len(_pending) != len(set(_pending)): err.append("MODERATION_ITEM: more than one pending profile item for one organisation (D1)")
+    # specs/010-m10-backoffice D3: every project and location query has created_at; a project is created before it is updated
+    for r in T["PROJECT"]:
+        if not r.get("created_at"): err.append(f"PROJECT {r['project_id']}: no created_at (D3)")
+        elif r["updated_at"] and r["created_at"] > r["updated_at"]: err.append(f"PROJECT {r['project_id']}: created_at after updated_at (D3)")
+    for r in T["LOCATION_QUERY"]:
+        if not r.get("created_at"): err.append(f"LOCATION_QUERY {r['query_id']}: no created_at (D3)")
     # M10 BR-003: below 5 records an indicator shows no value; BR-004: no export before a reread
     for r in T["QUARTERLY_REPORT"]:
         for ind in json.loads(r["demand_index"]):
