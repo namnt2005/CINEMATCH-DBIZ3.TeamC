@@ -1,12 +1,17 @@
 'use client';
 // SC-06 Forgot password, in the order of docs/screens/screen-spec-SC-06.md: frame → title → email field →
 // button and link → error state → success state. Same answer whether or not the account exists (SR-211).
+// Look: Light v4 tokens and app/components/ui/ (frames 61:3077, 61:4105; states Sending, Sent, Retry).
 import { useState } from 'react';
 import { useT } from '../../lib/i18n/client.js';
 import { checkEmail } from '../../lib/auth/signup-input.js';
 import AuthFrame from '../components/auth/frame.js';
-import { Field, ResendButton, postJson } from '../components/auth/fields.js';
-import { C, card, panel, link, button, fieldError } from '../components/auth/styles.js';
+import { ResendButton, postJson } from '../components/auth/fields.js';
+import Panel from '../components/ui/panel.js';
+import TextField from '../components/ui/text-field.js';
+import Button from '../components/ui/button.js';
+import Notice from '../components/ui/notice.js';
+import styles from '../components/auth/auth.module.css';
 
 export default function ForgotForm({ initialEmail }) {
   const t = useT();
@@ -33,60 +38,60 @@ export default function ForgotForm({ initialEmail }) {
 
   return (
     <AuthFrame>
-      <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-start' }}>
-        <section style={{ ...card, flex: '1 1 24rem', maxWidth: '36rem', minWidth: 0 }}>
-          {/* Row 2: title and explanation */}
-          <h1 style={{ fontSize: '1.875rem', margin: '0 0 0.5rem' }}>{t('forgot.title')}</h1>
-          <p style={{ color: C.muted, margin: '0 0 1.25rem' }}>{t('forgot.lead')}</p>
-
-          {sentTo ? (
-            // Success state: the form is replaced by the neutral confirmation (SR-211), Resend locked 60 s (SR-214)
+      <div className={styles.split}>
+        <Panel padding="large" elevated>
+          <div className={styles.stackLarge}>
+            {/* Row 2: title and explanation */}
             <div>
-              <p role="status" style={{ ...panel, margin: '0 0 1rem' }}>{t('forgot.success', { email: sentTo })}</p>
-              <ResendButton onResend={send} />
-              <p style={{ fontSize: '0.875rem', marginTop: '1rem' }}>
-                <a href="/login" style={link}>{t('forgot.back')}</a>
-              </p>
+              <h1 className={styles.screenTitle}>{t('forgot.title')}</h1>
+              <p className={styles.muted}>{t('forgot.lead')}</p>
             </div>
-          ) : (
-            <form onSubmit={submit} noValidate>
-              <fieldset disabled={submitting} style={{ border: 'none', padding: 0, margin: 0 }}>
-                {/* Row 3: work email */}
-                <Field id="email" label={t('signup.email')} error={touched && error ? t(error) : null}>
-                  {(p) => <input {...p} name="email" type="email" autoComplete="email" maxLength={254} value={email}
-                    onChange={e => setEmail(e.target.value)} onBlur={() => setTouched(true)} />}
-                </Field>
-                {/* Row 4: disabled while the email is empty or invalid; Loading state while sending */}
-                <button type="submit" disabled={Boolean(error) || submitting} style={button(Boolean(error) || submitting)}>
-                  {submitting ? t('forgot.submitting') : t('forgot.submit')}
-                </button>
-              </fieldset>
-              {/* Row 5 */}
-              <p style={{ fontSize: '0.875rem', marginTop: '1rem', color: C.muted }}>
-                {t('forgot.remembered')} <a href="/login" style={link}>{t('forgot.back')}</a>
-              </p>
-              {/* Error state: the email could not be sent */}
-              {failed ? <p role="alert" style={fieldError}>{t('forgot.error.send')}</p> : null}
-            </form>
-          )}
-        </section>
+            {sentTo ? (
+              // Success state: the form is replaced by the neutral confirmation (SR-211), Resend locked 60 s (SR-214)
+              <div className={styles.stack}>
+                <Notice tone="success">{t('forgot.success', { email: sentTo })}</Notice>
+                <ResendButton onResend={send} />
+                <p className={styles.text}><a href="/login" className={styles.link}>{t('forgot.back')}</a></p>
+              </div>
+            ) : (
+              <form onSubmit={submit} noValidate className={styles.stack}>
+                <fieldset disabled={submitting} className={styles.fieldset}>
+                  {/* Row 3: work email */}
+                  <TextField id="email" name="email" type="email" autoComplete="email" maxLength={254} label={t('signup.email')}
+                    value={email} onChange={e => setEmail(e.target.value)} onBlur={() => setTouched(true)}
+                    error={touched && error ? t(error) : null} />
+                  {/* Row 4: disabled while the email is empty or invalid; Sending state while sending */}
+                  <Button type="submit" fullWidth disabled={Boolean(error) || submitting} busy={submitting}>
+                    {submitting ? t('forgot.submitting') : t('forgot.submit')}
+                  </Button>
+                </fieldset>
+                {/* Retry state: the email could not be sent; the button can be pressed again */}
+                {failed ? <Notice tone="danger">{t('forgot.error.send')}</Notice> : null}
+                {/* Row 5 */}
+                <p className={styles.muted}>
+                  {t('forgot.remembered')} <a href="/login" className={styles.link}>{t('forgot.back')}</a>
+                </p>
+              </form>
+            )}
+          </div>
+        </Panel>
 
-        <aside style={{ flex: '1 1 20rem', maxWidth: '30rem', minWidth: 0 }}>
+        <aside className={styles.aside}>
           {/* Row 6: what happens next */}
-          <section style={{ ...panel, marginBottom: '1.25rem' }}>
-            <h2 style={{ fontSize: '1.125rem', margin: '0 0 0.75rem' }}>{t('forgot.next.title')}</h2>
-            <ol style={{ margin: '0 0 0.75rem', paddingLeft: '1.25rem', lineHeight: 1.7 }}>
+          <Panel tone="sage">
+            <h2 className={styles.panelTitle}>{t('forgot.next.title')}</h2>
+            <ol className={styles.steps}>
               <li>{t('forgot.next.step1')}</li>
               <li>{t('forgot.next.step2')}</li>
               <li>{t('forgot.next.step3')}</li>
             </ol>
-            <p style={{ color: C.muted, fontSize: '0.875rem', margin: 0 }}>{t('forgot.next.note')}</p>
-          </section>
-          {/* Row 7: help when the email is lost (SC-33 booking form not built yet) */}
-          <section style={{ ...card }}>
-            <h2 style={{ fontSize: '1.125rem', margin: '0 0 0.5rem' }}>{t('forgot.help.title')}</h2>
-            <p style={{ margin: 0, color: C.text }}>{t('forgot.help.text')}</p>
-          </section>
+            <p className={styles.small}>{t('forgot.next.note')}</p>
+          </Panel>
+          {/* Row 7: help when the email is lost */}
+          <Panel>
+            <h2 className={styles.panelTitle}>{t('forgot.help.title')}</h2>
+            <p className={styles.text}>{t('forgot.help.text')}</p>
+          </Panel>
         </aside>
       </div>
     </AuthFrame>

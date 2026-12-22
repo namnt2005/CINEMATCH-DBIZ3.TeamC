@@ -48,6 +48,19 @@ Feature: `003-sys-core` · Contracts: [contracts/](contracts/) · Model: [data-m
 
 ## Results
 
+### T069 closing checks — 22/12/2026, Nam Tran's machine (macOS), branch `integration/ui-batch1`, offline
+
+Run by Claude Code in the session; not yet reviewed by a person.
+
+| Command | Result |
+|---|---|
+| `npm test` | 1391 tests: 1388 passed, 0 failed, 3 skipped |
+| `npm run build` | OK |
+| `python3 tools/build_supabase.py --check` | OK: migrations match `data/schema` and `tools/rls_policies.py` |
+| `npm run check:i18n` | OK: `vi.json` and `en.json` complete |
+| `uv run tools/start_feature.py --check` | OK for the active feature (`specs/010-m10-backoffice`); the SYS snapshot is not refreshed while SYS is closed (build-log §3 row 53) |
+| `npm run check:supabase` | Not run: online, Nam Tran. T069 stays open until it is run |
+
 ### Slice 2 — 02/11/2026, Nam Tran's machine (macOS, Darwin 25.5, Node v26.0.0), project `cinematch-dev`
 
 Run by Claude Code in the session on `next start` (production build with `.env`), reviewed by Nam Tran. Supabase Auth's built-in mailer only delivers to team addresses, so the links of steps 2, 4 and 6 were made with `admin.generateLink` (no email sent) and opened through the app's `/auth/callback` with their `token_hash`. Temporary accounts only; all removed afterwards (`user_account` 16, `profile` 16, `consent` 18 rows, as the seed).

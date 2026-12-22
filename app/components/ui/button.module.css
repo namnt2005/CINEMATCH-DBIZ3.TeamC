@@ -24,6 +24,12 @@
   padding: 0 var(--space-16);
 }
 
+.compact {
+  min-height: var(--control-height-compact);
+  min-width: 0;
+  padding: 0 var(--space-12);
+}
+
 .full {
   width: 100%;
 }

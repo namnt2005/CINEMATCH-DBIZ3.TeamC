@@ -126,7 +126,7 @@ export default function ModerationClient({ initialQueue, initialItem, provinces 
       key: 'item', label: t('moderation.queue.col.item'),
       render: (row) => (
         <div className={styles.queueItem}>
-          <Button variant="text" size="small" onClick={() => open(row.content_id)}
+          <Button variant="text" size="compact" onClick={() => open(row.content_id)}
             aria-current={row.content_id === selectedId ? 'true' : undefined}>
             {row.target_name}
           </Button>

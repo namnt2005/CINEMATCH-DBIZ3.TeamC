@@ -10,15 +10,18 @@ import LocationMap from '../../components/map/location-map.js';
 import LocationPhoto from './location-photo.js';
 import InterestButton from './interest-button.js';
 import { listProjects } from '../../../lib/db/projects.js';
+import Breadcrumb from '../../components/ui/breadcrumb.js';
+import StatusBadge from '../../components/ui/status-badge.js';
+import Chip from '../../components/ui/chip.js';
+import ImageGallery from '../../components/ui/image-gallery.js';
+import MetadataCard from '../../components/ui/metadata-card.js';
+import ContactGate from '../../components/ui/contact-gate.js';
+import Button from '../../components/ui/button.js';
+import Notice from '../../components/ui/notice.js';
+import Panel from '../../components/ui/panel.js';
+import styles from '../locations.module.css';
 
 export const dynamic = 'force-dynamic';
-
-// SC-16 #4 badge colours (M3 BR-010); the labels come from the dictionary
-const AVAILABILITY = {
-  open: { bg: '#e0f2fe', color: '#0369a1' },
-  survey_in_progress: { bg: '#fef3c7', color: '#92400e' },
-  paused: { bg: '#fee2e2', color: '#b91c1c' }
-};
 
 // Empty fields read "no data yet", never "no" (BR-003, SR-113); the page builds these with its language
 function labels(t, locale) {
@@ -36,21 +39,11 @@ function labels(t, locale) {
   };
 }
 
+// One fact block (SC-16 #8, #9) as a Metadata Card; "no data yet" stays visible and is set in italics
 function FactBlock({ title, facts, noData }) {
   return (
-    <section style={{ border: '1px solid #e5e7eb', borderRadius: '0.5rem', padding: '1.25rem', backgroundColor: '#ffffff' }}>
-      <h2 style={{ fontSize: '1.125rem', fontWeight: '600', color: '#111827', margin: '0 0 0.75rem' }}>{title}</h2>
-      <dl style={{ display: 'grid', gridTemplateColumns: 'minmax(140px, 1fr) 2fr', gap: '0.5rem 1rem', margin: 0, fontSize: '0.875rem' }}>
-        {facts.map(([label, value]) => (
-          <div key={label} style={{ display: 'contents' }}>
-            <dt style={{ color: '#6b7280' }}>{label}</dt>
-            <dd style={{ margin: 0, color: value === noData ? '#9ca3af' : '#111827', fontStyle: value === noData ? 'italic' : 'normal' }}>
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <MetadataCard title={title} missingText={noData}
+      rows={facts.map(([label, value]) => ({ label, value: value === noData ? <span className={styles.noData}>{value}</span> : value }))} />
   );
 }
 
@@ -58,6 +51,9 @@ function FactBlock({ title, facts, noData }) {
  * SC-16 Location detail — header, scene types, availability, approved photos (F-M3-13),
  * Logistics (#8), Seasons and permits (#9), the local authority contact (#10)
  * and the mini map with nearby locations (#12). The province index (#11) is not built yet.
+ * Look: Light v4 tokens and app/components/ui/. States: Default, Loading (loading.js), Error (error.js),
+ * NotFound (not-found.js), contact Guest / Member / Pending / Denied / Contact fetch error, photo error,
+ * with or without coordinates, season data present or "no data yet".
  */
 export default async function LocationDetailPage({ params }) {
   const location = await getLocationDetail(params.slug);
@@ -73,99 +69,103 @@ export default async function LocationDetailPage({ params }) {
   const loginHref = `/login?next=${encodeURIComponent(`/locations/${location.slug}`)}`;
   let contact = null;
   let contactDenied = false;
+  let contactFailed = false;
   if (canSeeAuthorityContact(session)) {
     try {
       contact = await getAuthorityContact(location.location_id, session);
     } catch (err) {
-      // The database refused the read (e.g. the session expired): show "no access", keep the page
-      if (!isContactAccessDenied(err)) throw err;
-      contactDenied = true;
+      // The database refused the read (e.g. the session expired): show "no access", keep the page.
+      // Any other failure: frame *Contact fetch error*, the rest of the page still shows.
+      if (isContactAccessDenied(err)) contactDenied = true;
+      else contactFailed = true;
     }
   }
 
-  const availability = AVAILABILITY[location.availability];
   // M7 R10: the caller's projects for *I'm interested in this location* (members only; staff have none)
   const signedIn = Boolean(session.isAuthenticated && session.userId);
   const myProjects = signedIn
     ? ((await listProjects(session).catch(() => ({ projects: [] }))).projects || []).map(p => ({ project_id: p.project_id, project_name: p.project_name, permission: p.permission, stage: p.stage }))
     : [];
+  const hasCoordinates = Number.isFinite(location.coordinates?.lat) && Number.isFinite(location.coordinates?.lng);
+  const contactTitle = t('location.contact.title');
+
+  let contactBlock;
+  if (contactDenied) {
+    contactBlock = <ContactGate access="denied" title={contactTitle} text={t('location.contact.denied')}
+      action={<Button variant="outline" size="small" href={loginHref}>{t('location.contact.login')}</Button>} />;
+  } else if (contactFailed) {
+    contactBlock = <ContactGate access="denied" title={contactTitle} text={t('detail.contact.error')}
+      action={<Button variant="outline" size="small" href={`/locations/${location.slug}`}>{t('ui.retry')}</Button>} />;
+  } else if (canSeeAuthorityContact(session) && !contact) {
+    // Published, but staff changed the contact and it awaits verification again (decision D4)
+    contactBlock = <ContactGate access="pending" title={contactTitle} text={t('detail.contact.pending')} />;
+  } else if (canSeeAuthorityContact(session)) {
+    contactBlock = (
+      <ContactGate access="member" title={contactTitle}>
+        <dl className={styles.contact}>
+          {[
+            [t('detail.contact.authority'), contact?.authority_name || NO_DATA],
+            [t('detail.contact.person'), contact?.contact_name || NO_DATA],
+            [t('detail.contact.phone'), contact?.contact_phone || NO_DATA],
+            [t('detail.contact.verified_on'), L.date(contact?.verified_at)]
+          ].map(([label, value]) => (
+            <div key={label} className={styles.contactRow}>
+              <dt>{label}</dt>
+              <dd className={value === NO_DATA ? styles.noData : undefined}>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </ContactGate>
+    );
+  } else {
+    contactBlock = (
+      <ContactGate access="guest" title={contactTitle} text={t('location.contact.members_only')}
+        action={
+          <div className={styles.actions}>
+            <Button href={loginHref}>{t('location.contact.login')}</Button>
+            <Button variant="text" href={`/signup?next=${encodeURIComponent(`/locations/${location.slug}`)}`}>{t('location.contact.signup')}</Button>
+          </div>
+        } />
+    );
+  }
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem' }}>
-      <a href="/locations" style={{ color: '#2563eb', textDecoration: 'none', fontSize: '0.875rem' }}>
-        ← {t('detail.back')}
-      </a>
+    <main className={styles.page}>
+      <Breadcrumb label={t('ui.breadcrumb')} items={[
+        { label: t('search.title'), href: '/locations' },
+        { label: location.province.name },
+        { label: location.name_en }
+      ]} />
 
       {/* Names + province (SC-16 #5) and availability (SC-16 #4) */}
-      <header style={{ marginTop: '1rem', marginBottom: '1.5rem', borderBottom: '1px solid #e5e7eb', paddingBottom: '1rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
-          <div>
-            <h1 style={{ fontSize: '1.875rem', fontWeight: 'bold', color: '#111827', margin: 0 }}>
-              {location.name_en}
-            </h1>
-            <div style={{ fontSize: '1.125rem', color: '#374151', marginTop: '0.25rem' }}>
-              {location.name_vi}
-            </div>
-            <div style={{ fontSize: '0.875rem', color: '#6b7280', marginTop: '0.25rem' }}>
-              {location.province.name}
-            </div>
-            {['vfda_staff', 'admin'].includes(session.role) ? null : (
-              <div style={{ marginTop: '0.75rem' }}>
-                <InterestButton locationId={location.location_id} signedIn={signedIn} projects={myProjects} loginHref={loginHref} />
-              </div>
-            )}
+      <header className={styles.top}>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>{location.name_en}</h1>
+          <p className={styles.subtitle} lang="vi">{location.name_vi}</p>
+          <p className={styles.muted}>{location.province.name}</p>
+          {/* Scene types */}
+          <div className={styles.chips}>
+            {location.scene_types.map(type => <Chip key={type} label={sceneLabel(t, type)} />)}
           </div>
-          {availability && (
-            <span
-              style={{
-                fontSize: '0.75rem',
-                padding: '0.25rem 0.625rem',
-                borderRadius: '0.25rem',
-                backgroundColor: availability.bg,
-                color: availability.color,
-                textTransform: 'uppercase',
-                fontWeight: '600'
-              }}
-            >
-              {t(`availability.${location.availability}`)}
-            </span>
+          {['vfda_staff', 'admin'].includes(session.role) ? null : (
+            <InterestButton locationId={location.location_id} signedIn={signedIn} projects={myProjects} loginHref={loginHref} />
           )}
         </div>
-
-        {/* Scene type chips */}
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.75rem' }}>
-          {location.scene_types.map(type => (
-            <span
-              key={type}
-              style={{
-                fontSize: '0.75rem',
-                padding: '0.125rem 0.625rem',
-                borderRadius: '9999px',
-                backgroundColor: '#f3f4f6',
-                color: '#374151',
-                border: '1px solid #e5e7eb'
-              }}
-            >
-              {sceneLabel(t, type)}
-            </span>
-          ))}
-        </div>
+        {location.availability ? <StatusBadge status={location.availability} label={t(`availability.${location.availability}`)} /> : null}
       </header>
 
       {/* Photo gallery — approved photos only, each with source and usage right (SC-16 #3, FR-003) */}
       {location.images.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '3rem', backgroundColor: '#f9fafb', borderRadius: '0.5rem', border: '1px dashed #d1d5db', color: '#6b7280' }}>
-          {t('detail.no_photos')}
-        </div>
+        <ImageGallery label={t('detail.photo.alt', { name: location.name_en })} emptyTitle={t('detail.no_photos')} />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
+        <div className={styles.photos}>
           {location.images.map(image => (
             <LocationPhoto key={image.image_url} image={image} alt={t('detail.photo.alt', { name: location.name_en })} />
           ))}
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem', marginTop: '1.5rem' }}>
+      <div className={styles.facts}>
         {/* Logistics (SC-16 #8) */}
         <FactBlock
           title={t('detail.logistics.title')}
@@ -193,77 +193,30 @@ export default async function LocationDetailPage({ params }) {
         />
 
         {/* Local authority contact (SC-16 #10) */}
-        {contactDenied ? (
-          <section style={{ border: '1px dashed #d1d5db', borderRadius: '0.5rem', padding: '1.25rem', backgroundColor: '#f9fafb' }}>
-            <h2 style={{ fontSize: '1.125rem', fontWeight: '600', color: '#111827', margin: '0 0 0.5rem' }}>{t('location.contact.title')}</h2>
-            <p style={{ color: '#6b7280', fontSize: '0.875rem', margin: '0 0 0.75rem' }}>{t('location.contact.denied')}</p>
-            <a href={loginHref} style={{ color: '#2563eb', textDecoration: 'none', fontWeight: '500' }}>{t('location.contact.login')}</a>
-          </section>
-        ) : canSeeAuthorityContact(session) && !contact ? (
-          // Published, but staff changed the contact and it awaits verification again (decision D4)
-          <section style={{ border: '1px dashed #f59e0b', borderRadius: '0.5rem', padding: '1.25rem', backgroundColor: '#fffbeb' }}>
-            <h2 style={{ fontSize: '1.125rem', fontWeight: '600', color: '#111827', margin: '0 0 0.5rem' }}>{t('location.contact.title')}</h2>
-            <p style={{ color: '#92400e', fontSize: '0.875rem', margin: 0 }}>{t('detail.contact.pending')}</p>
-          </section>
-        ) : canSeeAuthorityContact(session) ? (
-          <FactBlock
-            title={t('location.contact.title')}
-            noData={NO_DATA}
-            facts={[
-              [t('detail.contact.authority'), contact?.authority_name || NO_DATA],
-              [t('detail.contact.person'), contact?.contact_name || NO_DATA],
-              [t('detail.contact.phone'), contact?.contact_phone || NO_DATA],
-              [t('detail.contact.verified_on'), L.date(contact?.verified_at)]
-            ]}
-          />
-        ) : (
-          <section style={{ border: '1px dashed #d1d5db', borderRadius: '0.5rem', padding: '1.25rem', backgroundColor: '#f9fafb', textAlign: 'center' }}>
-            <h2 style={{ fontSize: '1.125rem', fontWeight: '600', color: '#111827', margin: '0 0 0.5rem' }}>{t('location.contact.title')}</h2>
-            <p style={{ color: '#6b7280', fontSize: '0.875rem', margin: '0 0 1rem' }}>
-              {t('location.contact.members_only')}
-            </p>
-            <a
-              href={loginHref}
-              style={{
-                display: 'inline-block',
-                backgroundColor: '#2563eb',
-                color: '#ffffff',
-                padding: '0.5rem 1.25rem',
-                borderRadius: '0.375rem',
-                textDecoration: 'none',
-                fontWeight: '500'
-              }}
-            >
-              {t('location.contact.login')}
-            </a>
-            <a href={`/signup?next=${encodeURIComponent(`/locations/${location.slug}`)}`} style={{ display: 'block', marginTop: '0.75rem', color: '#2563eb', textDecoration: 'none', fontSize: '0.875rem' }}>
-              {t('location.contact.signup')}
-            </a>
-          </section>
-        )}
+        {contactBlock}
       </div>
 
       {/* Mini map + nearby published locations within 30 km (SC-16 #12, F-M3-14) */}
-      <section style={{ marginTop: '1.5rem', border: '1px solid #e5e7eb', borderRadius: '0.5rem', padding: '1.25rem', backgroundColor: '#ffffff' }}>
-        <h2 style={{ fontSize: '1.125rem', fontWeight: '600', color: '#111827', margin: '0 0 0.75rem' }}>{t('detail.nearby.title')}</h2>
-        <LocationMap center={location.coordinates} name={location.name_en} label={t('detail.map', { name: location.name_en })} nearby={location.nearby_locations} />
+      <Panel padding="large" aria-labelledby="nearby" className={styles.stack}>
+        <h2 id="nearby" className={styles.panelTitle}>{t('detail.nearby.title')}</h2>
+        {hasCoordinates
+          ? <LocationMap center={location.coordinates} name={location.name_en} label={t('detail.map', { name: location.name_en })} nearby={location.nearby_locations} />
+          : <Notice tone="info">{t('detail.map.none')}</Notice>}
         {location.nearby_locations.length === 0 ? (
-          <p style={{ color: '#6b7280', fontSize: '0.875rem', margin: '0.75rem 0 0' }}>
-            {t('detail.nearby.none')}
-          </p>
+          <p className={styles.muted}>{t('detail.nearby.none')}</p>
         ) : (
-          <ul style={{ listStyle: 'none', padding: 0, margin: '0.75rem 0 0', fontSize: '0.875rem' }}>
+          <ul className={styles.nearby}>
             {location.nearby_locations.map(place => (
-              <li key={place.slug} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.5rem 0', borderTop: '1px solid #f3f4f6' }}>
-                <a href={`/locations/${place.slug}`} style={{ color: '#2563eb', textDecoration: 'none' }}>
-                  {place.name_vi} <span style={{ color: '#6b7280' }}>({place.name_en})</span>
+              <li key={place.slug}>
+                <a href={`/locations/${place.slug}`} className={styles.link}>
+                  {place.name_vi} <span className={styles.small}>({place.name_en})</span>
                 </a>
-                <span style={{ color: '#374151', whiteSpace: 'nowrap' }}>{t('detail.km', { km: place.distance_km.toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-GB') })}</span>
+                <span className={styles.km}>{t('detail.km', { km: place.distance_km.toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-GB') })}</span>
               </li>
             ))}
           </ul>
         )}
-      </section>
-    </div>
+      </Panel>
+    </main>
   );
 }

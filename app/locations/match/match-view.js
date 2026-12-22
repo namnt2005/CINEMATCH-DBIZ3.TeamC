@@ -63,3 +63,19 @@ export function extractionChips(extraction, t = EN) {
 export function extractorLabel(extraction, t = VI) {
   return extraction?.provider === 'gemini' ? t('match.extractor.gemini') : t('match.extractor.rules');
 }
+
+/**
+ * SC-15 #7 / SR-092: the extraction without the chips the user removed (keys of extractionChips), so the
+ * search only uses the criteria still shown in the block (state *08 Edited criteria*).
+ */
+export function withoutChips(extraction, removed = []) {
+  if (!extraction?.attributes || removed.length === 0) return extraction;
+  const gone = new Set(removed);
+  const a = extraction.attributes;
+  const attributes = { ...a };
+  if (a.scene_types) attributes.scene_types = a.scene_types.filter(type => !gone.has(`scene-${type}`));
+  if (gone.has('era')) attributes.era = null;
+  if (gone.has('crew')) attributes.crowd_scale = null;
+  if (a.time_of_day) attributes.time_of_day = a.time_of_day.filter(time => !gone.has(`time-${time}`));
+  return { ...extraction, attributes };
+}

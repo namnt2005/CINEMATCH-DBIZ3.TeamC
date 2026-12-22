@@ -1,0 +1,14 @@
+/* SC-16 photo and interest button — Light v4 tokens. */
+.photo { margin: 0; overflow: hidden; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); background: var(--color-paper); }
+.img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-sand); }
+/* Photo error: the "No approved photo yet" frame, the caption stays */
+.missing { display: grid; place-items: center; align-content: center; gap: var(--space-8); width: 100%; aspect-ratio: 4 / 3; background: var(--color-sand); color: var(--color-muted); font-size: var(--fs-control); text-align: center; }
+.caption { display: grid; gap: var(--space-4); padding: var(--space-12) var(--space-16); font-size: var(--fs-small); color: var(--color-body); }
+.caption strong { color: var(--color-navy); }
+
+.interest { display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: flex-end; }
+.interest > :first-child { flex: 1 1 14rem; }
+.done { color: var(--color-success); font-weight: var(--font-weight-bold); text-decoration: none; }
+.done:focus-visible, .link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.link { color: var(--color-teal); font-weight: var(--font-weight-bold); text-decoration: none; }
+.error { width: 100%; }

@@ -1,0 +1,3 @@
+/* SC-16 #12 mini map — Light v4 tokens. */
+.map { height: 20rem; width: 100%; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); background: var(--color-sand); }
+.map:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }

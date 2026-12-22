@@ -3,12 +3,20 @@
 // → Mark all as read (#4) → rows (#5–#9) → Show older (#10); then the empty, error and success states.
 // Rows are the user's own, newest first (SR-241, SR-242). The screens they point to (SC-25, SC-32, SC-33)
 // are not built yet, so rows have no *Open* button for now.
+// Look: Light v4 tokens and app/components/ui/ (states Loading → loading.js, All empty, Unread empty, Retry).
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useT } from '../../lib/i18n/client.js';
 import { formatDate, formatTime } from '../../lib/i18n/format.js';
-
-const C = { blue: '#2563eb', muted: '#6b7280', border: '#e5e7eb', red: '#b91c1c', green: '#166534' };
+import PageHeader from '../components/ui/page-header.js';
+import Tabs from '../components/ui/tabs.js';
+import Button from '../components/ui/button.js';
+import Badge from '../components/ui/badge.js';
+import Notice from '../components/ui/notice.js';
+import EmptyState from '../components/ui/empty-state.js';
+import ErrorState from '../components/ui/error-state.js';
+import AuthFrame from '../components/auth/frame.js';
+import styles from './notifications.module.css';
 
 /** Readable label of an event and the detail from its payload (FR-009, contracts/notifications.contract.md). */
 export function eventText(t, { event_type: type, payload = {} }) {
@@ -31,7 +39,7 @@ export default function NotificationCentre({ initial, unreadOnly }) {
   const [rows, setRows] = useState(initial?.notifications ?? []);
   const [unread, setUnread] = useState(initial?.unread_count ?? 0);
   const [hasMore, setHasMore] = useState(Boolean(initial?.has_more));
-  const [failed, setFailed] = useState(initial === null);
+  const [failed] = useState(initial === null);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [notice, setNotice] = useState(null);
 
@@ -75,70 +83,61 @@ export default function NotificationCentre({ initial, unreadOnly }) {
     setLoadingOlder(false);
   }
 
-  const tab = (value, label) => (
-    <a href={value ? '/notifications?filter=unread' : '/notifications'} aria-current={unreadOnly === Boolean(value) ? 'page' : undefined}
-      style={{ padding: '0.375rem 0.875rem', borderRadius: '9999px', textDecoration: 'none', color: unreadOnly === Boolean(value) ? '#fff' : '#374151', background: unreadOnly === Boolean(value) ? '#111827' : '#f3f4f6' }}>
-      {label}
-    </a>
-  );
+  // #3: the tabs are links, so ?filter=unread stays in the URL
+  const tabs = [
+    { id: 'all', label: t('notification.tab.all'), href: '/notifications' },
+    { id: 'unread', label: t('notification.tab.unread'), href: '/notifications?filter=unread' }
+  ];
 
   return (
-    <main style={{ maxWidth: '880px', margin: '0 auto', padding: '2rem 1rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-        <h1 style={{ fontSize: '1.75rem', margin: 0 }}>
-          {t('notification.title')}
-          {unread > 0 ? <span style={{ marginLeft: '0.5rem', fontSize: '1rem', background: C.red, color: '#fff', borderRadius: '9999px', padding: '0.125rem 0.6rem' }}>{t('notification.unread_count', { count: unread })}</span> : null}
-        </h1>
-        {unread > 0 ? <button type="button" onClick={markAll} style={{ background: 'none', border: `1px solid ${C.border}`, borderRadius: '0.5rem', padding: '0.5rem 0.875rem', cursor: 'pointer' }}>{t('notification.mark_all')}</button> : null}
-      </div>
-      <nav aria-label={t('notification.filter')} style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>
-        {tab(false, t('notification.tab.all'))}
-        {tab(true, t('notification.tab.unread'))}
-      </nav>
+    <AuthFrame>
+      <div className={styles.page}>
+        <PageHeader
+          title={t('notification.title')}
+          lead={unread > 0 ? <Badge tone="danger" label={t('notification.unread_count', { count: unread })} /> : null}
+          actions={unread > 0 ? <Button variant="outline" onClick={markAll}>{t('notification.mark_all')}</Button> : null}
+        />
+        <Tabs items={tabs} value={unreadOnly ? 'unread' : 'all'} label={t('notification.filter')} />
 
-      {notice ? (
-        <p role={notice.type === 'error' ? 'alert' : 'status'} style={{ background: notice.type === 'error' ? '#fde8e8' : '#dcfce7', color: notice.type === 'error' ? C.red : C.green, padding: '0.625rem 0.875rem', borderRadius: '0.5rem' }}>{notice.text}</p>
-      ) : null}
+        {notice ? <Notice tone={notice.type === 'error' ? 'danger' : 'success'}>{notice.text}</Notice> : null}
 
-      {failed ? (
-        <div role="alert" style={{ border: `1px solid ${C.border}`, borderRadius: '0.5rem', padding: '1.25rem', textAlign: 'center' }}>
-          <p style={{ margin: '0 0 0.75rem' }}>{t('notification.error.load')}</p>
-          <button type="button" onClick={() => router.refresh()} style={{ background: C.blue, color: '#fff', border: 'none', borderRadius: '0.5rem', padding: '0.5rem 1rem', cursor: 'pointer' }}>{t('notification.retry')}</button>
-        </div>
-      ) : rows.length === 0 ? (
-        <p style={{ color: C.muted, border: `1px dashed ${C.border}`, borderRadius: '0.5rem', padding: '1.5rem', textAlign: 'center' }}>
-          {unreadOnly ? t('notification.empty.unread') : t('notification.empty.all')}
-        </p>
-      ) : (
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, border: `1px solid ${C.border}`, borderRadius: '0.5rem', overflow: 'hidden' }}>
-          {rows.map(n => {
-            const { title, detail } = eventText(t, n);
-            const isUnread = !n.read_at;
-            return (
-              <li key={n.notification_id} style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', padding: '0.875rem 1rem', borderTop: `1px solid ${C.border}`, background: isUnread ? '#eff6ff' : '#fff' }}>
-                <span aria-hidden="true" style={{ width: '0.5rem', height: '0.5rem', marginTop: '0.45rem', borderRadius: '50%', background: isUnread ? C.blue : 'transparent', flexShrink: 0 }} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: isUnread ? 700 : 400 }}>
-                    {isUnread ? <span style={{ position: 'absolute', left: '-9999px' }}>{t('notification.unread')}</span> : null}
-                    {title}
+        {failed ? (
+          <ErrorState title={t('notification.error.load')} retryLabel={t('notification.retry')} onRetry={() => router.refresh()} />
+        ) : rows.length === 0 ? (
+          <EmptyState icon="check" title={unreadOnly ? t('notification.empty.unread') : t('notification.empty.all')} />
+        ) : (
+          <ul className={styles.list}>
+            {rows.map(n => {
+              const { title, detail } = eventText(t, n);
+              const isUnread = !n.read_at;
+              return (
+                <li key={n.notification_id} className={`${styles.row} ${isUnread ? styles.unread : ''}`}>
+                  <span aria-hidden="true" className={styles.dot} />
+                  <div className={styles.body}>
+                    <div className={styles.text}>
+                      <p className={styles.eventTitle}>
+                        {isUnread ? <span className="visually-hidden">{t('notification.unread')} </span> : null}
+                        {title}
+                      </p>
+                      {detail ? <p className={styles.detail}>{detail}</p> : null}
+                      <p className={styles.when}>{t('notification.when', { date: formatDate(n.created_at), time: formatTime(n.created_at) })}</p>
+                    </div>
+                    {isUnread ? <Button variant="text" size="small" onClick={() => markOne(n.notification_id)}>{t('notification.mark_one')}</Button> : null}
                   </div>
-                  {detail ? <div style={{ color: '#374151', fontSize: '0.875rem' }}>{detail}</div> : null}
-                  <div style={{ color: C.muted, fontSize: '0.8125rem' }}>{t('notification.when', { date: formatDate(n.created_at), time: formatTime(n.created_at) })}</div>
-                </div>
-                {isUnread ? <button type="button" onClick={() => markOne(n.notification_id)} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', whiteSpace: 'nowrap' }}>{t('notification.mark_one')}</button> : null}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
-      {hasMore && !failed ? (
-        <div style={{ textAlign: 'center', marginTop: '1rem' }}>
-          <button type="button" onClick={loadOlder} disabled={loadingOlder} style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: '0.5rem', padding: '0.5rem 1rem', cursor: 'pointer' }}>
-            {loadingOlder ? t('notification.loading') : t('notification.older')}
-          </button>
-        </div>
-      ) : null}
-    </main>
+        {hasMore && !failed ? (
+          <div className={styles.more}>
+            <Button variant="outline" onClick={loadOlder} busy={loadingOlder}>
+              {loadingOlder ? t('notification.loading') : t('notification.older')}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    </AuthFrame>
   );
 }

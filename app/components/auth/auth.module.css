@@ -1,0 +1,201 @@
+/* Shared look of the SYS account screens SC-04 to SC-09 (Light v4 tokens only).
+   Layout of SC-04/SC-05 follows docs/design/figma/SC-04-1440.png, SC-04-390.png, SC-05-1440.png. */
+
+.frame {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-32) var(--content-gutter) var(--space-64);
+}
+
+/* Hero: eyebrow, serif title, lead; the landscape picture is decoration only */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--space-12);
+  padding-bottom: var(--space-32);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 40%;
+  z-index: -1;
+  background: url('/brand/brand-landscape-illustration.png') right top / contain no-repeat;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-teal);
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--font-serif);
+  font-size: var(--fs-page-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-serif);
+  color: var(--color-navy);
+}
+
+.lead {
+  margin: 0;
+  max-width: 48ch;
+  font-size: var(--fs-lead);
+  color: var(--color-body);
+}
+
+/* Two columns from 1024 px: value points left, form right; one column below, form first */
+.layout {
+  display: grid;
+  gap: var(--space-32);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.formColumn { order: 1; min-width: 0; }
+.pointsColumn { order: 2; min-width: 0; }
+
+@media (min-width: 1024px) {
+  .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-48); align-items: start; }
+  .formColumn { order: 2; }
+  .pointsColumn { order: 1; padding-top: var(--space-16); }
+}
+
+.points { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.point {
+  display: grid;
+  grid-template-columns: var(--space-48) minmax(0, 1fr);
+  gap: var(--space-16);
+  padding: var(--space-24) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.point:first-child { padding-top: 0; }
+.point:last-child { border-bottom: 0; }
+
+.pointNumber {
+  display: grid;
+  place-items: center;
+  width: var(--space-48);
+  height: var(--space-48);
+  border-radius: var(--radius-pill);
+  background: var(--color-sage);
+  color: var(--color-teal);
+  font-weight: var(--font-weight-bold);
+}
+
+.pointTitle { margin: 0 0 var(--space-4); font-size: var(--fs-body); font-weight: var(--font-weight-bold); color: var(--color-navy); }
+.pointText { margin: 0; font-size: var(--fs-control); color: var(--color-body); }
+
+/* Form inside a panel */
+.tabs { margin-bottom: var(--space-24); }
+
+.fieldset {
+  display: grid;
+  gap: var(--space-20);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.stack { display: grid; gap: var(--space-16); }
+.stackLarge { display: grid; gap: var(--space-24); }
+
+.optional { margin-left: var(--space-4); font-weight: var(--font-weight-regular); color: var(--color-muted); }
+
+.text { margin: 0; font-size: var(--fs-control); color: var(--color-body); }
+.muted { margin: 0; font-size: var(--fs-control); color: var(--color-muted); }
+.small { margin: 0; font-size: var(--fs-small); color: var(--color-muted); }
+
+.link {
+  color: var(--color-teal);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.link:hover { text-decoration: underline; text-underline-offset: var(--underline-offset); }
+
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-control);
+}
+
+.divider {
+  margin: 0;
+  padding-top: var(--space-16);
+  border-top: var(--border-width) solid var(--color-border);
+  font-size: var(--fs-control);
+  color: var(--color-body);
+}
+
+.divider strong { color: var(--color-navy); }
+
+/* Password strength: word and icon, never colour alone */
+.strength { font-weight: var(--font-weight-bold); }
+.strong { color: var(--color-success); }
+.fair { color: var(--color-warning); }
+.weak { color: var(--color-danger); }
+
+.matches {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-success);
+  font-weight: var(--font-weight-bold);
+}
+
+.inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-12); }
+.inline > :first-child { flex: 1 1 14rem; }
+
+.resend { display: grid; gap: var(--space-8); }
+
+/* Single-column screens: SC-06 (with an aside), SC-07 */
+.narrow { width: 100%; max-width: 36rem; margin: 0 auto; }
+
+.split {
+  display: grid;
+  gap: var(--space-24);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-32); align-items: start; }
+}
+
+.aside { display: grid; gap: var(--space-24); min-width: 0; }
+
+.panelTitle {
+  margin: 0 0 var(--space-12);
+  font-family: var(--font-serif);
+  font-size: var(--fs-card-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-serif);
+  color: var(--color-navy);
+}
+
+.screenTitle {
+  margin: 0 0 var(--space-8);
+  font-family: var(--font-serif);
+  font-size: var(--fs-page-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-serif);
+  color: var(--color-navy);
+}
+
+.steps { margin: 0 0 var(--space-12); padding-left: var(--space-20); font-size: var(--fs-control); color: var(--color-body); }
+.steps li + li { margin-top: var(--space-4); }
+
+@media (max-width: 767px) {
+  .hero::after { inset: 0 0 0 30%; opacity: 0.2; }
+  .frame { padding-top: var(--space-24); }
+}

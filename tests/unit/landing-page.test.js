@@ -68,14 +68,17 @@ describe('SC-01 landing page (T010, FR-001, Clarifications Q3, plan D2, SR-012, 
     assert.equal(LANDING.start.href, '/start');
   });
 
-  test('SR-012 / D2: four items; only "Where should we shoot each scene?" is live; the others and Quick content check read "coming soon"', async () => {
-    const { LANDING } = await loadContent();
+  // X-01 (integration-plan §6, 22/12/2026): the four modules are built, so every item and Quick content check is a
+  // live link and nothing reads "coming soon" (SR-012 only forbids promoting modules that do not exist yet).
+  test('SR-012 / D2, X-01: four items, each a live link to a built feature; Quick content check is live; no "coming soon"', async () => {
+    const { LANDING, landingKeys } = await loadContent();
     assert.equal(LANDING.uncertainties.length, 4);
-    const live = LANDING.uncertainties.filter(i => i.href);
-    assert.deepEqual(live.map(i => i.href), ['/locations/match']);
-    for (const item of LANDING.uncertainties.filter(i => !i.href)) assert.equal(item.status, 'soon', item.key);
-    assert.equal(LANDING.quickCheck.href, null);
-    assert.equal(LANDING.quickCheck.status, 'soon');
+    assert.deepEqual(LANDING.uncertainties.map(i => i.href), ['/pre-check', '/locations/match', '/partners', '/projects']);
+    for (const item of LANDING.uncertainties) assert.equal(item.status, 'live', item.key);
+    assert.equal(LANDING.quickCheck.href, '/pre-check');
+    assert.equal(LANDING.quickCheck.status, 'live');
+    assert.ok(!landingKeys(LANDING).includes('landing.soon'), 'no landing key reads "coming soon"');
+    assert.doesNotMatch(pageSource(), /\bsoon\b/i);
   });
 
   test('SC-01 #10: the 5-step journey, in fixed order', async () => {

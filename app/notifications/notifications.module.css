@@ -1,0 +1,54 @@
+/* SC-09 Notification centre — Light v4 tokens only (frames 61:3233, 61:4464). */
+.page { display: grid; gap: var(--space-20); width: 100%; max-width: 55rem; margin: 0 auto; }
+
+.titleRow { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--space-12) minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: start;
+  padding: var(--space-16);
+}
+
+.row + .row { border-top: var(--border-width) solid var(--color-border); }
+
+/* Unread: sage background, a dot and hidden text — never colour alone */
+.unread { background: var(--color-sage); }
+
+.dot {
+  width: var(--space-8);
+  height: var(--space-8);
+  margin-top: var(--space-8);
+  border-radius: var(--radius-pill);
+}
+
+.unread .dot { background: var(--color-teal); }
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-16);
+  min-width: 0;
+}
+
+.text { display: grid; gap: var(--space-4); min-width: 0; flex: 1 1 16rem; }
+
+.eventTitle { margin: 0; font-size: var(--fs-body); color: var(--color-navy); overflow-wrap: anywhere; }
+.unread .eventTitle { font-weight: var(--font-weight-bold); }
+.detail { margin: 0; font-size: var(--fs-control); color: var(--color-body); overflow-wrap: anywhere; }
+.when { margin: 0; font-size: var(--fs-small); color: var(--color-muted); }
+
+.more { display: flex; justify-content: center; }
