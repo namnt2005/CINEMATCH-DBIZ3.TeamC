@@ -89,3 +89,19 @@ Expected from `npm test` (each written and seen failing first): BR-001..BR-008, 
 | Offline smoke on `next dev` with node:sqlite | `/api/requirements?segment=A` 20 rules, `segment=C` 18; `/api/requirements/a9-map` retired and marked; `a9-drug` (draft only) 404; segment C + topic dossier shows the empty state |
 | Not run (online, Nam Tran) | `npx supabase db push --remote`, `node scripts/seed-supabase.mjs --reset`, `npm run test:rls`, `npm run check:supabase`, slices 1–5 in the browser, 360 px check |
 
+
+**22/12/2026 — offline checks at the close of `integration/ui-batch2`, run by Claude Code for Nam Tran** (last commit `f33b1e8`; tasks T066, T067)
+
+| Check | Result |
+|---|---|
+| `npm test` | 1391 tests, 1388 passed, 0 failed, 3 skipped |
+| `npm run build` | OK |
+| `npm run build:ci-check` | OK |
+| `uv run tools/start_feature.py --check` | OK |
+| `python3 tools/build_supabase.py --check` | OK |
+| `python3 data/seed/check_seed.py` | PASS |
+| `python3 data/schema/load_check.py` | SQLite PASS — 50 tables, 463 rows |
+| `node scripts/check-i18n.mjs`, `i18n-no-hardcoded` | complete / pass |
+| 360 px (T066) | `npm run test:visual` captures SC-03, SC-48, SC-30, SC-31, SC-27, SC-29 and the SC-12 strip at 360 px: pass. SC-37 not captured → Tester (E3-63) |
+| Not run (online, Nam Tran) | `npm run test:rls`, `npm run check:supabase` |
+| Browser slices 3 and 4 | assigned to Tester 22/12/2026 (`docs/test/tester-backlog.md` E3-54..E3-62) |

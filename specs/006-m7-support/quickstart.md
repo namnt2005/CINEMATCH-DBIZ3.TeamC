@@ -75,6 +75,21 @@ Nam Tran ran `npx supabase db push --remote` (migration `20261106000100`) and `n
 
 Staff review (approve / request changes, one audit row each) is not in the online suite: no staff account is created or signed in by the agent (decision of Nam Tran, 06/11/2026). Nam Tran runs slices 1–3 in the browser as the seed accounts `yui.tanaka@sakuralane.example.jp` (member, owner of *Lantern Street*) and `thuha.nguyen@vfda-demo.example.vn` (vfda_staff).
 
+### Baseline — 22/12/2026
+
+Task T001, run by Claude Code for Nam Tran on `integration/ui-batch2` (last commit `f33b1e8`).
+
+| Check | Result |
+|---|---|
+| `npm test` | 1391 tests, 1388 passed, 0 failed, 3 skipped |
+| `npm run build` | OK |
+| `uv run tools/start_feature.py --check` | OK |
+| `python3 tools/build_supabase.py --check` | OK |
+| `python3 data/seed/check_seed.py` | PASS |
+| `python3 data/schema/load_check.py` | SQLite PASS — 50 tables, 463 rows |
+
 ### Browser run — slices 1–3
 
 *(to fill in after Nam Tran's run)*
+
+Assigned to Tester 22/12/2026: `docs/test/tester-backlog.md` E3-81..E3-95 (slice 1 steps 2–8, slice 2, slice 3; E3-93 only after the reviewer agrees). Slice 1 step 1 (`npm test`) passes, see *Baseline — 22/12/2026*.

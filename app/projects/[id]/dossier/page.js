@@ -5,8 +5,17 @@ import { getProject } from '../../../../lib/db/projects.js';
 import { getDossier } from '../../../../lib/db/dossier.js';
 import { getI18n } from '../../../../lib/i18n/server.js';
 import { stateView } from '../../../../lib/dossier/check.js';
-import ProjectNav from '../project-nav.js';
+import { ProjectWorkspace } from '../project-nav.js';
 import DossierDeadline from './dossier-deadline.js';
+import ProjectNotFound from '../project-not-found.js';
+import PageHeader from '../../../components/ui/page-header.js';
+import Panel from '../../../components/ui/panel.js';
+import Notice from '../../../components/ui/notice.js';
+import Button from '../../../components/ui/button.js';
+import Badge from '../../../components/ui/badge.js';
+import DataTable from '../../../components/ui/data-table.js';
+import ReadinessGauge from '../../../components/ui/readiness-gauge.js';
+import styles from '../../projects.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,77 +24,114 @@ export async function generateMetadata() {
   return { title: `${t('dossier.meta.title')} · CINEMATCH` };
 }
 
-const C = { navy: '#0f2d52', blue: '#2563eb', muted: '#6b7280', border: '#e5e7eb', red: '#b91c1c', green: '#166534', amber: '#92400e' };
-const box = { border: `1px solid ${C.border}`, borderRadius: '0.75rem', padding: '1rem', background: '#fff' };
-const STATE_COLOR = { present: C.green, needs_fix: C.amber, pending: C.amber, missing: C.red };
-// Narrow screens: the table becomes stacked cards (SC-27 §8); compact CSS with child selectors only
-const CSS = '@media(max-width:600px){.dz-table>thead{display:none}.dz-table,.dz-table>tbody,.dz-table>tbody>tr,.dz-table>tbody>tr>td{display:block;width:100%}.dz-table>tbody>tr{border:1px solid #e5e7eb;border-radius:8px;margin-bottom:8px}}';
+// Status is always icon plus words (SR-082); the tone only repeats it.
+const STATE_TONE = { present: 'success', needs_fix: 'warning', pending: 'warning', missing: 'danger' };
 const time = (iso) => (iso ? `${String(iso).slice(11, 16)} ${String(iso).slice(0, 10).split('-').reverse().join('/')}` : '');
 
-/** SC-27 Article 13 dossier completeness check (/projects/[id]/dossier), M2 FR-008..FR-010, BR-005: project members. */
+/**
+ * SC-27 Article 13 dossier completeness check (/projects/[id]/dossier), M2 FR-008..FR-010, BR-005: project members.
+ * Light v4 (E3 batch 2, G-PROJ): the four components a–d in a DataTable, which becomes stacked cards below 768 px
+ * (SC-27 §8); the verdict is a role="status" region; nothing is computed here (lib/dossier/check.js).
+ */
 export default async function DossierPage({ params }) {
   const session = await getSession({ headers: headers() });
   if (!session.isAuthenticated || !session.userId) redirect(`/login?next=${encodeURIComponent(`/projects/${params.id}/dossier`)}`);
   const { t, locale } = await getI18n();
   const project = await getProject(session, params.id).catch(() => null);
-  if (!project) return <main style={{ maxWidth: '720px', margin: '3rem auto', padding: '0 1rem' }}><p role="alert">{t('dashboard.not_found')}</p><a href="/projects">{t('dashboard.nav.back')}</a></main>;
+  if (!project) return <ProjectNotFound t={t} />;
   const d = await getDossier(session, params.id).catch(() => null);
+  const rerun = `/projects/${params.id}/dossier`;
   // M5: a file is viewed and uploaded on SC-26 (T026); the Vietnamese version is drafted on SC-28 (T046)
   const href = (c) => (c.action === 'dossier.action.view_request' ? `/requests?project=${params.id}`
     : c.action === 'dossier.action.draft_vi' ? `/projects/${params.id}/bilingual/A13_SCRIPT_VI`
     : ['dossier.action.view_file', 'dossier.action.template'].includes(c.action) ? `/projects/${params.id}/documents#${c.doc_code}` : null);
+  const columns = [
+    {
+      key: 'component',
+      label: t('dossier.col.component'),
+      render: (c) => (
+        <span className={styles.memberName}>
+          <span><strong>{c.letter}.</strong> {locale === 'en' ? c.name_en : c.name_vi}</span>
+          {c.form ? <span className={styles.small}>{t(c.form)}</span> : null}
+        </span>
+      )
+    },
+    {
+      key: 'state',
+      label: t('dossier.col.state'),
+      render: (c) => {
+        const s = stateView(c.state);
+        return (
+          <span className={styles.stackTight}>
+            <span className={styles.stateLine}><span aria-hidden="true">{s.icon}</span><Badge tone={STATE_TONE[c.state] || 'danger'} label={t(s.key)} /></span>
+            {c.reason ? <span className={styles.small}>{t(c.reason)}</span> : null}
+          </span>
+        );
+      }
+    },
+    {
+      key: 'details',
+      label: t('dossier.col.details'),
+      render: (c) => (
+        <span className={styles.checkDetails}>
+          <span className={styles.nextLabel}>{t('dossier.auto.title')}</span>
+          {c.auto_checked.map((k) => <span key={k} className={styles.checkItem}>{t(k)}</span>)}
+          <span className={styles.nextLabel}>{t('dossier.person.title')}</span>
+          {c.needs_person.map((k) => <span key={k} className={styles.checkItem}>{t(k)}</span>)}
+        </span>
+      )
+    },
+    {
+      key: 'action',
+      label: t('dossier.col.action'),
+      render: (c) => {
+        const link = href(c);
+        return (
+          <span className={styles.stackTight}>
+            {link ? <a href={link} className={styles.link}>{t(c.action)}</a> : <span className={styles.small}>{t(c.action)} · {t('dossier.soon')}</span>}
+            {c.action === 'dossier.action.template' ? <span className={styles.small}>{t('dossier.template_pending')}</span> : null}
+          </span>
+        );
+      }
+    }
+  ];
   return (
-    <div style={{ maxWidth: '1200px', margin: '2rem auto', padding: '0 1rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))', gap: '1.5rem', alignItems: 'start' }}>
-      <style>{CSS}</style>
-      <ProjectNav t={t} projectId={params.id} current="dossier" />
-      <main style={{ gridColumn: 'span 3', minWidth: 0, display: 'grid', gap: '1rem' }}>
-        <header>
-          <h1 style={{ fontSize: '1.5rem', margin: 0, color: C.navy }}>{t('dossier.title')} · {project.project_name}</h1>
-          {d?.checked_at ? <p style={{ margin: '0.25rem 0 0', color: C.muted }}>{t('dossier.basis', { time: time(d.checked_at) })}</p> : null}
-        </header>
-        {!d ? <p role="alert" style={{ color: C.red }}>{t('dossier.error')} <a href={`/projects/${params.id}/dossier`} style={{ color: C.blue }}>{t('dossier.rerun')}</a></p>
-          : !d.applies ? <p style={box}>{t('dossier.segment_c')}</p> : (
-            <>
-              <section style={box} aria-labelledby="progress">
-                <h2 id="progress" style={{ fontSize: '1rem', margin: 0 }}>{t('dossier.progress', { present: d.present })}</h2>
-                <div aria-hidden="true" style={{ height: '0.5rem', background: C.border, borderRadius: '0.25rem', marginTop: '0.5rem' }}>
-                  <div style={{ width: `${d.completeness_pct}%`, height: '100%', background: d.present === 4 ? C.green : C.navy, borderRadius: '0.25rem' }} />
-                </div>
-                <p role="status" style={{ margin: '0.75rem 0 0', fontWeight: 700, color: d.verdict === 'complete' ? C.green : C.red }}>{t(`dossier.verdict.${d.verdict}`)}</p>
-              </section>
-              <table className="dz-table" style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
-                <thead><tr>{['component', 'state', 'details', 'action'].map(k => <th key={k} scope="col" style={{ textAlign: 'left', padding: '0.5rem', borderBottom: `1px solid ${C.border}`, fontSize: '0.875rem' }}>{t(`dossier.col.${k}`)}</th>)}</tr></thead>
-                <tbody>
-                  {d.components.map(c => {
-                    const s = stateView(c.state);
-                    const link = href(c);
-                    return (
-                      <tr key={c.doc_code} style={{ borderBottom: `1px solid ${C.border}`, verticalAlign: 'top' }}>
-                        <td style={{ padding: '0.5rem' }}><strong>{c.letter}.</strong> {locale === 'en' ? c.name_en : c.name_vi}{c.form ? <span style={{ display: 'block', fontSize: '0.8125rem', color: C.muted }}>{t(c.form)}</span> : null}</td>
-                        <td style={{ padding: '0.5rem', color: STATE_COLOR[c.state], fontWeight: 600 }}><span aria-hidden="true">{s.icon}</span> {t(s.key)}{c.reason ? <span style={{ display: 'block', fontWeight: 400, fontSize: '0.8125rem', color: C.muted }}>{t(c.reason)}</span> : null}</td>
-                        <td style={{ padding: '0.5rem', fontSize: '0.8125rem' }}>
-                          <span style={{ display: 'block', fontWeight: 600 }}>{t('dossier.auto.title')}</span>{c.auto_checked.map(k => <span key={k} style={{ display: 'block' }}>{t(k)}</span>)}
-                          <span style={{ display: 'block', fontWeight: 600, marginTop: '0.25rem' }}>{t('dossier.person.title')}</span>{c.needs_person.map(k => <span key={k} style={{ display: 'block' }}>{t(k)}</span>)}
-                        </td>
-                        <td style={{ padding: '0.5rem', fontSize: '0.875rem' }}>
-                          {link ? <a href={link} style={{ color: C.blue }}>{t(c.action)}</a> : <span>{t(c.action)} · {t('dossier.soon')}</span>}
-                          {c.action === 'dossier.action.template' ? <span style={{ display: 'block', fontSize: '0.75rem', color: C.muted }}>{t('dossier.template_pending')}</span> : null}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <DossierDeadline projectId={params.id} />
-            </>
-          )}
-        <section style={box} aria-labelledby="where">
-          <h2 id="where" style={{ fontSize: '1rem', margin: '0 0 0.5rem' }}>{t('dossier.where.title')}</h2>
-          <p style={{ margin: 0 }}>{t('dossier.where.text')}</p>
-        </section>
-        <p style={{ margin: 0 }}><a href={`/projects/${params.id}/dossier`} style={{ color: C.blue }}>{t('dossier.rerun')}</a></p>
-        <p style={{ margin: 0, fontSize: '0.8125rem', color: C.muted }}>{t('dossier.disclaimer')}</p>
-      </main>
-    </div>
+    <ProjectWorkspace t={t} projectId={params.id} current="dossier" project={project}>
+      <PageHeader
+        eyebrow={t('dossier.meta.title')}
+        title={t('dossier.title')}
+        lead={<>{project.project_name}{d?.checked_at ? <> · {t('dossier.basis', { time: time(d.checked_at) })}</> : null}</>}
+      />
+      {!d ? (
+        <Notice tone="danger" title={t('dossier.error')} action={<Button href={rerun} variant="secondary" size="small">{t('dossier.rerun')}</Button>} />
+      ) : !d.applies ? (
+        <Notice tone="info">{t('dossier.segment_c')}</Notice>
+      ) : (
+        <>
+          <Panel className={styles.overall} aria-label={t('dossier.progress', { present: d.present })}>
+            <ReadinessGauge
+              label={t('dossier.progress', { present: d.present })}
+              value={d.completeness_pct}
+              valueText={`${d.present} / 4`}
+              notCalculatedText="—"
+              tone="neutral"
+            />
+            <Notice tone={d.verdict === 'complete' ? 'success' : 'danger'} role="status">{t(`dossier.verdict.${d.verdict}`)}</Notice>
+          </Panel>
+          <DataTable columns={columns} rows={d.components} rowKey="doc_code" caption={t('dossier.title')} captionHidden />
+          <DossierDeadline projectId={params.id} />
+        </>
+      )}
+      <Panel tone="sand" aria-labelledby="where">
+        <div className={styles.stackTight}>
+          <h2 id="where" className={styles.panelTitle}>{t('dossier.where.title')}</h2>
+          <p className={styles.text}>{t('dossier.where.text')}</p>
+        </div>
+      </Panel>
+      <div className={styles.actions}>
+        <Button href={rerun} variant="outline">{t('dossier.rerun')}</Button>
+      </div>
+      <p className={styles.small}>{t('dossier.disclaimer')}</p>
+    </ProjectWorkspace>
   );
 }

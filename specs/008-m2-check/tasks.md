@@ -189,7 +189,7 @@ Expected values come from the seed (CSV files found by table name, never by thei
 - [X] T050 [US2] Make lib/db/readiness-view.sql read the Dossier gauge from `v_dossier_check`, and re-create both views in supabase/migrations/20261108000100_m2_check.sql from the rendered templates (tests/unit/readiness-render.test.js reads the newest migration that defines the view); run on PGlite (FR-010) (verifies T045)
 - [X] T051 [US2] Implement `getDossier()` in lib/db/dossier.js and both sources, and app/api/projects/[id]/dossier/route.js (verifies T046)
 - [X] T052 [US2] Build SC-27 in app/projects/[id]/dossier/page.js (elements #1–#12; table, stacked cards under 600 px; `role="status"` verdict); sidebar item *Article 13 dossier*; M0 next-step link `dossier.add_missing`; `dossier.*` texts in lib/i18n (verifies T047, T028)
-- [ ] T053 [US2] Quickstart slice 3 on `cinematch-dev` (Nam Tran, seed member); results in specs/008-m2-check/quickstart.md §Results (US-2)
+- [ ] T053 [US2] Quickstart slice 3 on `cinematch-dev` (Nam Tran, seed member); results in specs/008-m2-check/quickstart.md §Results (US-2) — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-54..E3-57)
 
 **Checkpoint**: US-2 works; SC-12 and SC-27 agree.
 
@@ -217,7 +217,7 @@ Expected values come from the seed (CSV files found by table name, never by thei
 - [X] T062 [US4] Implement `getTimeline()` in lib/db/timeline.js and both sources (`public_holiday` read by signed-in users) and app/api/projects/[id]/timeline/route.js (verifies T056)
 - [X] T063 [US4] Build SC-29 in app/projects/[id]/timeline/page.js, timeline-client.js (vertical list under 900 px, axis above; date and buffer controls for owner/edit through `PATCH /api/projects/:id`); sidebar item *Countdown*; link from SC-27; `timeline.*` texts in lib/i18n with *Recommended submission date* / *Hạn nộp khuyến nghị (có dự phòng)* (D8) (verifies T057, T028)
 - [X] T064 [US4] Show the deadline on SC-12 (#10, *Recommended submission date: {date} — {n} days left* or *passed*) in app/projects/[id]/dashboard-client.js with its data from `licensingTimeline()` in the dashboard loader app/projects/[id]/page.js, and the deadline line with a link to SC-29 on SC-27 (app/projects/[id]/dossier/page.js); `dashboard.deadline.*` texts with the D8 wording (D13) (verifies T059)
-- [ ] T065 [US4] Quickstart slice 4 on `cinematch-dev` (Nam Tran, seed member); results in specs/008-m2-check/quickstart.md §Results (US-4)
+- [ ] T065 [US4] Quickstart slice 4 on `cinematch-dev` (Nam Tran, seed member); results in specs/008-m2-check/quickstart.md §Results (US-4) — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-58..E3-62)
 
 **Checkpoint**: all four stories work independently.
 
@@ -246,7 +246,9 @@ Expected values come from the seed (CSV files found by table name, never by thei
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [ ] T066 [P] Check every new text: `node scripts/check-i18n.mjs`, tests/unit/i18n-no-hardcoded.test.js; every screen at 360 px width (in an iframe of that width, build-log Entry 10)
+  - *Done 22/12/2026 on `integration/ui-batch2`*: `node scripts/check-i18n.mjs` complete; `i18n-no-hardcoded` passes in `npm test`; SC-03, SC-48, SC-30, SC-31, SC-27, SC-29 and the SC-12 strip pass at 360 px in `npm run test:visual`. SC-37 has no offline capture — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-63)
 - [ ] T067 Run `npm test`, `npm run build`, `npm run test:rls`, `npm run check:supabase`, `uv run tools/start_feature.py --check`, `python3 tools/build_supabase.py --check`, `python3 data/seed/check_seed.py`, `python3 data/schema/load_check.py`; time 20 invented summaries through `POST /api/precheck` with the keyword match (SC-001, under 30 s each; with Gemini on a paid key if Nam Tran provides one) and write which path was timed (keyword match or Gemini, analysis C4); record each result in specs/008-m2-check/quickstart.md §Results
+  - *Offline part done 22/12/2026 on `integration/ui-batch2`* (quickstart §Results); SC-001 timing done 10/11/2026 (keyword match, max 54 ms). Online part due (Nam Tran): `npm run test:rls`, `npm run check:supabase`.
 - [X] T068 Add the build-log entry (feature row, run entry with who ran and who reviewed — reviewer cells left empty until a person reviews, agent mistakes in §4, spec-issue rows for research Open questions 1–13) in docs/build/build-log.md and the AI-use row in docs/ai-use-log.md
 
 ---

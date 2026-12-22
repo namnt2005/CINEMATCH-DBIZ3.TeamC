@@ -1,21 +1,26 @@
 'use client';
 // SC-13, in the order of docs/screens/screen-spec-SC-13.md: sidebar (#2) → title and role (#3) → project details
 // (#4–#10, stage select per the H2 decision) → segment, read-only here (#11–#15 are M1 US-3) → members and
-// invitations (#16–#22) → archive (#23–#24). No delete anywhere (SR-275). Every text from lib/i18n.
+// invitations (#16–#22) → archive (#23–#24, confirmation in a dialog). No delete anywhere (SR-275). Every text from
+// lib/i18n. Light v4 (E3 batch 2, G-PROJ): app/components/ui/ and projects.module.css.
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useT } from '../../../../lib/i18n/client.js';
 import { formatDate, formatTime } from '../../../../lib/i18n/format.js';
 import { LOGLINE_MAX, INVITE_PERMISSIONS } from '../../../../lib/projects/input.js';
-import ProjectNav from '../project-nav.js';
+import { ProjectWorkspace } from '../project-nav.js';
 import { canEdit, canInvite, showArchive, stageOptions, isAlone, memberLine } from './settings-view.js';
-
-const C = { navy: '#0f2d52', blue: '#2563eb', muted: '#6b7280', border: '#e5e7eb', red: '#b91c1c', green: '#166534' };
-const card = { border: `1px solid ${C.border}`, borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '1.25rem', background: '#fff' };
-const field = { display: 'block', width: '100%', padding: '0.5rem 0.625rem', border: `1px solid ${C.border}`, borderRadius: '0.375rem', font: 'inherit', boxSizing: 'border-box' };
-const label = { display: 'block', fontWeight: 600, fontSize: '0.875rem', margin: '0.875rem 0 0.25rem' };
-const button = { background: C.navy, color: '#fff', border: 'none', borderRadius: '0.5rem', padding: '0.625rem 1rem', font: 'inherit', fontWeight: 600, cursor: 'pointer' };
-const strip = (ok) => ({ background: ok ? '#f0fdf4' : '#fef2f2', color: ok ? C.green : C.red, padding: '0.5rem 0.75rem', borderRadius: '0.375rem' });
+import PageHeader from '../../../components/ui/page-header.js';
+import Panel from '../../../components/ui/panel.js';
+import Notice from '../../../components/ui/notice.js';
+import Button from '../../../components/ui/button.js';
+import Badge from '../../../components/ui/badge.js';
+import TextField from '../../../components/ui/text-field.js';
+import TextArea from '../../../components/ui/text-area.js';
+import Select from '../../../components/ui/select.js';
+import DataTable from '../../../components/ui/data-table.js';
+import Dialog from '../../../components/ui/dialog.js';
+import styles from '../../projects.module.css';
 
 async function send(url, method, body) {
   const res = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).catch(() => null);
@@ -53,42 +58,41 @@ function Details({ project, today, onSaved }) {
     else if (body.error === 'NAME_TAKEN') setErrors({ project_name: 'projects.error.name_taken' });
     else setNotice({ ok: false, key: 'settings.save_failed' }); // changes kept in the form
   }
-  const error = (name) => (errors[name] ? <span id={`${name}-error`} role="alert" style={{ display: 'block', color: C.red, fontSize: '0.8125rem', marginTop: '0.25rem' }}>{t(errors[name])}</span> : null);
-  const described = (name) => ({ 'aria-invalid': Boolean(errors[name]), 'aria-describedby': errors[name] ? `${name}-error` : undefined });
+  const error = (name) => (errors[name] ? t(errors[name]) : undefined);
+  const stages = stageOptions(project);
 
   return (
-    <section aria-labelledby="details" style={card}>
-      <h2 id="details" style={{ fontSize: '1.125rem', margin: 0 }}>{t('settings.details.title')}</h2>
-      {editable ? null : <p role="note" style={{ color: C.muted, margin: '0.375rem 0 0' }}>{t(project.stage === 'archived' ? 'settings.archived_read_only' : 'settings.read_only')}</p>}
-      {notice ? <p role={notice.ok ? 'status' : 'alert'} style={strip(notice.ok)}>{t(notice.key)}</p> : null}
-      <form onSubmit={save} noValidate>
-        <label htmlFor="project_name" style={label}>{t('projects.field.name')}</label>
-        <input id="project_name" value={form.project_name} onChange={set('project_name')} maxLength={200} readOnly={!editable} style={field} {...described('project_name')} />
-        {error('project_name')}
-        <span style={label}>{t('projects.field.format')}</span>
-        <p style={{ margin: 0 }}>{t(`projects.format.${project.format}`)} <span style={{ color: C.muted, fontSize: '0.8125rem' }}>· {t('settings.field.format_note')}</span></p>
-        <label htmlFor="shoot_date" style={label}>{t('projects.field.shoot_date')}</label>
-        <input id="shoot_date" type="date" min={today} value={form.shoot_date} onChange={set('shoot_date')} readOnly={!editable} style={field} {...described('shoot_date')} />
-        {error('shoot_date')}
-        <label htmlFor="logline" style={label}>{t('projects.field.logline')}</label>
-        <textarea id="logline" rows={3} maxLength={LOGLINE_MAX} value={form.logline} onChange={set('logline')} readOnly={!editable} style={field} {...described('logline')} />
-        <span style={{ display: 'block', textAlign: 'right', fontSize: '0.75rem', color: C.muted }}>{t('settings.logline_count', { count: form.logline.length })}</span>
-        {error('logline')}
-        <label htmlFor="stage" style={label}>{t('settings.field.stage')}</label>
-        {stageOptions(project).length ? (
-          <select id="stage" value={form.stage} onChange={set('stage')} style={field} {...described('stage')}>
-            {stageOptions(project).map(s => <option key={s} value={s}>{t(`projects.stage.${s}`)}</option>)}
-          </select>
-        ) : <p id="stage" style={{ margin: 0 }}>{t(`projects.stage.${project.stage}`)}</p>}
-        {error('stage')}
+    <Panel aria-labelledby="details" className={styles.stack}>
+      <h2 id="details" className={styles.panelTitle}>{t('settings.details.title')}</h2>
+      {editable ? null : <Notice tone="info">{t(project.stage === 'archived' ? 'settings.archived_read_only' : 'settings.read_only')}</Notice>}
+      {notice ? <Notice tone={notice.ok ? 'success' : 'danger'} role={notice.ok ? 'status' : 'alert'}>{t(notice.key)}</Notice> : null}
+      <form onSubmit={save} noValidate className={styles.stack}>
+        <TextField id="project_name" label={t('projects.field.name')} value={form.project_name} onChange={set('project_name')} maxLength={200} readOnly={!editable} error={error('project_name')} />
+        <div className={styles.stackTight}>
+          <span className={styles.legend}>{t('projects.field.format')}</span>
+          <p className={styles.readValue}>{t(`projects.format.${project.format}`)}</p>
+          <p className={styles.small}>{t('settings.field.format_note')}</p>
+        </div>
+        <TextField id="shoot_date" type="date" min={today} label={t('projects.field.shoot_date')} value={form.shoot_date} onChange={set('shoot_date')} readOnly={!editable} error={error('shoot_date')} />
+        <TextArea id="logline" rows={3} maxLength={LOGLINE_MAX} label={t('projects.field.logline')} value={form.logline} onChange={set('logline')} readOnly={!editable}
+          counter={t('settings.logline_count', { count: form.logline.length })} error={error('logline')} />
+        {stages.length ? (
+          <Select id="stage" label={t('settings.field.stage')} value={form.stage} onChange={set('stage')} error={error('stage')}
+            options={stages.map(s => ({ value: s, label: t(`projects.stage.${s}`) }))} />
+        ) : (
+          <div className={styles.stackTight}>
+            <span className={styles.legend}>{t('settings.field.stage')}</span>
+            <p id="stage" className={styles.readValue}>{t(`projects.stage.${project.stage}`)}</p>
+          </div>
+        )}
         {editable ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1.25rem' }}>
-            <button type="submit" disabled={!changed.length || busy} style={{ ...button, opacity: changed.length && !busy ? 1 : 0.5 }}>{busy ? t('settings.saving') : t('settings.save')}</button>
-            {updatedAt ? <span style={{ color: C.muted, fontSize: '0.8125rem' }}>{t('settings.last_saved', { time: `${formatDate(updatedAt)} ${formatTime(updatedAt)}` })}</span> : null}
+          <div className={styles.actions}>
+            <Button type="submit" disabled={!changed.length || busy} busy={busy}>{busy ? t('settings.saving') : t('settings.save')}</Button>
+            {updatedAt ? <span className={styles.small}>{t('settings.last_saved', { time: `${formatDate(updatedAt)} ${formatTime(updatedAt)}` })}</span> : null}
           </div>
         ) : null}
       </form>
-    </section>
+    </Panel>
   );
 }
 
@@ -118,44 +122,43 @@ function Members({ project, userId }) {
     else setNotice({ ok: false, text: t('settings.invite.failed') });
   }
 
+  const rows = members.map((m) => ({ ...m, line: memberLine(m) }));
+  const columns = [
+    {
+      key: 'member', label: t('settings.members.col_member'),
+      render: ({ line, user_id: id }) => (
+        <span className={styles.memberName}>
+          <span>
+            {line.name ? (line.name.startsWith('settings.') ? t(line.name) : line.name) : (line.email || t('settings.members.hidden_email'))}
+            {id === userId ? ` ${t('settings.members.you')}` : ''}
+          </span>
+          {line.name && line.email ? <span className={styles.small}>{line.email}</span> : null}
+        </span>
+      )
+    },
+    { key: 'permission', label: t('settings.invite.permission'), render: ({ line }) => <Badge tone="info" label={t(line.role)} /> },
+    {
+      key: 'status', label: t('settings.members.col_status'),
+      render: ({ line }) => <Badge tone={line.status.endsWith('pending') ? 'warning' : 'success'} label={t(line.status)} />
+    }
+  ];
+
   return (
-    <section aria-labelledby="members" style={card}>
-      <h2 id="members" style={{ fontSize: '1.125rem', margin: 0 }}>{t('settings.members.title')}</h2>
-      {notice ? <p role={notice.ok ? 'status' : 'alert'} style={strip(notice.ok)}>{notice.text}</p> : null}
-      <ul style={{ listStyle: 'none', padding: 0, margin: '0.75rem 0 0' }}>
-        {members.map((m) => {
-          const line = memberLine(m);
-          return (
-            <li key={m.member_id} style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap', padding: '0.5rem 0', borderTop: `1px solid ${C.border}` }}>
-              <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                <strong>{line.name ? (line.name.startsWith('settings.') ? t(line.name) : line.name) : (line.email || t('settings.members.hidden_email'))}</strong>
-                {m.user_id === userId ? ` ${t('settings.members.you')}` : ''}
-                {line.name && line.email ? <span style={{ display: 'block', color: C.muted, fontSize: '0.8125rem' }}>{line.email}</span> : null}
-              </span>
-              <span style={{ color: C.muted, fontSize: '0.875rem' }}>{t(line.role)} · {t(line.status)}</span>
-            </li>
-          );
-        })}
-      </ul>
-      {isAlone(members) ? <p style={{ color: C.muted, margin: '0.5rem 0 0' }}>{t('settings.members.alone')}</p> : null}
+    <Panel aria-labelledby="members" className={styles.stack}>
+      <h2 id="members" className={styles.panelTitle}>{t('settings.members.title')}</h2>
+      {notice ? <Notice tone={notice.ok ? 'success' : 'danger'} role={notice.ok ? 'status' : 'alert'}>{notice.text}</Notice> : null}
+      <DataTable columns={columns} rows={rows} rowKey="member_id" caption={t('settings.members.title')} captionHidden />
+      {isAlone(members) ? <p className={styles.muted}>{t('settings.members.alone')}</p> : null}
       {canInvite(project) ? (
-        <form onSubmit={invite} noValidate style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end', marginTop: '1rem' }}>
-          <div style={{ flex: '1 1 14rem' }}>
-            <label htmlFor="invitee_email" style={label}>{t('settings.invite.email')}</label>
-            <input id="invitee_email" type="email" maxLength={254} value={form.invitee_email} onChange={e => setForm(f => ({ ...f, invitee_email: e.target.value }))}
-              style={field} aria-invalid={Boolean(errors.invitee_email)} aria-describedby={errors.invitee_email ? 'invitee_email-error' : undefined} />
-            {errors.invitee_email ? <span id="invitee_email-error" role="alert" style={{ color: C.red, fontSize: '0.8125rem' }}>{t(errors.invitee_email)}</span> : null}
-          </div>
-          <div>
-            <label htmlFor="permission" style={label}>{t('settings.invite.permission')}</label>
-            <select id="permission" value={form.permission} onChange={e => setForm(f => ({ ...f, permission: e.target.value }))} style={field}>
-              {INVITE_PERMISSIONS.map(p => <option key={p} value={p}>{t(`projects.permission.${p}`)}</option>)}
-            </select>
-          </div>
-          <button type="submit" disabled={busy || !form.invitee_email.trim()} style={{ ...button, opacity: busy || !form.invitee_email.trim() ? 0.5 : 1 }}>{t('settings.invite.send')}</button>
+        <form onSubmit={invite} noValidate className={styles.inviteRow}>
+          <TextField id="invitee_email" type="email" maxLength={254} label={t('settings.invite.email')} value={form.invitee_email}
+            onChange={e => setForm(f => ({ ...f, invitee_email: e.target.value }))} error={errors.invitee_email ? t(errors.invitee_email) : undefined} />
+          <Select id="permission" label={t('settings.invite.permission')} value={form.permission} onChange={e => setForm(f => ({ ...f, permission: e.target.value }))}
+            options={INVITE_PERMISSIONS.map(p => ({ value: p, label: t(`projects.permission.${p}`) }))} />
+          <Button type="submit" disabled={busy || !form.invitee_email.trim()} busy={busy}>{t('settings.invite.send')}</Button>
         </form>
       ) : null}
-    </section>
+    </Panel>
   );
 }
 
@@ -163,21 +166,39 @@ function Archive({ project }) {
   const t = useT();
   const router = useRouter();
   const [failed, setFailed] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
   if (!showArchive(project)) return null;
   async function archive() {
-    if (!window.confirm(t('settings.archive.confirm', { name: project.project_name }))) return;
     setFailed(false);
+    setBusy(true);
     const { res } = await send(`/api/projects/${project.project_id}/archive`, 'POST');
+    setBusy(false);
+    setConfirming(false);
     if (res?.ok) router.push(`/projects?stage=archived&archived=${encodeURIComponent(project.project_name)}`);
     else setFailed(true);
   }
   return (
-    <section aria-labelledby="archive" style={card}>
-      <h2 id="archive" style={{ fontSize: '1.125rem', margin: 0 }}>{t('settings.archive.title')}</h2>
-      <p style={{ margin: '0.5rem 0 1rem', color: '#374151' }}>{t('settings.archive.text')}</p>
-      {failed ? <p role="alert" style={strip(false)}>{t('settings.archive.failed')}</p> : null}
-      <button type="button" onClick={archive} style={{ ...button, background: '#fff', color: C.red, border: `1px solid ${C.red}` }}>{t('settings.archive.button')}</button>
-    </section>
+    <Panel aria-labelledby="archive" className={`${styles.stack} ${styles.dangerZone}`}>
+      <h2 id="archive" className={styles.panelTitle}>{t('settings.archive.title')}</h2>
+      <p className={styles.text}>{t('settings.archive.text')}</p>
+      {failed ? <Notice tone="danger" role="alert">{t('settings.archive.failed')}</Notice> : null}
+      <div className={styles.actions}>
+        <Button variant="outline" onClick={() => setConfirming(true)}>{t('settings.archive.button')}</Button>
+      </div>
+      <Dialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        onConfirm={archive}
+        busy={busy}
+        title={t('settings.archive.title')}
+        confirmLabel={t('settings.archive.ok')}
+        cancelLabel={t('settings.archive.cancel')}
+        tone="danger"
+      >
+        <p className={styles.text}>{t('settings.archive.confirm', { name: project.project_name })}</p>
+      </Dialog>
+    </Panel>
   );
 }
 
@@ -185,19 +206,24 @@ export default function SettingsClient({ project, userId, today }) {
   const t = useT();
   const router = useRouter();
   return (
-    <main style={{ maxWidth: '1100px', margin: '2rem auto', padding: '0 1rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), auto))', gap: '1.5rem', alignItems: 'start' }}>
-      <ProjectNav t={t} projectId={project.project_id} current="settings" />
-      <div style={{ minWidth: 0 }}>
-        <h1 style={{ fontSize: '1.625rem', margin: 0, overflowWrap: 'anywhere' }}>{t('settings.title')} · {project.project_name}</h1>
-        <p style={{ margin: '0.25rem 0 1.25rem', color: C.muted }}>{t('settings.role', { role: t(`projects.permission.${project.permission}`) })}</p>
+    <ProjectWorkspace t={t} projectId={project.project_id} current="settings" project={project}>
+      <PageHeader
+        eyebrow={t('settings.title')}
+        title={project.project_name}
+        lead={t('settings.role', { role: t(`projects.permission.${project.permission}`) })}
+      />
+      <div className={styles.settingsGrid}>
         <Details project={project} today={today} onSaved={() => router.refresh()} />
-        <section aria-labelledby="segment" style={card}>
-          <h2 id="segment" style={{ fontSize: '1.125rem', margin: 0 }}>{t('settings.field.segment', { letter: project.segment })}</h2>
-          <p style={{ margin: '0.375rem 0 0', color: C.muted }}>{t(`router.segment.${project.segment}`)} · {t('settings.field.segment_note')}</p>
-        </section>
-        <Members project={project} userId={userId} />
-        <Archive project={project} />
+        <div className={styles.stack}>
+          <Panel aria-labelledby="segment" tone="sage" className={styles.stackTight}>
+            <h2 id="segment" className={styles.panelTitle}>{t('settings.field.segment', { letter: project.segment })}</h2>
+            <p className={styles.text}>{t(`router.segment.${project.segment}`)}</p>
+            <p className={styles.small}>{t('settings.field.segment_note')}</p>
+          </Panel>
+          <Archive project={project} />
+        </div>
       </div>
-    </main>
+      <Members project={project} userId={userId} />
+    </ProjectWorkspace>
   );
 }

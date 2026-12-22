@@ -1,0 +1,174 @@
+/* G-PROJ (E3 batch 2): project workspace, SC-10/11, SC-12, SC-13 — Light v4 tokens only. */
+
+/* ---- Workspace sidebar (SC-12 frame 85:22839) ---- */
+.sidebar { display: grid; min-width: 0; overflow: hidden; }
+.sidebarHead { display: grid; gap: var(--space-4); padding: var(--space-16) var(--space-16) var(--space-8); }
+.back { justify-self: start; color: var(--color-teal); font-size: var(--fs-small); font-weight: var(--font-weight-bold); text-decoration: none; }
+.back:hover { text-decoration: underline; text-underline-offset: var(--underline-offset); }
+.back:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.eyebrow { margin: var(--space-8) 0 0; font-size: var(--fs-micro); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); }
+.sidebarName { margin: 0; font-family: var(--font-serif); font-size: var(--fs-card-title); font-weight: var(--font-weight-bold); line-height: var(--lh-serif); color: var(--color-navy); overflow-wrap: anywhere; }
+.sidebarMeta { margin: 0; font-size: var(--fs-small); color: var(--color-muted); }
+.sidebarNav { padding: 0 var(--space-8) var(--space-8); }
+.workspaceMain { display: grid; gap: var(--space-24); min-width: 0; }
+
+/* ---- Page frame for screens outside the workspace (SC-10) ---- */
+.page { width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--space-32) var(--content-gutter) var(--space-48); display: grid; gap: var(--space-24); min-width: 0; }
+
+/* ---- Shared pieces ---- */
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); min-width: 0; }
+.stackTight { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); min-width: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
+.panelTitle { margin: 0; font-family: var(--font-serif); font-size: var(--fs-section-title); font-weight: var(--font-weight-bold); line-height: var(--lh-serif); color: var(--color-navy); }
+.title { margin: 0; font-family: var(--font-serif); font-size: var(--fs-page-title); font-weight: var(--font-weight-bold); line-height: var(--lh-serif); color: var(--color-navy); overflow-wrap: anywhere; }
+.muted { margin: 0; font-size: var(--fs-control); color: var(--color-muted); }
+.small { margin: 0; font-size: var(--fs-small); color: var(--color-muted); }
+.text { margin: 0; font-size: var(--fs-body); color: var(--color-body); }
+.link { color: var(--color-teal); font-weight: var(--font-weight-bold); text-decoration: none; }
+.link:hover { text-decoration: underline; text-underline-offset: var(--underline-offset); }
+.link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.plainList { margin: 0; padding: 0; list-style: none; }
+@media (max-width: 767px) {
+  .actions > * { width: 100%; }
+}
+
+/* ---- SC-10 My projects ---- */
+.listLayout { display: grid; gap: var(--space-24); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) {
+  .listLayoutOpen { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+.invitations { display: grid; gap: var(--space-8); }
+.invitation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-8) 0; border-top: var(--border-width) solid var(--color-border); overflow-wrap: anywhere; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-16); margin: var(--space-16) 0 0; padding: 0; list-style: none; }
+.cards > li { display: grid; min-width: 0; }
+.card { display: grid; gap: var(--space-12); align-content: start; padding: var(--space-20); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); background: var(--color-paper); color: inherit; text-decoration: none; min-width: 0; }
+.card:hover { border-color: var(--color-teal); box-shadow: var(--shadow-soft); }
+.card:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.cardName { margin: 0; font-family: var(--font-serif); font-size: var(--fs-card-title); font-weight: var(--font-weight-bold); line-height: var(--lh-serif); color: var(--color-navy); overflow-wrap: anywhere; }
+.cardNext { margin: 0; font-size: var(--fs-control); color: var(--color-body); }
+.cardNext strong { color: var(--color-navy); }
+.provinceBox { max-height: 12rem; overflow-y: auto; padding: var(--space-8) var(--space-12); border: var(--border-width) solid var(--color-control-border); border-radius: var(--radius-control); background: var(--color-paper); }
+.fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--space-8); }
+.legend { padding: 0; font-size: var(--fs-control); font-weight: var(--font-weight-bold); color: var(--color-navy); }
+.optional { font-weight: var(--font-weight-regular); color: var(--color-muted); }
+
+/* ---- SC-12 Dashboard ---- */
+.overall { display: grid; gap: var(--space-12); }
+.gauges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
+.gauges > li { display: grid; min-width: 0; }
+.gaugeCard { display: grid; gap: var(--space-8); align-content: start; padding: var(--space-20); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); background: var(--color-paper); min-width: 0; }
+.gaugeNote { margin: 0; font-size: var(--fs-small); color: var(--color-muted); }
+.nextLabel { display: block; font-size: var(--fs-micro); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); }
+.nextText { margin: 0; font-size: var(--fs-control); font-weight: var(--font-weight-bold); color: var(--color-navy); }
+.strip { color: inherit; font-weight: var(--font-weight-bold); }
+.strip:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+
+/* ---- SC-13 Settings ---- */
+.settingsGrid { display: grid; gap: var(--space-24); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) {
+  .settingsGrid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+.inviteRow { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); align-items: end; }
+@media (min-width: 768px) {
+  .inviteRow { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+}
+.memberName { display: grid; gap: var(--space-4); min-width: 0; overflow-wrap: anywhere; }
+.readValue { margin: 0; font-size: var(--fs-body); color: var(--color-body); }
+.dangerZone { border-color: var(--color-danger); }
+.tabEmpty { padding-top: var(--space-16); }
+.tabsWrap { min-width: 0; }
+.badgeStart { justify-self: start; }
+
+/* ---- Project content check (SC-48 pattern) ---- */
+.findings { display: grid; gap: var(--space-12); margin: 0; padding: 0; list-style: none; min-width: 0; }
+.findingStatus { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-top: var(--space-8); overflow-wrap: anywhere; }
+.reviewBox { display: grid; gap: var(--space-8); margin-top: var(--space-8); }
+
+/* ---- SC-27 Article 13 dossier ---- */
+.stateLine { display: inline-flex; align-items: center; gap: var(--space-4); }
+.checkDetails { display: grid; gap: var(--space-4); font-size: var(--fs-small); color: var(--color-body); min-width: 0; }
+.checkItem { display: block; overflow-wrap: anywhere; }
+.checkItem + .nextLabel { margin-top: var(--space-8); }
+
+/* ---- SC-26 Document kit ---- */
+.chipRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.docRow { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); padding: var(--space-12) 0; border-top: var(--border-width) solid var(--color-border); min-width: 0; }
+@media (min-width: 768px) {
+  .docRow { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; }
+}
+.docName { color: var(--color-navy); }
+.awaiting { color: var(--color-warning); font-weight: var(--font-weight-bold); }
+.dropZone { padding: var(--space-16); border: 2px dashed var(--color-control-border); border-radius: var(--radius-card); background: var(--color-ivory); min-width: 0; }
+.dropZoneOn { border-color: var(--color-teal); background: var(--color-sage); }
+.uploadArea:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.progress { --progress: 0%; display: block; height: var(--space-8); border-radius: var(--radius-pill); background: var(--color-sand); overflow: hidden; }
+.progressFill { display: block; width: var(--progress); height: 100%; background: var(--color-teal); }
+.details { display: block; }
+.summary { cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-navy); }
+.summary:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.diffList { margin: var(--space-8) 0 0; padding-left: var(--space-20); font-size: var(--fs-control); color: var(--color-body); display: grid; gap: var(--space-4); }
+
+/* ---- SC-28 Bilingual draft editor ---- */
+.grow { flex: 1 1 16rem; }
+.panes { display: grid; gap: var(--space-24); grid-template-columns: minmax(0, 1fr); align-items: start; min-width: 0; }
+@media (min-width: 1440px) {
+  .panes { grid-template-columns: minmax(0, 1fr) minmax(16rem, 18rem); }
+}
+.paras { display: grid; min-width: 0; overflow: hidden; }
+.parasScroll { max-height: 75vh; overflow: auto; }
+.paraRow { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); padding: var(--space-16); border-top: var(--border-width) solid var(--color-border); min-width: 0; }
+.paraRow:first-child { border-top: 0; }
+.paraHead { display: none; font-size: var(--fs-control); font-weight: var(--font-weight-bold); color: var(--color-navy); }
+.paraLabel { font-size: var(--fs-micro); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); }
+@media (min-width: 768px) {
+  .paraRow { grid-template-columns: var(--space-32) minmax(0, 1fr) minmax(0, 1fr); }
+  .paraHead { display: grid; }
+  .paraLabel { display: none; }
+}
+.paraMismatch { background: var(--color-warning-tint); }
+.source { margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius-control); background: var(--color-ivory); font-size: var(--fs-body); line-height: var(--lh-sans); color: var(--color-body); overflow-wrap: anywhere; }
+.paraMeta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.danger { font-size: var(--fs-small); font-weight: var(--font-weight-bold); color: var(--color-danger); }
+.glossary { min-width: 0; }
+.terms { display: grid; gap: var(--space-4); }
+.term { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); font-size: var(--fs-control); color: var(--color-body); overflow-wrap: anywhere; }
+.detailsBody { margin-top: var(--space-16); }
+
+/* ---- SC-29 Countdown ---- */
+.recommended { border-width: 2px; border-color: var(--color-navy); }
+.recommendedPassed { border-color: var(--color-danger); }
+.eyebrowText { margin: 0; font-size: var(--fs-small); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-teal); }
+.recommendedPassed .eyebrowText { color: var(--color-danger); }
+.bigDate { margin: 0; font-family: var(--font-serif); font-size: var(--fs-page-title); font-weight: var(--font-weight-bold); line-height: var(--lh-serif); color: var(--color-navy); }
+.wrapBadge { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---- SC-32 Provincial notices ---- */
+.noticeLayout { display: grid; gap: var(--space-24); grid-template-columns: minmax(0, 1fr); align-items: start; min-width: 0; }
+@media (min-width: 1024px) {
+  .noticeLayout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+.noticeCard { display: grid; gap: var(--space-12); padding: var(--space-20); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); background: var(--color-paper); min-width: 0; }
+.noticeCardOn { border-color: var(--color-teal); box-shadow: var(--shadow-soft); }
+.noticeName { justify-self: start; padding: 0; font-family: var(--font-serif); font-size: var(--fs-card-title); color: var(--color-navy); }
+.preWrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.downloadRow { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); align-items: end; }
+@media (min-width: 768px) {
+  .downloadRow { grid-template-columns: minmax(0, 1fr) auto; }
+}
+.replyForm { padding-top: var(--space-12); border-top: var(--border-width) solid var(--color-border); }
+.preview { min-width: 0; }
+.letter { display: grid; gap: var(--space-8); padding: var(--space-16); border-radius: var(--radius-control); background: var(--color-ivory); }
+.letterLine { margin: 0; font-size: var(--fs-control); color: var(--color-body); overflow-wrap: anywhere; }
+.letterLead { font-weight: var(--font-weight-bold); color: var(--color-navy); }
+@media (min-width: 1024px) {
+  .preview { position: sticky; top: var(--space-24); }
+}
+
+/* ---- SC-33 Consultation request ---- */
+.consult { max-width: 52rem; }
+.timeRow { display: grid; gap: var(--space-8); grid-template-columns: minmax(0, 1fr); align-items: end; }
+@media (min-width: 768px) {
+  .timeRow { grid-template-columns: minmax(0, 1fr) auto; }
+}
+.legendGap { margin-bottom: var(--space-8); }

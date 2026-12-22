@@ -27,7 +27,8 @@ Each implementation task names the test task it turns green. `npm test` stays of
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the baseline on branch `006-m7-support` — `npm test`, `npm run build`, `uv run tools/start_feature.py --check`, `python3 data/seed/check_seed.py`, `python3 data/schema/load_check.py` — in specs/006-m7-support/quickstart.md §Results
+- [X] T001 Record the baseline on branch `006-m7-support` — `npm test`, `npm run build`, `uv run tools/start_feature.py --check`, `python3 data/seed/check_seed.py`, `python3 data/schema/load_check.py` — in specs/006-m7-support/quickstart.md §Results
+  - *Done 22/12/2026 on `integration/ui-batch2`*: all pass, quickstart §Results *Baseline — 22/12/2026*.
 - [X] T002 Add the dependencies `docx` and `resend` with `npm install docx resend` (package.json, package-lock.json); the reason is already in specs/006-m7-support/plan.md Technical Context (D6)
 
 ---
@@ -179,7 +180,7 @@ Each implementation task names the test task it turns green. `npm test` stays of
 - [X] T023 [US1] Build SC-32 staff in app/admin/notices/page.js and app/admin/notices/notices-queue.js: tabs, letter preview, *Approve*, *Request changes* with the required note, *Recorded in the audit log*. Add a *Notices* link for `vfda_staff` / `admin` in app/components/site-header.js. (FR-002, BR-001, research Open question 2; verifies T015)
 - [X] T024 [US1] Add *I'm interested in this location* to SC-16 in app/locations/[slug]/interest-button.js and app/locations/[slug]/page.js: project choice, then a link to SC-32 (FR-001, R10; verifies T015)
 - [X] T025 [P] [US1] Add the `notices.*` texts and the notification events `province_notice.approved`, `province_notice.changes_requested`, `province_notice.cannot_support` to lib/i18n/vi.json and en.json (SYS FR-006)
-- [ ] T026 [US1] Run quickstart Slice 1 on `cinematch-dev` after `npx supabase db push --remote` and the reseed, with temporary member and staff accounts removed afterwards; record in specs/006-m7-support/quickstart.md §Results (US-1)
+- [ ] T026 [US1] Run quickstart Slice 1 on `cinematch-dev` after `npx supabase db push --remote` and the reseed, with temporary member and staff accounts removed afterwards; record in specs/006-m7-support/quickstart.md §Results (US-1) — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-81..E3-88; step 1 `npm test` passes 22/12/2026)
 
 **Checkpoint**: a notice goes from draft to downloaded through a staff review; nothing is sent by the system. MVP demonstrable.
 
@@ -213,7 +214,7 @@ Each implementation task names the test task it turns green. `npm test` stays of
 - [X] T030 [US2] Implement `recordReply()` in lib/db/notices.js and both sources (verifies T027)
 - [X] T031 [US2] Implement app/api/notices/[id]/reply/route.js (verifies T028)
 - [X] T032 [US2] Add the reply display and form to app/projects/[id]/provinces/provinces-client.js and provinces-view.js, and the reply entry to app/admin/notices/notices-queue.js (verifies T029)
-- [ ] T033 [US2] Run quickstart Slice 2 on `cinematch-dev` and record the results in specs/006-m7-support/quickstart.md §Results (US-2)
+- [ ] T033 [US2] Run quickstart Slice 2 on `cinematch-dev` and record the results in specs/006-m7-support/quickstart.md §Results (US-2) — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-89..E3-91)
 
 **Checkpoint**: every notified province shows its reply.
 
@@ -272,7 +273,7 @@ Each implementation task names the test task it turns green. `npm test` stays of
 - [X] T041 [US3] Implement `requestConsultation()` and `listConsultations()` in lib/db/consultations.js, lib/db/sqlite/consultations.js and lib/db/supabase/consultations.js (verifies T036)
 - [X] T042 [US3] Implement app/api/consultations/route.js (POST stores, then sends; GET own) (verifies T037)
 - [X] T043 [US3] Build SC-33 in the order of docs/screens/screen-spec-SC-33.md, as a request form per BR-005 (no week grid), in app/consult/page.js, consultation-form.js and consultation-view.js (route `/consult` of the Screen Spec). Add the `consult.*` texts to lib/i18n. Turn the SC-12 *Book a consultation* line into a link to `/consult` in app/projects/[id]/dashboard-client.js. (FR-005, BR-005; verifies T038)
-- [ ] T044 [US3] Run quickstart Slice 3 on `cinematch-dev`: the real email to the test inbox **only after the reviewer agrees in the session**; record the results in specs/006-m7-support/quickstart.md §Results (US-3, SC-003)
+- [ ] T044 [US3] Run quickstart Slice 3 on `cinematch-dev`: the real email to the test inbox **only after the reviewer agrees in the session**; record the results in specs/006-m7-support/quickstart.md §Results (US-3, SC-003) — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-92..E3-95; E3-93 only after the reviewer agrees)
 
 **Checkpoint**: VFDA receives consultation requests by email; no booking calendar exists.
 

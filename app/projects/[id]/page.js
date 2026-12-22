@@ -8,6 +8,8 @@ import { getI18n } from '../../../lib/i18n/server.js';
 import { todayInVietnam } from '../../../lib/projects/input.js';
 import { getTimeline } from '../../../lib/db/timeline.js';
 import DashboardClient from './dashboard-client.js';
+import { plain } from '../plain.js';
+import ProjectNotFound from './project-not-found.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,15 +25,15 @@ export default async function DashboardPage({ params, searchParams }) {
   const { t } = await getI18n();
   const project = await getProject(session, params.id).catch(() => null);
   if (!project) {
-    return <main style={{ maxWidth: '720px', margin: '3rem auto', padding: '0 1rem' }}><p role="alert">{t('dashboard.not_found')}</p><a href="/projects">{t('dashboard.nav.back')}</a></main>;
+    return <ProjectNotFound t={t} />;
   }
   const [{ requirements }, documentTypes, timeline] = await Promise.all([getRouterData(), listArticle13Types().catch(() => []),
     getTimeline(session, params.id).catch(() => null)]);  // SC-12 #10 deadline strip: the same function as SC-29 (SR-173, M2 D13)
   return (
     <DashboardClient
-      project={project}
-      requirements={requirements.filter(r => r.segment === project.segment && r.requirement_code.startsWith('GAUGE_'))}
-      documentTypes={documentTypes}
+      project={plain(project)}
+      requirements={plain(requirements.filter(r => r.segment === project.segment && r.requirement_code.startsWith('GAUGE_')))}
+      documentTypes={plain(documentTypes)}
       today={todayInVietnam()}
       timeline={timeline ? JSON.parse(JSON.stringify(timeline)) : null}
       created={searchParams?.created === '1'}

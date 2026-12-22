@@ -112,3 +112,19 @@ Expected from `npm test` (each test written and seen failing first): BR-001..BR-
 | PDF of 14 paragraphs | 132 ms cold, 50 ms warm, 3 pages; watermark drawn on every page (renderer callback), diacritics checked by eye on page 1 |
 | Not run (online, Nam Tran) | `npx supabase db push --remote`, `node scripts/seed-supabase.mjs --reset`, `npm run test:rls` (T019, T037), `npm run check:supabase`, slices 1–3 and step 6b in the browser, 360 / 768 px (T051 layout part) |
 
+
+**22/12/2026 — offline checks at the close of `integration/ui-batch2`, run by Claude Code for Nam Tran** (last commit `f33b1e8`; tasks T051, T052)
+
+| Check | Result |
+|---|---|
+| `npm test` | 1391 tests, 1388 passed, 0 failed, 3 skipped |
+| `npm run build` | OK |
+| `npm run build:ci-check` | OK (no route prerendered; fonts traced) |
+| `uv run tools/start_feature.py --check` | OK |
+| `python3 tools/build_supabase.py --check` | OK |
+| `python3 data/seed/check_seed.py` | PASS |
+| `python3 data/schema/load_check.py` | SQLite PASS — 50 tables, 463 rows |
+| `node scripts/check-i18n.mjs`, hard-coded text, banned words | complete / pass / pass |
+| 360 / 768 px (T051 layout part) | `npm run test:visual`: SC-26 and SC-29 at 360 px; SC-28 two columns at 768 px, one column at 360 px; no sideways scrolling — pass |
+| Not run (online, Nam Tran) | `npm run test:rls`, `npm run check:supabase` |
+| Browser slices 1–3 and step 6b | assigned to Tester 22/12/2026 (`docs/test/tester-backlog.md` E3-64..E3-80) |

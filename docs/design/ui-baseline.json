@@ -1,11 +1,11 @@
 {
   "note": "Counts per file of the rules in scripts/check-ui.mjs. They may only go down; rewrite with `node scripts/check-ui.mjs --update`.",
   "totals": {
-    "U1": 333,
-    "U2": 767,
+    "U1": 198,
+    "U2": 422,
     "U3": 0,
     "U4": 1,
-    "U5": 193
+    "U5": 121
   },
   "files": {
     "app/admin/legal-rules/page.js": {
@@ -54,11 +54,6 @@
       "U2": 30,
       "U5": 10
     },
-    "app/consult/consultation-form.js": {
-      "U1": 15,
-      "U2": 32,
-      "U5": 6
-    },
     "app/invitations/partner/[code]/accept-button.js": {
       "U1": 3,
       "U2": 3,
@@ -101,86 +96,8 @@
     "app/pre-check/precheck-form.js": {
       "U5": 1
     },
-    "app/projects/[id]/bilingual/[docCode]/draft-editor.js": {
-      "U1": 17,
-      "U2": 44,
-      "U5": 16
-    },
-    "app/projects/[id]/bilingual/[docCode]/page.js": {
-      "U2": 3
-    },
-    "app/projects/[id]/content/content-client.js": {
-      "U1": 9,
-      "U2": 17,
-      "U5": 2
-    },
-    "app/projects/[id]/content/page.js": {
-      "U2": 1
-    },
-    "app/projects/[id]/dashboard-client.js": {
-      "U1": 13,
-      "U2": 32,
-      "U5": 1
-    },
-    "app/projects/[id]/documents/documents-client.js": {
-      "U1": 14,
-      "U2": 40,
-      "U5": 8
-    },
-    "app/projects/[id]/documents/page.js": {
-      "U2": 2
-    },
-    "app/projects/[id]/dossier/dossier-deadline.js": {
-      "U1": 1,
-      "U2": 2
-    },
-    "app/projects/[id]/dossier/page.js": {
-      "U1": 10,
-      "U2": 29
-    },
-    "app/projects/[id]/page.js": {
-      "U2": 1
-    },
-    "app/projects/[id]/project-nav.js": {
-      "U1": 3,
-      "U2": 3
-    },
     "app/projects/[id]/provinces/[noticeId]/print/page.js": {
       "U2": 3
-    },
-    "app/projects/[id]/provinces/[noticeId]/print/print-button.js": {
-      "U1": 2,
-      "U2": 1,
-      "U5": 1
-    },
-    "app/projects/[id]/provinces/page.js": {
-      "U2": 1
-    },
-    "app/projects/[id]/provinces/provinces-client.js": {
-      "U1": 15,
-      "U2": 43,
-      "U5": 12
-    },
-    "app/projects/[id]/settings/page.js": {
-      "U2": 1
-    },
-    "app/projects/[id]/settings/settings-client.js": {
-      "U1": 12,
-      "U2": 25,
-      "U5": 9
-    },
-    "app/projects/[id]/timeline/page.js": {
-      "U2": 1
-    },
-    "app/projects/[id]/timeline/timeline-client.js": {
-      "U1": 9,
-      "U2": 26,
-      "U5": 2
-    },
-    "app/projects/projects-client.js": {
-      "U1": 15,
-      "U2": 41,
-      "U5": 15
     },
     "app/requests/[id]/request-client.js": {
       "U1": 16,
