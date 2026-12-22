@@ -34,8 +34,26 @@ describe('SC-01 landing page (T010, FR-001, Clarifications Q3, plan D2, SR-012, 
     }
   });
 
-  test('Clarifications Q3: no logo or other image on the landing page', () => {
-    assert.doesNotMatch(pageSource(), /<img\b|<Image\b|logo/i);
+  // tools/decisions.py M1 #3: "The landing page does not mention VFDA at all (no logo, no association name) until
+  // VFDA gives written approval." The CINEMATCH logo and the landscape picture are allowed (integration-plan X-02).
+  test('Clarifications Q3: no VFDA name or logo on the landing page', async () => {
+    const VFDA = /v\W?f\W?d\W?a|film development association|phát triển điện ảnh/i;
+    const { LANDING, landingKeys } = await loadContent();
+    const source = pageSource();
+    const keys = [...new Set([...keysIn(source), ...landingKeys(LANDING)])];
+    assert.doesNotMatch(source, VFDA, 'app/page.js');
+    // the text of app/landing-content.js is dictionary keys (its comments are not on the page)
+    for (const key of keys) {
+      assert.doesNotMatch(vi[key] ?? '', VFDA, `vi ${key}`);
+      assert.doesNotMatch(en[key] ?? '', VFDA, `en ${key}`);
+    }
+    // Every image of the page: its file name and its alt text (written or from the dictionary) do not name VFDA
+    for (const [tag] of source.matchAll(/<(?:img|Image|Logo)\b[^>]*>/g)) {
+      assert.doesNotMatch(tag, VFDA, tag);
+      for (const [, key] of tag.matchAll(/alt=\{t\(['"]([^'"]+)['"]/g)) {
+        assert.doesNotMatch(`${vi[key] ?? ''} ${en[key] ?? ''}`, VFDA, `alt ${key}`);
+      }
+    }
   });
 
   test('Clarifications Q3: on the landing page the footer does not say "operated for VFDA"; elsewhere it still does', async () => {

@@ -351,28 +351,37 @@ Khi mọi file về 0 thì xoá baseline.
 
 ## 6. Conflicts
 
-Chỗ Figma khác spec hoặc code. **Không tự quyết**: mỗi dòng chờ người có quyền chọn. Cột *Bằng chứng* ghi nơi đã thấy.
+Chỗ Figma khác spec hoặc code. Mọi dòng đã được Nguyễn Trần Nam quyết ngày 22/12/2026 (cột *Quyết định*). Cột *Bằng chứng* ghi nơi đã thấy.
 
-| ID | Chủ đề | Figma | Spec / code | Bằng chứng | Ai quyết |
-|---|---|---|---|---|---|
-| X-01 | *Coming soon* ở tính năng đã có (SC-01) | Frame `21:16983`: mục 01 *Does the content run into any rule?*, 03 *Who is the Vietnamese partner…*, 04 *What is the latest date to file?* ghi *Coming soon*; nút *Quick content check* tắt, *No sign-up · Coming soon*. Cùng frame đó, header lại có link *Content check* và *Partners* | Code và test cũng để *soon* (`app/landing-content.js`, D2/SR-012, `tests/unit/landing-page.test.js`), trong khi `/pre-check` (SC-03), `/partners` (SC-19) và đếm ngược `/projects/[id]/timeline` (SC-29) đã chạy | `docs/design/figma/SC-01-1440.png`, `landing-content.js` | Group C (SR-012 *chỉ không quảng bá module chưa có*). Đổi sẽ phải sửa một test cũ, cần duyệt |
-| X-02 | Logo và ảnh trên trang chủ | Frame SC-01 có logo (biểu tượng + chữ) trong header và tranh phong cảnh làm nền | Clarifications Q3: trang chủ không có logo hay ảnh cho tới khi VFDA đồng ý bằng văn bản. Test *no logo or other image on the landing page* (chỉ quét `app/page.js`; header là component riêng nên test vẫn qua) | `SC-01-1440.png`, `tests/unit/landing-page.test.js` | VFDA / Group C |
-| X-03 | Tài liệu bàn giao lệch file | `design-system-state-light-v4.json` ghi Logo có 2 biến thể, frame SC-14/16/01 là `19:2085`, `19:2216`, `19:2344` | File hiện có Logo 4 biến thể; frame hiện là `21:17009`, `21:17041`, `21:16983` | `figma-tokens.md` §4.14, `figma/index.md` | Người giữ `docs/design/handoff/` |
-| X-04 | Bề rộng nội dung tối đa | Lưới 1440: lề 80, vùng nội dung 1280 | Bàn giao §4 và `FRONTEND_INTEGRATION.txt`: tối đa 1200 px, đệm ngang 16 px; code đang dùng 1200 | khung `52:2012`; `site-header.js` (`maxWidth: '1200px'`) | Group C (thiết kế) |
-| X-05 | Mục của điều hướng dự án | *ProjectNav* có biến thể Active = 12, 14, 19, 03, 26, 27, 28, 29, 32, 33, 13: có **Địa điểm (14)** và **Tư vấn VFDA (33)**; *Đối tác* là SC-19 (danh bạ) | `project-nav.js`: Tổng quan, Kiểm tra nội dung (`/projects/[id]/content`), Hồ sơ, Bộ tài liệu, Bản song ngữ, Đếm ngược, Đối tác → `/requests?project=` (SC-24), Tỉnh, Cài đặt. Không có Địa điểm và Tư vấn | `figma-tokens.md` §5, `app/projects/[id]/project-nav.js` | Chủ module M0 |
-| X-06 | Điều hướng quản trị | *AdminNav* có Active = 35, 36, 37, 38, 39, 40, 41 | Code có thêm `/admin/notices` và `/admin/partners/invite` (không có trong AdminNav); SC-34, SC-38 đến SC-41 chưa có page, nên link trong nav sẽ dẫn tới trang không tồn tại | `site-header.js` dòng 53–57 | Chủ module M10 / SYS |
-| X-07 | Màn không có frame | SC-24 (hộp thư yêu cầu) không có frame | Có page `/requests`; ngoài ra `/projects/[id]/content`, `/admin/notices`, `/admin/partners/invite`, `/invitations/partner/[code]`, `/legal/nda`, trang in thông báo không có mã SC và không có frame | `figma/index.md`, `find app -name page.js` | Người giữ `docs/screens/` |
-| X-08 | Header theo vai trò | *Web-aligned shell* có header riêng cho guest, member, partner, staff, legal, admin; người đã đăng nhập dùng header cao 128 (hai hàng); mobile có menu thu gọn | Code: một hàng link xuống dòng theo `flexWrap`, không có menu thu gọn (bàn giao: *the compact Figma menu is a redesign*). Danh sách link theo vai trò trong Figma chưa đối chiếu với code | `107:15102`, `110:24790`; `site-header.js` | Group C; mở frame trước khi dựng |
-| X-09 | Route của SC-26 | Tên frame không ghi route | Screen Spec SC-26 ghi `/projects/[id]/dossier` (đã dùng cho SC-27); code dùng `/projects/[id]/documents` (build-log §3 dòng 82) | build-log | Người giữ `docs/screens/` |
-| X-10 | Trạng thái lỗi của SC-15 | Frame *05 Network retry* và *06 Fallback confirmation* | Screen Spec SC-15 *Error*: *Couldn't analyse right now* + *Search by filters*; code chuyển sang bộ trích luật khi Gemini lỗi (build-log §3 dòng 10). Code chưa có màn *Network retry* riêng | build-log; `lib/i18n` chỉ có `match.fallback.*` | Chủ module M3 |
-| X-11 | Số trường của SC-35 | Frame *Default · sample · N1 pending* (chưa mở) | Screen Spec SC-35 ghi 18 trường; FR-002 và code 20 trường (build-log §3 dòng 11) | build-log | Người giữ `docs/screens/`; mở frame `84:7867` |
-| X-12 | Nhãn *N1 pending* | Frame SC-17, SC-18, SC-35 đều mang *Default · sample · N1 pending* | Không tài liệu nào trong repo định nghĩa *N1* | `figma/index.md` | Người thiết kế |
-| X-13 | Tab giai đoạn của SC-10 (chưa xác minh trong Figma) | Cần mở `108:29483` và `84:15928` | Screen Spec SC-10: *preparing / shot / archived*; code: Draft / Preparing / Archived (build-log §3 dòng 34) | build-log | Group C |
-| X-14 | Chữ *passed* trong SC-29 (chưa xác minh trong Figma) | Cần mở `84:16181` và `108:30915` | Screen Spec SC-29 có câu *passed* (từ cấm BR-003); code đã đổi cách viết (build-log §3 dòng 66) | build-log | Người giữ `docs/screens/` |
-| X-15 | Nút nhỏ | Button `Size=Small` vẫn cao 48, chỉ hẹp hơn (96 so với 180) | Code có nút cao khoảng 32–36 px ở bảng và danh sách | `figma-tokens.md` §4.1 | Người thiết kế |
-| X-16 | Nút có bề rộng cố định | *M5 controls* (`129:16375`) có 21 nút rộng cố định (64 … 896 px) | Nút trong code co theo nội dung; bản dịch VI/EN dài khác nhau | `figma-tokens.md` §5 | Người thiết kế (đề xuất: bề rộng theo nội dung hoặc 100% ở mobile) |
-| X-17 | Màu không gắn biến | Icon, Logo, Header, Footer dùng mã màu thô (`#0C3044`, `#147A74`, `#E9B95F`, `#FAF8F4`) | L4 yêu cầu chỉ dùng token | `figma-tokens.md` §6 | Người thiết kế (gắn biến trong Figma); code vẫn dùng token |
-| X-18 | Bo góc 16 | Khung quy chuẩn nói panel lớn bo 16 | Không component nào trong 14 bộ dùng `dimension/16` làm bo góc | `figma-tokens.md` §6 | Người thiết kế |
+| ID | Chủ đề | Figma | Spec / code | Bằng chứng | Ai quyết | Quyết định (22/12/2026) |
+|---|---|---|---|---|---|---|
+| X-01 | *Coming soon* ở tính năng đã có (SC-01) | Frame `21:16983`: mục 01 *Does the content run into any rule?*, 03 *Who is the Vietnamese partner…*, 04 *What is the latest date to file?* ghi *Coming soon*; nút *Quick content check* tắt, *No sign-up · Coming soon*. Cùng frame đó, header lại có link *Content check* và *Partners* | Code và test cũng để *soon* (`app/landing-content.js`, D2/SR-012, `tests/unit/landing-page.test.js`), trong khi `/pre-check` (SC-03), `/partners` (SC-19) và đếm ngược `/projects/[id]/timeline` (SC-29) đã chạy | `docs/design/figma/SC-01-1440.png`, `landing-content.js` | Group C (SR-012 *chỉ không quảng bá module chưa có*). Đổi sẽ phải sửa một test cũ, cần duyệt | Hiện tính năng thật ở cả 4 mục của SC-01, không còn *Coming soon*; mỗi mục là liên kết như mục 02. |
+| X-02 | Logo và ảnh trên trang chủ | Frame SC-01 có logo (biểu tượng + chữ) trong header và tranh phong cảnh làm nền | Clarifications Q3: trang chủ không có logo hay ảnh cho tới khi VFDA đồng ý bằng văn bản. Test *no logo or other image on the landing page* (chỉ quét `app/page.js`; header là component riêng nên test vẫn qua) | `SC-01-1440.png`, `tests/unit/landing-page.test.js` | VFDA / Group C | Cho phép logo CINEMATCH và tranh phong cảnh trên trang chủ. Vẫn cấm tên và logo VFDA tới khi VFDA đồng ý bằng văn bản (`tools/decisions.py` M1 #3). Test đổi thành *no VFDA name or logo on the landing page*. |
+| X-03 | Tài liệu bàn giao lệch file | `design-system-state-light-v4.json` ghi Logo có 2 biến thể, frame SC-14/16/01 là `19:2085`, `19:2216`, `19:2344` | File hiện có Logo 4 biến thể; frame hiện là `21:17009`, `21:17041`, `21:16983` | `figma-tokens.md` §4.14, `figma/index.md` | Người giữ `docs/design/handoff/` | Dùng `docs/design/figma/index.md` làm nguồn id frame. Không sửa file bàn giao. |
+| X-04 | Bề rộng nội dung tối đa | Lưới 1440: lề 80, vùng nội dung 1280 | Bàn giao §4 và `FRONTEND_INTEGRATION.txt`: tối đa 1200 px, đệm ngang 16 px; code đang dùng 1200 | khung `52:2012`; `site-header.js` (`maxWidth: '1200px'`) | Group C (thiết kế) | Bề rộng nội dung tối đa 1200 px, lề ngang 16 px. |
+| X-05 | Mục của điều hướng dự án | *ProjectNav* có biến thể Active = 12, 14, 19, 03, 26, 27, 28, 29, 32, 33, 13: có **Địa điểm (14)** và **Tư vấn VFDA (33)**; *Đối tác* là SC-19 (danh bạ) | `project-nav.js`: Tổng quan, Kiểm tra nội dung (`/projects/[id]/content`), Hồ sơ, Bộ tài liệu, Bản song ngữ, Đếm ngược, Đối tác → `/requests?project=` (SC-24), Tỉnh, Cài đặt. Không có Địa điểm và Tư vấn | `figma-tokens.md` §5, `app/projects/[id]/project-nav.js` | Chủ module M0 | Thứ tự theo Figma: Tổng quan · Kiểm tra nội dung · Hồ sơ · Bộ giấy tờ · Bản song ngữ · Hạn nộp · Địa điểm (`/locations?project=<id>`) · Đối tác (`/partners?project=<id>`) · Tỉnh · Tư vấn VFDA (`/consult?project=<id>`) · Cài đặt. |
+| X-06 | Điều hướng quản trị | *AdminNav* có Active = 35, 36, 37, 38, 39, 40, 41 | Code có thêm `/admin/notices` và `/admin/partners/invite` (không có trong AdminNav); SC-34, SC-38 đến SC-41 chưa có page, nên link trong nav sẽ dẫn tới trang không tồn tại | `site-header.js` dòng 53–57 | Chủ module M10 / SYS | Admin-nav chỉ hiện mục có route thật và đúng vai. Thêm *Thư báo tỉnh* (`/admin/notices`) và *Mời đối tác* (`/admin/partners/invite`). |
+| X-07 | Màn không có frame | SC-24 (hộp thư yêu cầu) không có frame | Có page `/requests`; ngoài ra `/projects/[id]/content`, `/admin/notices`, `/admin/partners/invite`, `/invitations/partner/[code]`, `/legal/nda`, trang in thông báo không có mã SC và không có frame | `figma/index.md`, `find app -name page.js` | Người giữ `docs/screens/` | Màn không có frame dùng token và mẫu gần nhất: `/requests` theo bảng của SC-36; `/projects/[id]/content` theo SC-48; `/admin/notices` và `/admin/partners/invite` theo workspace-shell và SC-36; `/legal/nda` theo SC-42; trang in giữ kiểu in. |
+| X-08 | Header theo vai trò | *Web-aligned shell* có header riêng cho guest, member, partner, staff, legal, admin; người đã đăng nhập dùng header cao 128 (hai hàng); mobile có menu thu gọn | Code: một hàng link xuống dòng theo `flexWrap`, không có menu thu gọn (bàn giao: *the compact Figma menu is a redesign*). Danh sách link theo vai trò trong Figma chưa đối chiếu với code | `107:15102`, `110:24790`; `site-header.js` | Group C; mở frame trước khi dựng | Giữ header theo vai đã làm ở E1. |
+| X-09 | Route của SC-26 | Tên frame không ghi route | Screen Spec SC-26 ghi `/projects/[id]/dossier` (đã dùng cho SC-27); code dùng `/projects/[id]/documents` (build-log §3 dòng 82) | build-log | Người giữ `docs/screens/` | Giữ route `/projects/[id]/documents` cho SC-26. Người giữ `docs/screens/` sửa generator. |
+| X-10 | Trạng thái lỗi của SC-15 | Frame *05 Network retry* và *06 Fallback confirmation* | Screen Spec SC-15 *Error*: *Couldn't analyse right now* + *Search by filters*; code chuyển sang bộ trích luật khi Gemini lỗi (build-log §3 dòng 10). Code chưa có màn *Network retry* riêng | build-log; `lib/i18n` chỉ có `match.fallback.*` | Chủ module M3 | Giữ hành vi của code (Gemini lỗi → bộ trích luật, kèm thông báo), dùng frame *06 Fallback confirmation*. Frame *05 Network retry* chỉ dùng khi cả hai cách đều lỗi. |
+| X-11 | Số trường của SC-35 | Frame *Default · sample · N1 pending* (chưa mở) | Screen Spec SC-35 ghi 18 trường; FR-002 và code 20 trường (build-log §3 dòng 11) | build-log | Người giữ `docs/screens/`; mở frame `84:7867` | SC-35 có 20 trường theo FR-002. |
+| X-12 | Nhãn *N1 pending* | Frame SC-17, SC-18, SC-35 đều mang *Default · sample · N1 pending* | Không tài liệu nào trong repo định nghĩa *N1* | `figma/index.md` | Người thiết kế | *N1 pending* chờ người thiết kế. Trong lúc chờ, dựng theo Screen Spec và token. |
+| X-13 | Tab giai đoạn của SC-10 (chưa xác minh trong Figma) | Cần mở `108:29483` và `84:15928` | Screen Spec SC-10: *preparing / shot / archived*; code: Draft / Preparing / Archived (build-log §3 dòng 34) | build-log | Group C | Giữ tab giai đoạn của code: Draft / Preparing / Archived. |
+| X-14 | Chữ *passed* trong SC-29 (chưa xác minh trong Figma) | Cần mở `84:16181` và `108:30915` | Screen Spec SC-29 có câu *passed* (từ cấm BR-003); code đã đổi cách viết (build-log §3 dòng 66) | build-log | Người giữ `docs/screens/` | Giữ cách viết của code; không dùng từ cấm BR-003. |
+| X-15 | Nút nhỏ | Button `Size=Small` vẫn cao 48, chỉ hẹp hơn (96 so với 180) | Code có nút cao khoảng 32–36 px ở bảng và danh sách | `figma-tokens.md` §4.1 | Người thiết kế | Nút trong form và hành động chính cao 48. Thêm biến thể *compact* cao 36, chỉ cho nút trong bảng. |
+| X-16 | Nút có bề rộng cố định | *M5 controls* (`129:16375`) có 21 nút rộng cố định (64 … 896 px) | Nút trong code co theo nội dung; bản dịch VI/EN dài khác nhau | `figma-tokens.md` §5 | Người thiết kế (đề xuất: bề rộng theo nội dung hoặc 100% ở mobile) | Nút rộng theo nội dung. Ở 360 px, nút hành động chính rộng 100 %. |
+| X-17 | Màu không gắn biến | Icon, Logo, Header, Footer dùng mã màu thô (`#0C3044`, `#147A74`, `#E9B95F`, `#FAF8F4`) | L4 yêu cầu chỉ dùng token | `figma-tokens.md` §6 | Người thiết kế (gắn biến trong Figma); code vẫn dùng token | Code luôn dùng token. Người thiết kế gắn biến trong Figma. |
+| X-18 | Bo góc 16 | Khung quy chuẩn nói panel lớn bo 16 | Không component nào trong 14 bộ dùng `dimension/16` làm bo góc | `figma-tokens.md` §6 | Người thiết kế | Bo góc 16 cho panel lớn và hộp thoại; 8 cho thẻ và ô nhập. |
+
+Việc còn phải làm theo quyết định, đối chiếu với code của nhánh `integration/design-decisions` ngày 22/12/2026:
+- **X-01:** chưa làm. `app/landing-content.js` vẫn để mục 01, 03, 04 và nút *Quick content check* ở trạng thái *soon*. Test *SR-012 / D2* trong `tests/unit/landing-page.test.js` kiểm điều đó, nên test và code phải đổi cùng lúc.
+- **X-02:** test đã đổi (build-log §3 dòng 86). Trang chủ chưa có logo hay tranh.
+- **X-05:** chưa làm. `app/projects/[id]/project-nav.js` chưa có *Địa điểm* và *Tư vấn VFDA*. *Đối tác* còn trỏ tới `/requests?project=`. Nhãn hiện là *Bộ tài liệu* và *Đếm ngược*, khác *Bộ giấy tờ* và *Hạn nộp*. Chưa kiểm `/locations`, `/partners` và `/consult` có đọc `?project=` không.
+- **X-06:** khớp. `lib/admin/menu.js` đã có `/admin/notices` và `/admin/partners/invite`; `app/admin/admin-menu.js` chỉ hiện mục có `ready: true`.
+- **X-09, X-11:** người giữ `docs/screens/` sửa generator.
+- **X-15:** chưa có biến thể *compact* 36 trong `app/components/ui/button.js`.
+- **X-18:** `--radius-card` trong `app/styles/tokens.css` đang là 12 px, khác mức 8 của quyết định cho thẻ.
 
 Các điểm **chưa đối chiếu được**, vì Figma MCP đã hết lượt gọi và ảnh chưa xuất:
 - câu chữ trong frame có dùng từ cấm BR-003 hay tên VFDA trên trang chủ không;
@@ -386,12 +395,36 @@ Mở frame theo `figma/index.md` trước khi dựng nhóm tương ứng, rồi 
 
 ## 7. Việc cần người quyết trước khi bắt đầu
 
-1. X-01 và X-02 (trang chủ), X-04 (bề rộng), X-05 và X-06 (điều hướng): chặn bước 1 của thứ tự đề xuất.
-2. Các giá trị **CẦN XÁC NHẬN** ở mục 1:
-   - màu nền thông báo;
-   - lưới 360;
-   - điểm bắt đầu bố cục desktop;
-   - vòng focus;
-   - chiều cao header.
-3. `@playwright/test` và cách đóng vai trong test giao diện (mục 5.3); `next/font/google` khi build offline (mục 4).
-4. Phạm vi của SC-17, SC-18, SC-34, SC-38 đến SC-41 (bàn giao §7).
+Đã quyết ngày 22/12/2026 (Nguyễn Trần Nam).
+
+1. **Trang chủ, bề rộng, điều hướng.** X-01, X-02, X-04, X-05 và X-06 đã quyết (mục 6), nên không còn chặn bước 1 của thứ tự đề xuất.
+2. **Các giá trị CẦN XÁC NHẬN ở mục 1 đến mục 5** dùng giá trị đề xuất trong plan. Chỗ plan không có đề xuất thì giữ trạng thái mở, không tự đặt giá trị.
+
+   | Giá trị | Mục | Áp dụng |
+   |---|---|---|
+   | Màu nền thông báo thành công, cảnh báo, lỗi | 1.1 | Plan không đề xuất, chỉ ghi giá trị code đang dùng (`#f0fdf4`, `#fffbeb`, `#fef2f2`): **còn mở** |
+   | Viền ô nhập khi có lỗi | 1.1 | `--color-danger` |
+   | Màu lớp phủ sau hộp thoại | 1.1 | Không có đề xuất: **còn mở** |
+   | Màu chữ trên nền tối | 1.1 | Plan chỉ nêu ví dụ `color/ivory`: **còn mở** |
+   | Cỡ chữ ở 360 | 1.3 | Như 390 |
+   | Các style 18, 20, 26, 28, 32, 38, 40, 42 | 1.3 | Chỉ dùng khi frame của màn dùng chúng |
+   | Số lớn của Journey Step | 1.3 | `serif/bold/36`, chỉ cho component đó |
+   | `--radius-panel` 16 | 1.4 | Đã quyết ở X-18 |
+   | Đệm panel ở 768 và 390 | 1.4 | Không có đề xuất: **còn mở** |
+   | Vòng focus | 1.4 | `outline: 2px solid var(--color-teal); outline-offset: 2px` |
+   | Thời gian chuyển động, thứ tự lớp (z-index) | 1.4 | Không có đề xuất: **còn mở** |
+   | Lưới 360 | 1.5 | 4 cột, lề 16, gutter 16, vùng nội dung 328 |
+   | Điểm bắt đầu bố cục desktop | 1.5 | Mobile < 768, tablet 768–1279, desktop ≥ 1280 |
+   | Bề rộng nội dung tối đa | 1.5 | 1200 px (X-04) |
+   | Chiều cao header theo trang | 1.5 | Theo header E1 (X-08). Plan không đề xuất số cho từng trang: **còn mở** |
+   | Filter Dropdown: `<select>` gốc hay listbox | 2.1 | Không có đề xuất (code đang dùng `<select>` gốc): **còn mở** |
+   | Biểu tượng thư viện còn thiếu | 2.1 | Không tự vẽ, chờ thiết kế: **còn mở** |
+   | Kích thước các mẫu ở 2.2; thiết kế trạng thái khi Figma chỉ có *Default* | 2.2, 3 | Theo frame khi có; nếu không có thì theo Screen Spec và token (X-07, X-12) |
+   | `next/font/google` khi build offline | 4 | Không có đề xuất (hai cách: chấp nhận, hoặc `next/font/local`): **còn mở** |
+   | `/dev/ui` trên Vercel Preview | 5.2 | Không có đề xuất: **còn mở** |
+
+3. **Test giao diện.**
+   - Duyệt `@playwright/test` làm devDependency (mục 5.3; đã có trong `package.json`).
+   - Duyệt cách đóng vai trong test hình: `next dev` với `MOCK_AUTH_DEFAULT_ROLE`, mỗi vai một cổng.
+   - Cách đóng vai này chỉ dùng ngoài production: `lib/auth/session.js` bỏ qua `MOCK_AUTH_DEFAULT_ROLE` khi `NODE_ENV=production`.
+4. **Phạm vi của SC-17, SC-18, SC-34, SC-38 đến SC-41** (bàn giao §7): chưa có quyết định trong đợt này, **còn mở**.
