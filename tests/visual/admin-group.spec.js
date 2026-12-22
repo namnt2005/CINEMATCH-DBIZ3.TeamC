@@ -29,7 +29,16 @@ test('SC-35 locations: the table in the workspace; Publish disabled with its rea
   await expect(page).toHaveScreenshot('admin-sc35-editor-blocked.png', { fullPage: true });
 
   await page.getByRole('button', { name: /^Chờ liên hệ/ }).click();
-  await page.getByRole('button', { name: /^Đã đăng/ }).first().click();
+  // Wait for the published list before clicking Unpublish, or the click can land on the previous list and the page
+  // behind the dialog changes; then start from the top so the scroll position is the same each run (flaky at 390 px;
+  // fix approved by Nam Tran 23/12/2026).
+  await Promise.all([
+    page.waitForResponse((r) => r.url().includes('/api/admin/locations?') && r.url().includes('status=published')
+      && r.request().method() === 'GET'),
+    page.getByRole('button', { name: /^Đã đăng/ }).first().click()
+  ]);
+  await expect(page.getByRole('button', { name: /^Đã đăng/ }).first()).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole('table').getByRole('button', { name: 'Gỡ đăng' }).first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
