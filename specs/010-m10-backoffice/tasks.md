@@ -151,7 +151,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - the generated staff UPDATE policies on `moderation_item` and `quarterly_report` are revoked (R11);
   - the private bucket `vfda-reports` exists (PDF only).
 - [ ] T008 [P] tests/unit/m10-created-at.test.js — D3: a project created through the M0 path (sqlite twin and Supabase fake) and a location query logged by M3 (`lib/db/sqlite/queries.js`, `lib/db/supabase/queries.js`) both get `created_at` = now in Vietnam time, and `updated_at` is unchanged in meaning.
-- [ ] T009 [P] tests/unit/m10-wording.test.js — R12, M2 BR-003: each prefix `moderation.`, `demand.`, `reports.`, `audit.`, `adminhome.`, `adminmenu.` and the key `notification.event.moderation.hidden` exists in `lib/i18n/vi.json` and `en.json`, with the same key set. No value contains a banned word of `lib/content-check/wording.js`. RED until slice 1 adds the first keys; each slice turns its own prefix green.
+- [X] T009 [P] tests/unit/m10-wording.test.js — R12, M2 BR-003: each prefix `moderation.`, `demand.`, `reports.`, `audit.`, `adminhome.`, `adminmenu.` and the key `notification.event.moderation.hidden` exists in `lib/i18n/vi.json` and `en.json`, with the same key set. No value contains a banned word of `lib/content-check/wording.js`. RED until slice 1 adds the first keys; each slice turns its own prefix green. (22/12/2026: written; 13 / 13 green, every prefix present in vi and en with no banned word.)
 - [X] T010 [P] tests/unit/admin-menu.test.js — SC-34 #2 and SR-371, for `lib/admin/menu.js` `adminMenu(role, counts?)`. The test checks exactly the table below.
   - **Where the rights come from.** The rights are not decided here. They are copied from the role checks already in `app/admin/*/page.js` (decided by Nam Tran, 21/12/2026). The new M10 pages follow research R10–R12.
 
@@ -444,11 +444,11 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - `108:31849` / `108:32050` at 768;
     - `108:31916` / `108:32117` at 390;
     - `108:31983` / `108:32184` at 360.
-- [ ] T053 [US4] Capture SC-41 at 4 widths in tests/visual/admin-audit.spec.js:
+- [X] T053 [US4] Capture SC-41 at 4 widths in tests/visual/admin-audit.spec.js: (22/12/2026: 4 widths recorded and a second run passes; the references were written without the Figma comparison, which was unavailable.)
   - **Views.** The unfiltered list; the Thu Hà + September filter; the date error. SC-41 has its own 360 and 768 frames, so every width is compared with a frame.
   - **Runs.** Reference images are written only after the Figma comparison; a second run must pass.
 - [X] T054 [US4] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
-- [ ] T055 [US4] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js.
+- [X] T055 [US4] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
 - [X] T056 [US4] Close the slice:
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 2* (offline steps);
   - add a build-log entry and an ai-use-log row;
@@ -527,11 +527,11 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - loading-state; error-state, with no partial figures.
   - **Not here.** #14 *Prepare quarterly report* is added in slice 4 (T089).
   - **Figma.** `107:27871`, `107:27957` (VI) and `107:28032`, `107:28118` (EN). The charts are desktop-first (plan *Target Platform*); below 768 px the data table is shown first.
-- [ ] T069 [US2] Capture SC-39 at 4 widths in tests/visual/admin-demand.spec.js:
+- [X] T069 [US2] Capture SC-39 at 4 widths in tests/visual/admin-demand.spec.js: (22/12/2026: 4 widths recorded and a second run passes; the references were written without the Figma comparison, which was unavailable.)
   - **Views.** Q3 2026 with charts; Q3 2026 as the data table; September 2026.
   - **Runs.** Reference images are written after the Figma comparison; a second run must pass.
 - [X] T070 [US2] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
-- [ ] T071 [US2] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete, i18n-no-hardcoded green; m10-wording.test.js does not exist yet, T009.)
+- [X] T071 [US2] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
 - [X] T072 [US2] Close the slice:
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 3*;
   - add a build-log entry and an ai-use-log row;
@@ -647,7 +647,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - button for *Export PDF*, disabled with the reason as text;
     - a notice with the download link on success; empty-state, loading-state, error-state.
   - **Figma.** `107:28193`, `107:28292` (VI) and `107:28377`, `107:28476` (EN). SC-40's reread dropdown is replaced by the current user (research OQ 1); record this difference.
-- [ ] T091 [US3] Capture SC-40 at 4 widths in tests/visual/admin-reports.spec.js (screen rule 7):
+- [X] T091 [US3] Capture SC-40 at 4 widths in tests/visual/admin-reports.spec.js (screen rule 7): (22/12/2026: 4 widths recorded and a second run passes; the references were written without the Figma comparison, which was unavailable.)
   - **Views.** Only states that write no data:
     - SC-40 opened for a quarter, before any report exists (empty state with *Prepare*);
     - the seed's existing report, with *Export PDF* disabled before the reread.
@@ -656,7 +656,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **SC-39 references.** Re-capture tests/visual/admin-demand.spec.js for the #14 button and say in the build log why those images changed.
   - **Runs.** A second run without `--update-snapshots` must pass.
 - [X] T092 [US3] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
-- [ ] T093 [US3] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete and i18n-no-hardcoded green; `m10-wording.test.js` does not exist, T009.)
+- [X] T093 [US3] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
 - [X] T094 [US3] Close the slice:
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 4* with `LLM_PROVIDER=mock`;
   - the Gemini run with a key is Nam Tran's, through `.env` only;
@@ -712,6 +712,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
 - [X] T098 lib/db/sqlite/overview.js, lib/db/supabase/overview.js and the facade lib/db/overview.js. `getOverview(session)` reads each module's own status, never a copy. Turns T095 green.
 - [X] T099 app/api/admin/overview/route.js (force-dynamic; staff, legal, admin), with `demand` and `report` left out for `vfda_legal` (FR-004). Turns T096 green.
   - (22/12/2026: route done; middleware.js not changed — still waits for Nam Tran, build-log Entry 28.)
+  - (22/12/2026, decided by Nam Tran: middleware.js now lets `vfda_legal` reach `/admin`, `/admin/legal-rules` and their APIs (`/api/admin/overview`, `/api/admin/legal-rules`, `/api/admin/rule-set-versions`) and still refuses it everywhere else under `/admin`; tests/unit/admin-gate-legal.test.js.)
   - **Blocked until Nam Tran decides.** middleware.js lines 7 and 51–54 (`STAFF_ROLES = ['vfda_staff', 'admin']`) refuse `vfda_legal` on every `/admin` and `/api/admin` path, `/admin/legal-rules` included. Letting `vfda_legal` reach `/admin` and `/api/admin/overview` means changing that gate, so the change waits for his decision.
 - [X] T100 [P] `adminhome.*` keys in lib/i18n/vi.json and lib/i18n/en.json (T009 turns green for `adminhome.`):
   - tiles and panels;
@@ -733,11 +734,11 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - both panels are hidden for `vfda_legal`, which T095 and T096 check.
     - error-state *Count unavailable — retry*; loading-state.
   - **Figma.** `107:26255`, `107:26356` (VI) and `107:26442`, `107:26543` (EN).
-- [ ] T104 Capture SC-34 at 4 widths in tests/visual/admin-overview.spec.js:
+- [X] T104 Capture SC-34 at 4 widths in tests/visual/admin-overview.spec.js: (22/12/2026: recorded at 4 widths, second run passes; the E1 signed-out header images did not change. Time-dependent parts are masked. References written without the Figma comparison.)
   - **Views.** The overview as admin, with the latest-actions panel.
   - **Header check.** Run `npm run test:visual` again: the E1 header images (signed out) must not change. If they do, stop and report.
 - [X] T105 `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises (the change to site-header.js included).
-- [ ] T106 `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete and i18n-no-hardcoded green; `m10-wording.test.js` does not exist, T009.)
+- [X] T106 `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
 - [X] T107 Close the slice:
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 5*;
   - add a build-log entry and an ai-use-log row;

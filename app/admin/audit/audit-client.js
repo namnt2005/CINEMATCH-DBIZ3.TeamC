@@ -100,9 +100,9 @@ export default function AuditClient({ initial }) {
       <Panel as="form" className={styles.filters} aria-label={t('audit.filters')}
         onSubmit={(e) => { e.preventDefault(); search(form); }}>
         <div className={styles.fields}>
-          <FilterDropdown label={t('audit.filter.person')} value={form.admin_id} onChange={set('admin_id')}
+          <FilterDropdown className={styles.wide} label={t('audit.filter.person')} value={form.admin_id} onChange={set('admin_id')}
             options={[{ value: '', label: t('audit.filter.everyone') }, ...people.map(p => ({ value: p.user_id, label: personLabel(p) }))]} />
-          <FilterDropdown label={t('audit.filter.action')} value={form.action} onChange={set('action')}
+          <FilterDropdown className={styles.wide} label={t('audit.filter.action')} value={form.action} onChange={set('action')}
             options={[{ value: '', label: t('audit.filter.all_actions') }, ...actions.map(a => ({ value: a, label: a }))]} />
           <TextField label={t('audit.filter.from')} value={form.from} onChange={set('from')} hint={t('audit.filter.date_hint')}
             inputMode="numeric" autoComplete="off" error={dateError ?? undefined} />

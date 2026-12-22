@@ -99,55 +99,65 @@
   gap: var(--space-12);
 }
 
-/* Tablet: no menu button; brand · tools · actions, then the navigation on its own row */
+/* Tablet: no menu button; brand · tools · actions, then the navigation on its own row.
+   data-layout (header.js) keeps the links on one row: "folded" keeps the menu button from 768 px. */
 @media (min-width: 768px) {
-  .toggle { display: none; }
+  .bar:not([data-layout="folded"]) .toggle { display: none; }
 
-  .panel,
-  .panel[data-open="true"] { display: contents; }
+  .bar:not([data-layout="folded"]) .panel,
+  .bar:not([data-layout="folded"]) .panel[data-open="true"] { display: contents; }
 
-  .tools { order: 1; }
+  .bar:not([data-layout="folded"]) .tools { order: 1; }
 
-  .actions {
+  .bar:not([data-layout="folded"]) .actions {
     order: 2;
     display: flex;
     align-items: center;
     gap: var(--space-16);
   }
 
-  .nav {
+  .bar:not([data-layout="folded"]) .nav {
     order: 3;
     flex-basis: 100%;
     padding-bottom: var(--space-12);
   }
 
-  .navList {
+  .bar:not([data-layout="folded"]) .navList {
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--space-24);
   }
 
-  .navLink {
+  .bar:not([data-layout="folded"]) .navLink {
     min-height: var(--tap-target);
     border-bottom: 0;
     padding: 0;
     color: var(--color-body);
   }
 
-  .navLink[aria-current="page"] {
+  .bar:not([data-layout="folded"]) .navLink[aria-current="page"] {
     color: var(--color-navy);
     text-decoration: underline;
     text-decoration-color: var(--color-gold);
     text-decoration-thickness: var(--rule-width);
     text-underline-offset: var(--space-8);
   }
+
+  /* Folded from 768 px: the menu opens as a dropdown under the button instead of across the page */
+  .bar[data-layout="folded"] .panel {
+    left: auto;
+    right: var(--content-gutter);
+    width: var(--dropdown-width);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
 }
 
-/* Desktop: one row — brand · navigation · tools · actions (wraps when a role has many links) */
+/* Desktop: one row — brand · navigation · tools · actions; data-layout="stacked" keeps the tablet layout */
 @media (min-width: 1280px) {
-  .bar { column-gap: var(--space-32); }
+  .bar[data-layout="row"] { column-gap: var(--space-32); }
 
-  .nav {
+  .bar[data-layout="row"] .nav {
     order: 1;
     flex: 1 1 0;
     flex-basis: 0;
@@ -155,9 +165,9 @@
     padding-bottom: 0;
   }
 
-  .navList { column-gap: var(--space-32); }
+  .bar[data-layout="row"] .navList { column-gap: var(--space-32); }
 
-  .tools { order: 2; margin-left: 0; }
+  .bar[data-layout="row"] .tools { order: 2; margin-left: 0; }
 
-  .actions { order: 3; }
+  .bar[data-layout="row"] .actions { order: 3; }
 }

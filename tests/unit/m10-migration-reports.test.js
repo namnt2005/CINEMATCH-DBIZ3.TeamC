@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
-// T078 (specs/010-m10-backoffice): the report part of supabase/migrations/20261112000100_m10_backoffice.sql and its SQLite twin
+// T078 (specs/010-m10-backoffice): the report part of supabase/migrations/20261222000100_m10_reports.sql and its SQLite twin
 // (data-model §6, research R6, R11). FR-007, BR-004, BR-005, D2.
 // Static checks always run. The PostgreSQL run needs PGlite, which is not a project dependency: it runs only when
 // M10_PGLITE points to an installed @electric-sql/pglite folder (as in tests/unit/m10-audit-append-only.test.js).
-const FILE = path.join('supabase', 'migrations', '20261112000100_m10_backoffice.sql');
+const FILE = path.join('supabase', 'migrations', '20261222000100_m10_reports.sql');
 const LOCAL = path.join('lib', 'db', 'local-triggers.sql');
 const MIGRATIONS = path.join('supabase', 'migrations');
 const FUNCTIONS = ['app_save_quarterly_report', 'app_mark_report_reread', 'app_export_report'];
@@ -23,7 +23,7 @@ function fn(sql, schema, name) {
   return { header: m[1], body: m[3] };
 }
 
-describe('Migration 20261112000100_m10_backoffice.sql — quarterly report (T078, static)', () => {
+describe('Migration 20261222000100_m10_reports.sql — quarterly report (T078, static)', () => {
   for (const name of FUNCTIONS) {
     test(`BR-004, R11: public.${name} is SECURITY DEFINER, search_path '', executable by authenticated only`, () => {
       const sql = read();

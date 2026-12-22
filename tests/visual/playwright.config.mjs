@@ -3,12 +3,37 @@
 // Outside `npm test`: it needs a browser (`npx playwright install chromium`) and starts `next dev` on port 3100.
 // Data: SQLite + seed (no Supabase URL), LLM_PROVIDER=mock, visitor = guest. Output goes to .next/visual so a
 // running `npm run dev` is left alone. Reference images live in tests/visual/__screenshots__/.
+// The M10 back-office screens (admin-*.spec.js) need a signed-in role. The offline mock reads the role from
+// MOCK_AUTH_DEFAULT_ROLE per server, so two more dev servers run beside the guest one: vfda_staff on 3101 and
+// admin on 3102 (specs/010-m10-backoffice T053, T069, T091, T104). The guest server on 3100 is unchanged.
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
+import { STAFF_PORT, ADMIN_PORT } from './admin-helpers.js';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 const PORT = 3100;
+
+// One `next dev` per mock role, each with its own build folder so they do not share .next/visual.
+function devServer(port, role) {
+  return {
+    command: `npx next dev -p ${port}`,
+    cwd: ROOT,
+    url: `http://localhost:${port}/`,
+    timeout: 180_000,
+    reuseExistingServer: false,
+    env: {
+      NODE_ENV: 'development',
+      NEXT_DIST_DIR: role ? `.next/visual-${role}` : '.next/visual',
+      NEXT_TELEMETRY_DISABLED: '1',
+      NEXT_PUBLIC_SUPABASE_URL: '',
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '',
+      SUPABASE_SECRET_KEY: '',
+      LLM_PROVIDER: 'mock',
+      MOCK_AUTH_DEFAULT_ROLE: role
+    }
+  };
+}
 const widths = [
   { name: 'w360', width: 360, height: 780 },
   { name: 'w390', width: 390, height: 844 },
@@ -36,21 +61,9 @@ export default defineConfig({
     name,
     use: { ...devices['Desktop Chrome'], viewport: { width, height }, deviceScaleFactor: 1, isMobile: false, hasTouch: false }
   })),
-  webServer: {
-    command: `npx next dev -p ${PORT}`,
-    cwd: ROOT,
-    url: `http://localhost:${PORT}/`,
-    timeout: 180_000,
-    reuseExistingServer: false,
-    env: {
-      NODE_ENV: 'development',
-      NEXT_DIST_DIR: '.next/visual',
-      NEXT_TELEMETRY_DISABLED: '1',
-      NEXT_PUBLIC_SUPABASE_URL: '',
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '',
-      SUPABASE_SECRET_KEY: '',
-      LLM_PROVIDER: 'mock',
-      MOCK_AUTH_DEFAULT_ROLE: ''
-    }
-  }
+  webServer: [
+    devServer(PORT, ''),
+    devServer(STAFF_PORT, 'vfda_staff'),
+    devServer(ADMIN_PORT, 'admin')
+  ]
 });

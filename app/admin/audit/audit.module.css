@@ -1,9 +1,11 @@
 /* SC-41 Audit log — tokens of app/styles/tokens.css only. Filters in one row at 1280/1440 (screen spec mockup),
-   two columns at 768, one column below; every record becomes a card below 768 px (data-table). */
+   buttons under them; two columns at 768, one column below; every record becomes a card below 768 px (data-table). */
 .page { display: grid; gap: var(--space-16); min-width: 0; }
 
 .filters { display: grid; gap: var(--space-16); }
 .fields { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); }
+/* Person and action lists take their column, past the 280 px of Filter Dropdown, so long names stay whole */
+.fields .wide { max-width: none; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; }
 
 .results { display: grid; gap: var(--space-12); min-width: 0; }
@@ -21,7 +23,8 @@
   .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* The four filters stay on one row; the buttons go under them so each field keeps room for its longest option
+   (VI and EN) and for a whole dd/mm/yyyy date. */
 @media (min-width: 1280px) {
-  .filters { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-  .fields { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.8fr); }
+  .fields { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
 }

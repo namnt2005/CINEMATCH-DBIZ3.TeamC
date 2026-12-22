@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { getDb, parseCsv, closeDatabase } from '../../lib/db/client.js';
 
 // T095 (specs/010-m10-backoffice): the SC-34 overview on node:sqlite with the seed (research R10, contracts/audit-api.contract.md).
-// SR-372, FR-004, FR-008, BR-003, OQ 4, OQ 11. Expected counts come from the owning modules' seed CSV files.
+// SR-372, FR-004, FR-008, BR-003, OQ 4, OQ 11. Expected counts come from the owning modules' seed CSV files (and their samples files).
 // Facade chosen by this test: getOverview(session) in lib/db/overview.js →
 //   { role, tiles: [{ key, count, oldest?, href, failed? }], demand?, report?, latest_actions }
 // Tile keys are the menu keys of lib/admin/menu.js: moderation, verification, locations, legal_rules.
@@ -15,9 +15,15 @@ const LEGAL = { role: 'vfda_legal', isAuthenticated: true, userId: 'd8eb7d55-1c9
 const ADMIN = { role: 'admin', isAuthenticated: true, userId: 'dffdeb6f-0d86-5bd0-8d0e-85962427b1d2' };
 const MEMBER = { role: 'member', isAuthenticated: true, userId: '118de3c8-88eb-5003-a2f9-26bbdd0186ae' };
 
-function table(file) {
-  const [header, ...rows] = parseCsv(fs.readFileSync(`data/seed/${file}`, 'utf8'));
+// lib/db/client.js also loads data/seed/samples/<table>_samples.csv after the seed (today legal_rule_samples.csv,
+// 2 more draft rules), so the expected rows are the seed file plus its samples file when there is one.
+function readCsv(file) {
+  const [header, ...rows] = parseCsv(fs.readFileSync(file, 'utf8'));
   return rows.filter(r => r.length === header.length).map(r => Object.fromEntries(header.map((h, i) => [h, r[i]])));
+}
+function table(file) {
+  const sample = `data/seed/samples/${file.replace(/^\d+_/, '').replace(/\.csv$/, '')}_samples.csv`;
+  return [...readCsv(`data/seed/${file}`), ...(fs.existsSync(sample) ? readCsv(sample) : [])];
 }
 const tile = (out, key) => out.tiles.find(t => t.key === key);
 /** Start of the current quarter in Vietnam time. */
