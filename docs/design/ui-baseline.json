@@ -1,11 +1,11 @@
 {
   "note": "Counts per file of the rules in scripts/check-ui.mjs. They may only go down; rewrite with `node scripts/check-ui.mjs --update`.",
   "totals": {
-    "U1": 484,
-    "U2": 868,
+    "U1": 348,
+    "U2": 767,
     "U3": 0,
     "U4": 1,
-    "U5": 203
+    "U5": 193
   },
   "files": {
     "app/admin/legal-rules/page.js": {
@@ -57,10 +57,6 @@
     "app/components/auth/styles.js": {
       "U1": 15
     },
-    "app/components/map/location-map.js": {
-      "U1": 6,
-      "U2": 1
-    },
     "app/consult/consultation-form.js": {
       "U1": 15,
       "U2": 32,
@@ -74,29 +70,6 @@
     "app/invitations/partner/[code]/page.js": {
       "U1": 6,
       "U2": 10
-    },
-    "app/locations/[slug]/interest-button.js": {
-      "U1": 7,
-      "U2": 6,
-      "U5": 3
-    },
-    "app/locations/[slug]/location-photo.js": {
-      "U1": 5,
-      "U2": 3
-    },
-    "app/locations/[slug]/page.js": {
-      "U1": 47,
-      "U2": 39
-    },
-    "app/locations/match/page.js": {
-      "U1": 31,
-      "U2": 22,
-      "U5": 4
-    },
-    "app/locations/page.js": {
-      "U1": 40,
-      "U2": 30,
-      "U5": 3
     },
     "app/partners/[slug]/page.js": {
       "U1": 12,

@@ -1,5 +1,9 @@
 'use client';
-
+// SC-15 Describe a scene (/locations/match): description → *What the system understood* (catalogue values only,
+// each one removable, SR-092) → planned month → SC-14. The model only extracts; the server scores (SR-091).
+// Look: Light v4 tokens and app/components/ui/. States of the frames: 01 Describe empty, 02 Describe sample,
+// 03 Extracting, 04 Confirm criteria, 05 Network retry (only when Gemini and the rule-based extractor both fail,
+// X-10), 06 Fallback confirmation, 07 No understood attributes, 08 Edited criteria.
 import React, { useState } from 'react';
 import {
   DEFAULT_SHOOT_MONTH,
@@ -8,16 +12,22 @@ import {
   monthFromSelect,
   searchQuery,
   extractionChips,
-  extractorLabel
+  extractorLabel,
+  withoutChips
 } from './match-view.js';
 import { useT } from '../../../lib/i18n/client.js';
-
-const CHIP_COLORS = {
-  scene: { backgroundColor: '#dbeafe', color: '#1e40af' },
-  era: { backgroundColor: '#e0e7ff', color: '#3730a3' },
-  crew: { backgroundColor: '#f3e8ff', color: '#6b21a8' },
-  time: { backgroundColor: '#fef3c7', color: '#92400e' }
-};
+import PageHeader from '../../components/ui/page-header.js';
+import Panel from '../../components/ui/panel.js';
+import TextArea from '../../components/ui/text-area.js';
+import Button from '../../components/ui/button.js';
+import Chip from '../../components/ui/chip.js';
+import Notice from '../../components/ui/notice.js';
+import FilterDropdown from '../../components/ui/filter-dropdown.js';
+import EmptyState from '../../components/ui/empty-state.js';
+import ErrorState from '../../components/ui/error-state.js';
+import LoadingState from '../../components/ui/loading-state.js';
+import { cx } from '../../components/ui/cx.js';
+import styles from '../locations.module.css';
 
 export default function SceneMatchPage() {
   const t = useT();
@@ -26,6 +36,7 @@ export default function SceneMatchPage() {
   const [extractedData, setExtractedData] = useState(null);
   const [error, setError] = useState(null);
   const [shootMonth, setShootMonth] = useState(DEFAULT_SHOOT_MONTH);
+  const [removed, setRemoved] = useState([]);
 
   const handleAnalyze = async () => {
     if (!description || description.trim().length < 10) {
@@ -50,6 +61,7 @@ export default function SceneMatchPage() {
 
       const data = await res.json();
       setExtractedData(data);
+      setRemoved([]);
       // BR-003: a description without a month leaves the field empty, even after an earlier one had a month
       setShootMonth(monthFromExtraction(data));
     } catch (err) {
@@ -59,162 +71,89 @@ export default function SceneMatchPage() {
     }
   };
 
-  const handleSearch = () => {
-    if (!extractedData || !extractedData.attributes) return;
+  const edited = withoutChips(extractedData, removed);
+  const chips = extractedData ? extractionChips(edited, t) : [];
 
-    window.location.href = `/locations${searchQuery(extractedData, shootMonth)}`;
+  const handleSearch = () => {
+    if (!edited || !edited.attributes || chips.length === 0) return;
+
+    window.location.href = `/locations${searchQuery(edited, shootMonth)}`;
   };
 
+  const tooShort = error === 'match.error.too_short';
+  const failed = error === 'match.error.failed';
+
   return (
-    <div style={{ maxWidth: '960px', margin: '0 auto', padding: '2rem 1rem' }}>
-      <header style={{ marginBottom: '2rem', borderBottom: '1px solid #e5e7eb', paddingBottom: '1rem' }}>
-        <h1 style={{ fontSize: '1.875rem', fontWeight: 'bold', color: '#111827' }}>
-          {t('match.title')}
-        </h1>
-        <p style={{ color: '#4b5563', marginTop: '0.25rem' }}>
-          {t('match.lead')}
-        </p>
-      </header>
+    <main className={cx(styles.page, styles.narrow)}>
+      <PageHeader title={t('match.title')} lead={t('match.lead')}
+        actions={<Button variant="text" href="/locations">{t('match.by_filters')}</Button>} />
 
-      {/* Description Input */}
-      <section style={{ marginBottom: '2rem' }}>
-        <label htmlFor="scene-desc" style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem' }}>
-          {t('match.label')}
-        </label>
-        <textarea
-          id="scene-desc"
-          rows={4}
-          style={{
-            width: '100%',
-            padding: '0.75rem',
-            borderRadius: '0.375rem',
-            border: '1px solid #d1d5db',
-            fontSize: '1rem',
-            boxSizing: 'border-box'
-          }}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder={t('match.placeholder')}
-        />
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem', color: '#6b7280', fontSize: '0.875rem' }}>
-          <span>{t('match.length', { count: description.length })}</span>
-          <button
-            type="button"
-            onClick={handleAnalyze}
-            disabled={loading || description.length < 10}
-            style={{
-              backgroundColor: loading || description.length < 10 ? '#9ca3af' : '#2563eb',
-              color: '#ffffff',
-              padding: '0.5rem 1.25rem',
-              borderRadius: '0.375rem',
-              border: 'none',
-              cursor: loading || description.length < 10 ? 'not-allowed' : 'pointer',
-              fontWeight: '600'
-            }}
-          >
-            {loading ? t('match.analyzing') : t('match.analyze')}
-          </button>
-        </div>
-      </section>
+      <div className={styles.matchLayout}>
+        <Panel padding="large" className={styles.stack}>
+          <TextArea id="scene-desc" rows={6} label={t('match.label')} value={description} placeholder={t('match.placeholder')}
+            onChange={(e) => setDescription(e.target.value)} disabled={loading}
+            counter={t('match.length', { count: description.length })} error={tooShort ? t('match.error.too_short') : null} />
+          <div className={styles.actions}>
+            <Button onClick={handleAnalyze} disabled={description.length < 10} busy={loading}>
+              {loading ? t('match.analyzing') : t('match.analyze')}
+            </Button>
+          </div>
+        </Panel>
 
-      {error && (
-        <div style={{ padding: '0.75rem', backgroundColor: '#fee2e2', color: '#b91c1c', borderRadius: '0.375rem', marginBottom: '1.5rem' }}>
-          {t(error)}
-        </div>
-      )}
-
-      {/* What the System Understood */}
-      {extractedData && (
-        <section style={{ backgroundColor: '#f9fafb', padding: '1.5rem', borderRadius: '0.5rem', border: '1px solid #e5e7eb', marginBottom: '2rem' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '0.25rem', color: '#1f2937' }}>
-            {t('match.understood')}
-          </h2>
-          {/* Which extractor answered, for testers (Gemini or rule-based) */}
-          <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: '1rem' }}>
-            {extractorLabel(extractedData, t)}
+        <Panel padding="large" aria-labelledby="understood" className={styles.stack}>
+          <div>
+            <h2 id="understood" className={styles.panelTitle}>{t('match.understood')}</h2>
+            {/* Which extractor answered, for testers (Gemini or rule-based) */}
+            {extractedData && !loading ? <p className={styles.small}>{extractorLabel(extractedData, t)}</p> : null}
           </div>
 
-          {/* Gemini unavailable: the rule-based extractor answered (SC-15 error state) */}
-          {extractedData.fallback && (
-            <div role="status" style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#e0f2fe', borderRadius: '0.375rem', color: '#075985', fontSize: '0.875rem' }}>
-              <strong>{t('match.fallback.title')}</strong> {t('match.fallback.text')}
-            </div>
+          {loading ? (
+            <LoadingState label={t('match.analyzing')} lines={7} />
+          ) : failed ? (
+            <ErrorState title={t('match.retry.title')} text={t('match.retry.text')} onRetry={handleAnalyze} retryLabel={t('ui.retry')} />
+          ) : !extractedData ? (
+            <p className={styles.muted}>{t('match.understood.empty')}</p>
+          ) : (
+            <>
+              {/* Gemini unavailable: the rule-based extractor answered (frame 06, X-10) */}
+              {extractedData.fallback ? <Notice tone="info" title={t('match.fallback.title')}>{t('match.fallback.text')}</Notice> : null}
+
+              {/* Values outside the catalogue were dropped (F-M3-12, SR-093) */}
+              {extractedData.rejected && extractedData.rejected.length > 0 ? (
+                <Notice tone="warning" title={t('match.rejected')}>{extractedData.rejected.map(v => `“${v}”`).join(', ')}</Notice>
+              ) : null}
+
+              {/* Mapped synonyms, announced (SC-15 §8) */}
+              {extractedData.mapped_synonyms && extractedData.mapped_synonyms.length > 0 ? (
+                <Notice tone="warning" role="status" title={t('match.synonyms')}>
+                  {extractedData.mapped_synonyms.map(m => t('match.synonym_item', { original: m.original, mapped: m.mapped })).join('; ')}
+                </Notice>
+              ) : null}
+
+              {chips.length === 0 ? (
+                <EmptyState icon="search" title={t('match.empty.title')} text={t('match.empty.text')}
+                  action={<Button variant="outline" size="small" href="/locations">{t('match.by_filters')}</Button>} />
+              ) : (
+                <div className={styles.chips}>
+                  {chips.map(chip => (
+                    <Chip key={chip.key} label={chip.label} removeLabel={t('match.chip.remove', { label: chip.label })}
+                      onRemove={() => setRemoved(r => [...r, chip.key])} />
+                  ))}
+                </div>
+              )}
+
+              <FilterDropdown id="shoot-month" label={t('match.month_label')}
+                value={shootMonth === null ? '' : String(shootMonth)}
+                onChange={(e) => setShootMonth(monthFromSelect(e.target.value))}
+                options={monthOptions(t).map(option => ({ value: option.value, label: option.label }))} />
+
+              <div className={cx(styles.actions, styles.stickyAction)}>
+                <Button onClick={handleSearch} disabled={chips.length === 0} icon="arrow">{t('match.find')}</Button>
+              </div>
+            </>
           )}
-
-          {/* Values outside the catalogue were dropped (F-M3-12, SR-093) */}
-          {extractedData.rejected && extractedData.rejected.length > 0 && (
-            <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#fee2e2', borderRadius: '0.375rem', color: '#991b1b', fontSize: '0.875rem' }}>
-              <strong>{t('match.rejected')}</strong>{' '}
-              {extractedData.rejected.map(v => `“${v}”`).join(', ')}
-            </div>
-          )}
-
-          {/* Mapped synonyms warning */}
-          {extractedData.mapped_synonyms && extractedData.mapped_synonyms.length > 0 && (
-            <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#fef3c7', borderRadius: '0.375rem', color: '#92400e', fontSize: '0.875rem' }}>
-              <strong>{t('match.synonyms')}</strong>{' '}
-              {extractedData.mapped_synonyms.map((m, i) => (
-                <span key={i}>
-                  {t('match.synonym_item', { original: m.original, mapped: m.mapped })}
-                  {i < extractedData.mapped_synonyms.length - 1 ? '; ' : ''}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* Extracted attribute chips */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.5rem' }}>
-            {extractionChips(extractedData, t).map(chip => (
-              <span
-                key={chip.key}
-                style={{
-                  ...CHIP_COLORS[chip.kind],
-                  padding: '0.25rem 0.75rem',
-                  borderRadius: '9999px',
-                  fontSize: '0.875rem',
-                  fontWeight: chip.kind === 'scene' ? '500' : 'normal'
-                }}
-              >
-                {chip.label}
-              </span>
-            ))}
-          </div>
-
-          {/* Planned shoot month */}
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label htmlFor="shoot-month" style={{ display: 'block', fontWeight: '500', marginBottom: '0.25rem', fontSize: '0.875rem' }}>
-              {t('match.month_label')}
-            </label>
-            <select
-              id="shoot-month"
-              value={shootMonth === null ? '' : String(shootMonth)}
-              onChange={(e) => setShootMonth(monthFromSelect(e.target.value))}
-              style={{ padding: '0.5rem', borderRadius: '0.375rem', border: '1px solid #d1d5db' }}
-            >
-              {monthOptions(t).map(option => (
-                <option key={option.value || 'any'} value={option.value}>{option.label}</option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleSearch}
-            style={{
-              backgroundColor: '#059669',
-              color: '#ffffff',
-              padding: '0.75rem 1.5rem',
-              borderRadius: '0.375rem',
-              border: 'none',
-              cursor: 'pointer',
-              fontWeight: '600',
-              fontSize: '1rem'
-            }}
-          >
-            {t('match.find')}
-          </button>
-        </section>
-      )}
-    </div>
+        </Panel>
+      </div>
+    </main>
   );
 }

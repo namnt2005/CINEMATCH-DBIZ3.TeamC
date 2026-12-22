@@ -45,6 +45,11 @@
 
 .name {
   margin: 0;
+  /* at most two lines, the full name stays in the DOM and in title (SC-14 #5, T043) */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   font-family: var(--font-serif);
   font-size: var(--fs-card-title);
   font-weight: var(--font-weight-bold);
@@ -125,3 +130,36 @@
 .missing .list { color: var(--color-warning); }
 
 .compact .body { padding: var(--space-16); }
+
+.subtitle {
+  margin: var(--space-4) 0 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--color-body);
+  font-size: var(--fs-control);
+}
+
+/* "No approved photo yet" frame in place of the photo */
+.placeholder {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-8);
+  aspect-ratio: 16 / 9;
+  padding: var(--space-16);
+  background: var(--color-sand);
+  color: var(--color-muted);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+/* Buttons sit above the card-wide link target */
+.actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
