@@ -95,3 +95,67 @@
 @media (max-width: 767px) {
   .actions > * { flex: 1 1 100%; }
 }
+
+/* Public and submitted versions (#8). From 768 px: the four-column table. Below 768 px: the public version, then the
+   submitted version, each full width, the changed fields marked by a badge, a bar and bold text (not colour alone). */
+.compareStack { display: none; }
+
+.compareTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-card-title);
+  line-height: var(--lh-serif);
+  color: var(--color-navy);
+}
+
+.version {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-16);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+
+.versionTitle {
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  color: var(--color-navy);
+}
+
+.fields { margin: 0; display: grid; gap: var(--space-12); }
+.fieldRow { display: grid; gap: var(--space-4); min-width: 0; }
+.fieldRow[data-changed='true'] { padding-left: var(--space-12); border-left: var(--space-4) solid var(--color-warning); }
+
+.fieldName {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  align-items: center;
+  font-size: var(--fs-small);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-muted);
+}
+
+.fieldValue { margin: 0; min-width: 0; }
+
+@media (max-width: 767px) {
+  .compareTable { display: none; }
+  .compareStack { display: grid; gap: var(--space-12); }
+}
+
+/* Column headers may wrap, so a narrow column (the queue at 1024+) never cuts its header; the last column of the
+   compare table keeps a right padding inside the panel. */
+.queueTable table thead th,
+.compareTable table thead th { white-space: normal; }
+
+.compareTable table th:last-child,
+.compareTable table td:last-child { padding-right: var(--space-24); }
+
+/* In the compare table a value wraps between words (a long word or link still breaks when it cannot fit), so the
+   columns share the panel width instead of one column shrinking to a few letters. */
+.compareTable .value,
+.compareTable .inserted { overflow-wrap: break-word; }

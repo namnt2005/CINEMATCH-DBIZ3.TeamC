@@ -189,7 +189,7 @@ export default function ModerationClient({ initialQueue, initialItem, provinces 
                 ))}
               </div>
             </div>
-            <DataTable columns={queueColumns} rows={shown} rowKey="content_id" caption={t('moderation.queue.caption')} captionHidden
+            <DataTable className={styles.queueTable} columns={queueColumns} rows={shown} rowKey="content_id" caption={t('moderation.queue.caption')} captionHidden
               empty={<EmptyState title={t('moderation.empty')}
                 text={queue?.last_decision_at ? t('moderation.empty.last_decision', when(queue.last_decision_at)) : t('moderation.empty.no_decision')} />} />
           </Panel>
@@ -218,7 +218,44 @@ export default function ModerationClient({ initialQueue, initialItem, provinces 
                 </header>
 
                 {item.content_type === 'org_profile' ? (
-                  <DataTable columns={compareColumns} rows={item.compare || []} rowKey="field" caption={t('moderation.compare.caption')} />
+                  <>
+                    {/* From 768 px: the four-column table. Below 768 px: the public version, then the submitted one,
+                        each full width (only one of the two is displayed, so a screen reader meets one) */}
+                    <DataTable className={styles.compareTable} columns={compareColumns} rows={item.compare || []} rowKey="field"
+                      caption={t('moderation.compare.caption')} />
+                    <div className={styles.compareStack}>
+                      <h3 className={styles.compareTitle}>{t('moderation.compare.caption')}</h3>
+                      <section className={styles.version} aria-label={t('moderation.compare.public')}>
+                        <h4 className={styles.versionTitle}>{t('moderation.compare.public')}</h4>
+                        <dl className={styles.fields}>
+                          {(item.compare || []).map(row => (
+                            <div key={row.field} className={styles.fieldRow}>
+                              <dt className={styles.fieldName}>{t(`moderation.field.${row.field}`)}</dt>
+                              <dd className={styles.fieldValue}><span className={styles.value}>{display(row.field, row.public_value)}</span></dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </section>
+                      <section className={styles.version} aria-label={t('moderation.compare.submitted')}>
+                        <h4 className={styles.versionTitle}>{t('moderation.compare.submitted')}</h4>
+                        <dl className={styles.fields}>
+                          {(item.compare || []).map(row => (
+                            <div key={row.field} className={styles.fieldRow} data-changed={row.changed ? 'true' : undefined}>
+                              <dt className={styles.fieldName}>
+                                {t(`moderation.field.${row.field}`)}
+                                {row.changed ? <Badge tone="warning" label={t('moderation.compare.changed')} /> : null}
+                              </dt>
+                              <dd className={styles.fieldValue}>
+                                {row.changed
+                                  ? <ins className={styles.inserted}>{display(row.field, row.submitted_value)}</ins>
+                                  : <span className={styles.value}>{display(row.field, row.submitted_value)}</span>}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </section>
+                    </div>
+                  </>
                 ) : (
                   <figure className={styles.photo}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- the submitted photo is shown as stored, outside next/image */}

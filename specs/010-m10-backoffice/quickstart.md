@@ -7,7 +7,8 @@ Feature: `010-m10-backoffice` · [plan.md](plan.md) · contracts in [contracts/]
 - Node.js 22.x, `npm install` done; `uv` and Python 3 for the generators.
 - Offline runs need no key: `LLM_PROVIDER=mock` gives a template commentary outside production; node:sqlite with the seed.
 - Online (`cinematch-dev`):
-  - Nam Tran pushes the M10 migration (`npx supabase db push --remote`) and reseeds (`node scripts/seed-supabase.mjs --reset`).
+  - Nam Tran pushes the M10 migrations (`npx supabase db push --remote`) and reseeds (`node scripts/seed-supabase.mjs --reset`). The migrations are `20261112000100_m10_backoffice.sql`, `20261222000100_m10_reports.sql` and `20261222000200_m10_reports_bucket.sql`.
+  - After the push, the private bucket `vfda-reports` exists (Dashboard → Storage): PDF only, not public. Staff and admin may read and write it, through `app.has_role('vfda_staff')`; there is nothing for anon. The quarterly report export (slice 4) needs it.
   - The seed accounts must exist in Auth:
     - staff `thuha.nguyen@vfda-demo.example.vn` (Nguyễn Thị Thu Hà);
     - admin `ducanh.vu@vfda-demo.example.vn`;
@@ -23,6 +24,10 @@ python3 tools/build_supabase.py --check                                  # OK
 uv run tools/start_feature.py --check                                    # OK (after --refresh for the §6.1 rows)
 npm test                                                                  # all pass, no network
 npm run build && npm run build:ci-check                                   # OK
+npx playwright install chromium                                           # once per machine, for test:visual
+npm run check:ui                                                          # OK, no total above docs/design/ui-baseline.json
+npm run check:i18n                                                        # vi.json and en.json complete
+npm run test:visual                                                       # 0 failed; SC-34, SC-38..SC-41 on the mock staff (3101) and admin (3102) servers
 ```
 
 ## Slice 1 — moderation (US-1)
@@ -94,3 +99,10 @@ npm run build && npm run build:ci-check                                   # OK
 | `npm run check:supabase` | green |
 
 Not reported yet: the browser walk-through of slices 1–5 above and the SC-001 timed session (slice 1, step 6).
+
+### 22/12/2026 — slices 2–5, decision of Nguyễn Trần Nam
+
+Slice 2–5: kiểm thử tự động xanh (npm test, test:visual, test:rls trên cinematch-dev); kịch bản trình duyệt giao cho Tester.
+
+- The browser steps of slices 2–5 above (localhost, Preview, Production) are not run by the agent. They are listed, with the accounts and expected results, in [docs/test/tester-backlog.md](../../docs/test/tester-backlog.md).
+- The tasks that run them are marked *assigned to Tester* in [tasks.md](tasks.md) and are not ticked for their browser part.
