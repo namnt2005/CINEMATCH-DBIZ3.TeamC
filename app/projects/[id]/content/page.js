@@ -22,5 +22,5 @@ export default async function ContentPage({ params }) {
   const project = await getProject(session, params.id).catch(() => null);
   if (!project) return <ProjectNotFound t={t} />;
   const run = await latestContentCheck(session, params.id).catch(() => ({ run_id: null, findings: [] }));
-  return <ContentClient project={{ project_id: project.project_id, project_name: project.project_name, permission: project.permission, stage: project.stage }} initial={JSON.parse(JSON.stringify(run))} />;
+  return <ContentClient project={{ project_id: project.project_id, project_name: project.project_name, segment: project.segment, permission: project.permission, stage: project.stage }} initial={JSON.parse(JSON.stringify(run))} />;
 }

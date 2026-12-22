@@ -22,5 +22,5 @@ export default async function TimelinePage({ params }) {
   const project = await getProject(session, params.id).catch(() => null);
   if (!project) return <ProjectNotFound t={t} />;
   const timeline = await getTimeline(session, params.id).catch(() => null);
-  return <TimelineClient project={{ project_id: project.project_id, project_name: project.project_name, permission: project.permission, stage: project.stage }} initial={timeline ? JSON.parse(JSON.stringify(timeline)) : null} />;
+  return <TimelineClient project={{ project_id: project.project_id, project_name: project.project_name, segment: project.segment, permission: project.permission, stage: project.stage }} initial={timeline ? JSON.parse(JSON.stringify(timeline)) : null} />;
 }
