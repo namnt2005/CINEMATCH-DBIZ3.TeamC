@@ -415,7 +415,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Errors.** 422 `audit.error.dates`.
   - **Routes.** `force-dynamic`.
   - **Supabase fake.** Reads as the user (RLS: admin only).
-- [ ] T046 [P] [US4] tests/rls/m10-rls.test.js (a **new** file; tests/rls/rls.test.js is not changed): the member fixtures have no select, insert, update or delete on `audit_log`, `moderation_item` and `quarterly_report`. `npm run test:rls` already runs `tests/rls/*.test.js`. These cases run online, and Nam Tran runs them. *(22/12/2026: the cases are written and syntax-checked; open until Nam Tran runs `npm run test:rls`.)*
+- [X] T046 [P] [US4] tests/rls/m10-rls.test.js (a **new** file; tests/rls/rls.test.js is not changed): the member fixtures have no select, insert, update or delete on `audit_log`, `moderation_item` and `quarterly_report`. `npm run test:rls` already runs `tests/rls/*.test.js`. These cases run online, and Nam Tran runs them. *(22/12/2026: the cases are written and syntax-checked. Same day, Nam Tran ran `npm run test:rls` and `npm run check:supabase` on `cinematch-dev`: both green, `tests/rls/m10-rls.test.js` included. Result in quickstart §Results.)*
 
 ### Implementation
 

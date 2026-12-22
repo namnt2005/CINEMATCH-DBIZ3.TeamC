@@ -85,3 +85,12 @@ npm run build && npm run build:ci-check                                   # OK
 ## Results
 
 *(filled in by the person who runs it)*
+
+### 22/12/2026 — online RLS (T046), Nam Tran, `cinematch-dev`
+
+| Command | Result |
+|---|---|
+| `npm run test:rls` | green, including the new `tests/rls/m10-rls.test.js` (members have no select, insert, update or delete on `audit_log`, `moderation_item` and `quarterly_report`) |
+| `npm run check:supabase` | green |
+
+Not reported yet: the browser walk-through of slices 1–5 above and the SC-001 timed session (slice 1, step 6).
