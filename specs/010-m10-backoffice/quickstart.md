@@ -94,3 +94,10 @@ npm run build && npm run build:ci-check                                   # OK
 | `npm run check:supabase` | green |
 
 Not reported yet: the browser walk-through of slices 1–5 above and the SC-001 timed session (slice 1, step 6).
+
+### 22/12/2026 — slices 2–5, decision of Nguyễn Trần Nam
+
+Slice 2–5: kiểm thử tự động xanh (npm test, test:visual, test:rls trên cinematch-dev); kịch bản trình duyệt giao cho Tester.
+
+- The browser steps of slices 2–5 above (localhost, Preview, Production) are not run by the agent. They are listed, with the accounts and expected results, in [docs/test/tester-backlog.md](../../docs/test/tester-backlog.md).
+- The tasks that run them are marked *assigned to Tester* in [tasks.md](tasks.md) and are not ticked for their browser part.

@@ -450,7 +450,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Runs.** Reference images are written only after the Figma comparison; a second run must pass.
 - [X] T054 [US4] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
 - [X] T055 [US4] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
-- [X] T056 [US4] Close the slice:
+- [X] T056 [US4] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 2 are in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 2* (offline steps);
   - add a build-log entry and an ai-use-log row;
   - the PR names as reviewers the owners of every changed file (AGENTS.md §7).
@@ -533,7 +533,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Runs.** Reference images are written after the Figma comparison; a second run must pass.
 - [X] T070 [US2] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
 - [X] T071 [US2] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
-- [X] T072 [US2] Close the slice:
+- [X] T072 [US2] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 3 are in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 3*;
   - add a build-log entry and an ai-use-log row;
   - the PR names as reviewers the owners of every changed file (AGENTS.md §7).
@@ -658,7 +658,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Runs.** A second run without `--update-snapshots` must pass.
 - [X] T092 [US3] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
 - [X] T093 [US3] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
-- [X] T094 [US3] Close the slice:
+- [X] T094 [US3] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 4 are in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 4* with `LLM_PROVIDER=mock`;
   - the Gemini run with a key is Nam Tran's, through `.env` only;
   - add a build-log entry and an ai-use-log row;
@@ -740,7 +740,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Header check.** Run `npm run test:visual` again: the E1 header images (signed out) must not change. If they do, stop and report.
 - [X] T105 `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises (the change to site-header.js included).
 - [X] T106 `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
-- [X] T107 Close the slice:
+- [X] T107 Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 5 are in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 5*;
   - add a build-log entry and an ai-use-log row;
   - the PR names as reviewers the owners of every changed file (AGENTS.md §7).
@@ -784,8 +784,8 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - `npx supabase db push --remote` for the M10 migration;
   - `node scripts/seed-supabase.mjs --reset`;
   - `npm run test:rls`;
-  - the browser walk-throughs with the seed staff, admin and partner accounts, at 360 px for SC-34, SC-38 and SC-41;
-  - the timed sessions SC-001 (after `node scripts/fixtures/moderation-20.mjs`, then `node scripts/seed-supabase.mjs --reset`) and SC-002, and the second-person check SC-003.
+  - the browser walk-throughs with the seed staff, admin and partner accounts, at 360 px for SC-34, SC-38 and SC-41; *slices 2–5: assigned to Tester (docs/test/tester-backlog.md)*;
+  - the timed sessions SC-001 (after `node scripts/fixtures/moderation-20.mjs`, then `node scripts/seed-supabase.mjs --reset`) and SC-002, and the second-person check SC-003. *SC-002 and SC-003 (slice 4): assigned to Tester (docs/test/tester-backlog.md)*
 - [ ] T113 Final entry in docs/build/build-log.md with the commit hashes, and a row in docs/ai-use-log.md with the reviewer cells left empty. Then tag `mvp-alpha` only if Nam Tran asks.
 
 ---
@@ -916,3 +916,12 @@ T080 ‖ T081 ‖ T082 ‖ T083 ‖ T088;  T084 → T085 → T086 → T087 → T
    - stop with green tests, `check:ui` and `check:i18n` passing, and the 4-width capture taken;
    - record the result, the Figma differences and the open questions in the build log;
    - leave commit and push to the human.
+
+---
+
+## Phase 9: Convergence
+
+*Added 22/12/2026 by `/speckit-converge`. Every FR-001..FR-009 has code and tests. The rows below are the gaps found; open work that an older task already tracks (T008/T014, T037, T109, T111) is not repeated. Browser scenarios assigned to the Tester (docs/test/tester-backlog.md) do not count as missing code.*
+
+- [ ] T114 [US3] Create the private bucket `vfda-reports` (PDF only, no object policy, `public = false`) in a **new** migration `supabase/migrations/<timestamp>_m10_reports_bucket.sql`, guarded by `IF EXISTS (… nspname = 'storage')` and `ON CONFLICT (id) DO UPDATE` as in `20261111000100_m5_dossier.sql`, with a test first in `tests/unit/m10-migration-reports.test.js` or a new test file; no older migration is edited. Today no migration creates it, so `lib/storage/vfda-reports.js` `bucket().upload` fails online at the first export, per FR-007, research R6/R11, plan "1 bucket" (partial)
+- [ ] T115 Bring specs/010-m10-backoffice/quickstart.md *Offline checks* in line with the checks that now exist: add `npx playwright install chromium` (once per machine), `npm run check:ui`, `npm run check:i18n` and `npm run test:visual` (the admin captures run on the mock-role servers 3101/3102 of `tests/visual/playwright.config.mjs`; there is no `test:visual:admin`), per Constitution III and T005 (partial)
