@@ -13,7 +13,7 @@ Both live in a new migration and a node:sqlite twin. Old migrations are not chan
 
 | Entity (table) | Owner | Use here | Columns used |
 |---|---|---|---|
-| LOCATION (`location`) | M3 | read (published only, except a shortlisted unpublished one, BR-008); all locations of a province for C1 | `location_id`, `slug`, `name_vi`, `name_en`, `province_id`, `scene_types`, `crew_capacity`, `airport_km`, `grid_power`, `night_shooting_allowed`, `truck_access`, `lodging_20km`, `rainy_months`, `months_to_avoid`, `permit_complexity`, `availability`, `intake_status`, `published` |
+| LOCATION (`location`) | M3 | read (published only, except a shortlisted unpublished one, BR-008); `awaiting_contact` and `published` locations of a province for C1 | `location_id`, `slug`, `name_vi`, `name_en`, `province_id`, `scene_types`, `crew_capacity`, `airport_km`, `grid_power`, `night_shooting_allowed`, `truck_access`, `lodging_20km`, `rainy_months`, `months_to_avoid`, `permit_complexity`, `availability`, `intake_status`, `published` |
 | LOCATION_IMAGE (`location_image`) | M3 | read: first `approved` photo (SC-17 #3) | `image_url`, `location_id`, `status` |
 | AUTHORITY_CONTACT (`authority_contact`) | M3 | read: C1 (verified contact) and the 12-month condition (SR-195) | `location_id`, `verified_at`, `contact_verified` |
 | PROVINCE (`province`) | M3 | read: page, region, merger note, old slugs | `province_id`, `name`, `slug`, `region`, `merged_from` |
@@ -82,9 +82,9 @@ Formula decided by Nguyễn Trần Nam, 23/12/2026, provisional until VFDA confi
 | Column | Type | Meaning |
 |---|---|---|
 | `province_id`, `slug`, `name`, `region` | from `province` | |
-| `c1_raw` | numeric(5,1) or null | **Verified locations**: % of the province's locations with `published` true and a contact with `contact_verified` true |
-| `c1_n` | integer | all locations of the province (any `intake_status`) |
-| `c2_raw` | numeric(5,1) or null | **Data completeness**: mean, over published locations, of the % of the 9 columns holding a value: `crew_capacity`, `airport_km`, `lodging_20km`, `truck_access`, `grid_power`, `months_to_avoid`, `rainy_months`, `night_shooting_allowed`, `permit_complexity`. A value is not NULL; for the JSON lists `months_to_avoid` and `rainy_months` it is also not `[]` |
+| `c1_raw` | numeric(5,1) or null | **Verified locations**: % of `c1_n` locations with `intake_status = 'published'` (a published location always has a verified contact, BR-004) |
+| `c1_n` | integer | locations of the province with `intake_status` ∈ {`awaiting_contact`, `published`}; `unpublished` locations are left out (BR-008) |
+| `c2_raw` | numeric(5,1) or null | **Data completeness**: mean, over published locations, of the % of the 9 columns holding a value: `crew_capacity`, `airport_km`, `lodging_20km`, `truck_access`, `grid_power`, `months_to_avoid`, `rainy_months`, `night_shooting_allowed`, `permit_complexity`. Only NULL counts as no value; an empty list `[]` in `months_to_avoid` or `rainy_months` counts as a value (*no month*, as the seed records it) |
 | `c2_n` | integer | published locations of the province |
 | `c3_raw` | numeric(5,1) or null | **Verified partners**: min(`c3_n` / 5, 1) × 100 |
 | `c3_n` | integer | organisations with `org_status = 'active'`, `verified_until` ≥ today and the province in `provinces` |
@@ -92,7 +92,7 @@ Formula decided by Nguyễn Trần Nam, 23/12/2026, provisional until VFDA confi
 | `c4_n` | integer | notices of the province with `delivery_status = 'downloaded'` |
 | `c1_small` … `c4_small` | boolean | n < 10 → *small sample* (SR-192) |
 | `components_used` | integer 0–4 | k = components with n > 0; a component with n = 0 has raw NULL, shows *—* and is left out |
-| `verified_locations` | integer | the C1 numerator |
+| `verified_locations` | integer | the C1 numerator: published locations of the province |
 | `fresh_contact` | boolean | ≥ 1 contact of the province with `verified_at` in the last 12 months (SR-195) |
 | `enough_data` | boolean | `verified_locations` ≥ 5 **and** `fresh_contact` (decision 2) |
 | `readiness_index` | numeric(4,1) or null | Σ(raw × 25) / (25 × k) over the k components used, 1 decimal; NULL when `enough_data` is false or k = 0 → *—* and *Not enough data yet* |

@@ -33,6 +33,10 @@ Rules:
 
 - **Data**: everything comes from `v_province_readiness` and the M3, M4 and M7 tables named in data-model §1, platform data only (BR-007, SR-191).
 - **Components** (data-model §5): `raw` is a percentage 0–100 with 1 decimal. A component with `n` = 0 has `raw: null`, shows *—* and is left out of the index.
+  - `verified_locations` (C1): `n` = the province's locations with `intake_status` `awaiting_contact` or `published` (`unpublished` left out, BR-008); `raw` = % of them that are published.
+  - `data_completeness` (C2): `n` = published locations; `raw` = mean % of the 9 columns holding a value. Only NULL is no value; `[]` in `months_to_avoid` or `rainy_months` counts as a value (*no month*).
+  - `verified_partners` (C3): `n` = active organisations with `verified_until` ≥ today serving the province; `raw` = min(n / 5, 1) × 100.
+  - `province_response` (C4): `n` = notices with `delivery_status = 'downloaded'`; `raw` = % of them with a recorded response.
 - **Sample size**: `n` is always returned with each component (Q4, BR-007). `small_sample` is true when n < 10 (SR-192), shown as the text label *small sample*.
 - **Index**: 25 % per component, re-weighted over the `components_used` components: Σ(raw × 25) / (25 × k). `index` is `null` with `reason: "not_enough_data"` when fewer than 5 verified locations or no authority contact verified in the last 12 months (SR-195, decision 2), or when k = 0. The client shows *—* and *Not enough data yet*.
 - **Trend** (SC-18 #4): never drawn in this plan; the client shows *Not enough history to draw a trend yet* (decision 4).

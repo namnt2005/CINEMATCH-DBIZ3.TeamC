@@ -59,8 +59,8 @@ The index and its components go **only to signed-in users**, always with sample 
 Decided by **Nguyễn Trần Nam, 23/12/2026, provisional until VFDA confirms**. They answer [research.md](research.md) *Open questions* 1–15 (column *Decision*) and are **not** written into `tools/decisions.py`.
 
 1. **Provincial index** (`v_province_readiness`, R8). Four components, 25 % each:
-   - **C1 Verified locations**: % of the province's locations that are published with a verified contact; n = locations of the province.
-   - **C2 Data completeness**: mean % of the nine logistics and season columns holding a value (`crew_capacity`, `airport_km`, `lodging_20km`, `truck_access`, `grid_power`, `months_to_avoid`, `rainy_months`, `night_shooting_allowed`, `permit_complexity`) over published locations; n = published locations. The decision says *nearest_airport*; the column in `data/` is `airport_km`.
+   - **C1 Verified locations**: % of published locations among the province's locations with `intake_status` `awaiting_contact` or `published`; n = those locations (`unpublished` left out, BR-008; refined 23/12/2026).
+   - **C2 Data completeness**: mean % of the nine logistics and season columns holding a value (`crew_capacity`, `airport_km`, `lodging_20km`, `truck_access`, `grid_power`, `months_to_avoid`, `rainy_months`, `night_shooting_allowed`, `permit_complexity`) over published locations; n = published locations. Only NULL is no value; `[]` in the two month lists counts as a value (*no month*). The decision says *nearest_airport*; the column in `data/` is `airport_km`.
    - **C3 Verified partners**: min(VFDA Verified organisations still valid that serve the province / 5, 1) × 100; n = those organisations.
    - **C4 Province response**: % of downloaded province notices with a recorded response; n = downloaded notices.
    - A component with n = 0 shows *—*, is left out, and the index is re-weighted over the k remaining components, labelled *computed from k / 4 components*.
