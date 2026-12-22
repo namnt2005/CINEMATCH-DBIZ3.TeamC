@@ -1,6 +1,9 @@
 'use client';
 import { useState } from 'react';
 import { useT } from '../../../../lib/i18n/client.js';
+import Button from '../../../components/ui/button.js';
+import Notice from '../../../components/ui/notice.js';
+import styles from '../../../partners/partners.module.css';
 
 const ERRORS = { EMAIL_MISMATCH: 'invitations.accept.mismatch', INVITATION_INVALID: 'invitations.accept.expired',
   ALREADY_MEMBER_OF_PROJECT: 'invitations.accept.on_project', FORBIDDEN: 'invitations.accept.forbidden' };
@@ -20,10 +23,9 @@ export default function AcceptButton({ code }) {
     setError(ERRORS[out.error] ?? 'invitations.error.failed');
   }
   return (
-    <div style={{ display: 'grid', gap: '0.5rem' }}>
-      <div><button type="button" onClick={accept} disabled={busy}
-        style={{ background: '#0f2d52', color: '#fff', border: 'none', borderRadius: '0.5rem', padding: '0.55rem 1rem', font: 'inherit', fontWeight: 600, cursor: 'pointer' }}>{t('invitations.accept.button')}</button></div>
-      {error ? <p role="alert" style={{ margin: 0, color: '#b91c1c' }}>{t(error)}</p> : null}
+    <div className={styles.stackTight}>
+      <div className={styles.actions}><Button onClick={accept} busy={busy}>{t('invitations.accept.button')}</Button></div>
+      {error ? <Notice tone="danger" title={t(error)} /> : null}
     </div>
   );
 }

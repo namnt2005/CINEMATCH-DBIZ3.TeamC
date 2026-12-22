@@ -1,14 +1,20 @@
 'use client';
 // SC-22 in the order of docs/screens/screen-spec-SC-22.md: title (#2), organisation summary (#3), PDF (#4), references
 // (#5, #6), checklist (#7), Submit (#8), Cancel (#9), what VFDA checks — and does not (#10), after you submit (#11),
-// history (#12). The file is uploaded straight to Storage with a signed URL; the server checks it (R10).
+// history (#12). PDF only, at most 25 MB. The file is uploaded straight to Storage with a signed URL; the server
+// checks it again (R10).
 import { useState } from 'react';
 import { useT } from '../../../../lib/i18n/client.js';
-import { checklist, canSubmit, CHECKS_KEYS } from '../partner-view.js';
+import { checklist, canSubmit, CHECKS_KEYS, MAX_PDF } from '../partner-view.js';
+import Breadcrumb from '../../../components/ui/breadcrumb.js';
+import PageHeader from '../../../components/ui/page-header.js';
+import Panel from '../../../components/ui/panel.js';
+import Button from '../../../components/ui/button.js';
+import TextField from '../../../components/ui/text-field.js';
+import FileInput from '../../../components/ui/file-input.js';
+import Notice from '../../../components/ui/notice.js';
+import styles from '../../partners.module.css';
 
-const C = { navy: '#0f2d52', muted: '#6b7280', border: '#e5e7eb', red: '#b91c1c', green: '#166534' };
-const box = { border: `1px solid ${C.border}`, borderRadius: '0.75rem', padding: '1rem', background: '#fff', display: 'grid', gap: '0.625rem' };
-const field = { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: '0.25rem', padding: '0.5rem', border: `1px solid ${C.border}`, borderRadius: '0.375rem', font: 'inherit' };
 const vnDate = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '');
 
 export default function VerifyForm({ org, initial }) {
@@ -40,64 +46,86 @@ export default function VerifyForm({ org, initial }) {
     } else setStatus({ ok: false, text: t('verification.failed') });
   }
 
+  const locked = pending || busy;
   return (
-    <main style={{ maxWidth: '820px', margin: '2rem auto', padding: '0 1rem', display: 'grid', gap: '1rem' }}>
-      <nav style={{ fontSize: '0.875rem' }}><a href="/partners/me" style={{ color: '#2563eb', textDecoration: 'none' }}>{t('org.title')}</a> › {t('verification.title')}</nav>
-      <header>
-        <h1 style={{ fontSize: '1.5rem', margin: 0 }}>{t('verification.title')}</h1>
-        <p style={{ margin: '0.25rem 0 0', color: C.muted }}>{t('verification.purpose')}</p>
-      </header>
-      <section style={box}>
-        <strong>{org.org_name}</strong>
-        <span style={{ fontSize: '0.875rem', color: C.muted }}>{org.legal_form} · {org.service_groups.map(g => t(`partners.group.${g}`)).join(' · ')}</span>
-      </section>
-      {pending ? <p role="status" style={{ ...box, display: 'block', background: '#f5f8fc' }}>{t('verification.pending_readonly')}</p> : null}
-      <form onSubmit={submit} style={box}>
-        <label>{t('verification.file')}
-          <input type="file" accept="application/pdf" disabled={pending || busy} onChange={e => setFile(e.target.files?.[0] || null)} style={field} />
-        </label>
-        <fieldset style={{ border: 'none', margin: 0, padding: 0, display: 'grid', gap: '0.5rem' }}>
-          <legend>{t('verification.references')}</legend>
-          {refs.map((r, i) => (
-            <label key={i} style={{ fontSize: '0.875rem' }}>{t('verification.reference_n', { n: i + 1 })}
-              <input value={r} maxLength={200} disabled={pending || busy} onChange={e => setRefs(list => list.map((x, j) => (j === i ? e.target.value : x)))} style={field} />
-            </label>
-          ))}
-          {refs.length < 10 ? <button type="button" disabled={pending || busy} onClick={() => setRefs(list => [...list, ''])} style={{ justifySelf: 'start', background: '#fff', border: `1px solid ${C.border}`, borderRadius: '0.5rem', padding: '0.35rem 0.75rem', font: 'inherit', color: C.navy }}>{t('verification.add_reference')}</button> : null}
-        </fieldset>
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, fontSize: '0.875rem' }}>
-          {Object.entries(list).map(([k, done]) => <li key={k} style={{ color: done ? C.green : C.muted }}>{done ? '✓' : '○'} {t(`verification.checklist.${k}`)}</li>)}
-        </ul>
-        {status ? <p role={status.ok ? 'status' : 'alert'} style={{ margin: 0, color: status.ok ? C.green : C.red }}>{status.text}</p> : null}
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-          <button type="submit" disabled={!canSubmit(state) || busy} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: '0.5rem', padding: '0.55rem 1rem', font: 'inherit', fontWeight: 600, opacity: canSubmit(state) && !busy ? 1 : 0.5 }}>
-            {t(busy ? 'verification.sending' : 'verification.submit')}
-          </button>
-          <a href="/partners/me" style={{ color: '#2563eb', textDecoration: 'none' }}>{t('verification.cancel')}</a>
+    <div className={styles.main}>
+      <Breadcrumb label={t('ui.breadcrumb')} items={[{ label: t('org.title'), href: '/partners/me' }, { label: t('verification.title') }]} />
+      <PageHeader title={t('verification.title')} lead={t('verification.purpose')} />
+      <Panel aria-labelledby="org-summary">
+        <div className={styles.stackTight}>
+          <h2 id="org-summary" className={styles.cardTitle}>{org.org_name}</h2>
+          <p className={styles.small}>{org.legal_form} · {org.service_groups.map(g => t(`partners.group.${g}`)).join(' · ')}</p>
         </div>
-      </form>
-      <section style={box} aria-labelledby="checks">
-        <h2 id="checks" style={{ fontSize: '1rem', margin: 0 }}>{t(CHECKS_KEYS[0])}</h2>
-        {CHECKS_KEYS.slice(1).map(k => <p key={k} style={{ margin: 0 }}>{t(k)}</p>)}
-        <p style={{ margin: 0, fontSize: '0.75rem', color: C.muted }}>{t('partners.checked.draft')}</p>
-      </section>
-      <section style={box} aria-labelledby="after">
-        <h2 id="after" style={{ fontSize: '1rem', margin: 0 }}>{t('verification.after')}</h2>
-        <p style={{ margin: 0 }}>{t('verification.after_steps')}</p>
-      </section>
-      <section style={box} aria-labelledby="history">
-        <h2 id="history" style={{ fontSize: '1rem', margin: 0 }}>{t('verification.history')}</h2>
-        {history.history.length === 0 ? <p style={{ margin: 0, color: C.muted }}>{t('org.verification.none')}</p> : (
-          <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
-            {history.history.map(h => (
-              <li key={h.request_id}>
-                {t('verification.history_row', { status: t(`verification.status.${h.status}`), submitted: vnDate(h.submitted_at), decided: h.decided_at ? t('verification.decided_on', { date: vnDate(h.decided_at) }) : '' })}
-                {h.reason ? <span style={{ display: 'block', color: C.muted }}>{h.reason}</span> : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </main>
+      </Panel>
+      {pending ? <Notice tone="info" title={t('verification.pending_readonly')} /> : null}
+
+      <div className={styles.columns}>
+        <Panel as="form" onSubmit={submit} padding="large" aria-label={t('verification.title')}>
+          <div className={styles.stack}>
+            <FileInput label={t('verification.file')} buttonLabel={t('verification.choose_file')} noFileLabel={t('verification.no_file')}
+              accept="application/pdf,.pdf" maxBytes={MAX_PDF} disabled={locked} onSelect={setFile}
+              tooLargeMessage={t('verification.too_large')} wrongTypeMessage={t('verification.wrong_type')} />
+            <fieldset className={styles.fieldset}>
+              <legend className={styles.subTitle}>{t('verification.references')}</legend>
+              {refs.map((r, i) => (
+                <div key={i} className={styles.row}>
+                  <TextField className={styles.grow} label={t('verification.reference_n', { n: i + 1 })} value={r} maxLength={200} disabled={locked}
+                    onChange={e => setRefs(list => list.map((x, j) => (j === i ? e.target.value : x)))} />
+                  {refs.length > 2 ? <Button variant="text" size="small" disabled={locked} onClick={() => setRefs(list => list.filter((_, j) => j !== i))}>{t('verification.remove_reference')}</Button> : null}
+                </div>
+              ))}
+              {refs.length < 10 ? <div><Button variant="outline" size="small" disabled={locked} onClick={() => setRefs(list => [...list, ''])}>{t('verification.add_reference')}</Button></div> : null}
+            </fieldset>
+            <div className={styles.stackTight}>
+              <h2 className={styles.subTitle}>{t('verification.checklist.title')}</h2>
+              <ul className={styles.plainList}>
+                {Object.entries(list).map(([k, done]) => (
+                  <li key={k} className={styles.check}>
+                    <span className={`${styles.checkMark} ${done ? styles.checkDone : ''}`} aria-hidden="true">{done ? '✓' : '○'}</span>
+                    <span>{t(`verification.checklist.${k}`)}<span className="visually-hidden"> — {t(done ? 'verification.checklist.done' : 'verification.checklist.todo')}</span></span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {status ? <Notice tone={status.ok ? 'success' : 'danger'} title={status.text} /> : null}
+            <div className={styles.actions}>
+              <Button type="submit" disabled={!canSubmit(state)} busy={busy}>{t(busy ? 'verification.sending' : 'verification.submit')}</Button>
+              <Button variant="outline" href="/partners/me">{t('verification.cancel')}</Button>
+            </div>
+          </div>
+        </Panel>
+
+        <div className={styles.stack}>
+          <Panel as="aside" tone="sage" aria-labelledby="checks">
+            <div className={styles.stackTight}>
+              <h2 id="checks" className={styles.sectionTitle}>{t(CHECKS_KEYS[0])}</h2>
+              <ul className={styles.bullets}>{CHECKS_KEYS.slice(1).map(k => <li key={k}>{t(k)}</li>)}</ul>
+              <p className={styles.caption}>{t('partners.checked.draft')}</p>
+            </div>
+          </Panel>
+          <Panel aria-labelledby="after">
+            <div className={styles.stackTight}>
+              <h2 id="after" className={styles.sectionTitle}>{t('verification.after')}</h2>
+              <p className={styles.text}>{t('verification.after_steps')}</p>
+            </div>
+          </Panel>
+          <Panel aria-labelledby="history">
+            <div className={styles.stackTight}>
+              <h2 id="history" className={styles.sectionTitle}>{t('verification.history')}</h2>
+              {history.history.length === 0 ? <p className={styles.small}>{t('org.verification.none')}</p> : (
+                <ul className={styles.plainList}>
+                  {history.history.map(h => (
+                    <li key={h.request_id} className={styles.stackTight}>
+                      <p className={styles.text}>{t('verification.history_row', { status: t(`verification.status.${h.status}`), submitted: vnDate(h.submitted_at), decided: h.decided_at ? t('verification.decided_on', { date: vnDate(h.decided_at) }) : '' })}</p>
+                      {h.reason ? <p className={styles.small}>{h.reason}</p> : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </Panel>
+        </div>
+      </div>
+    </div>
   );
 }

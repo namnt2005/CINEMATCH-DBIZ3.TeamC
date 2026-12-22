@@ -1,6 +1,7 @@
 /* SC-14, SC-15 and SC-16 — Light v4 tokens. */
 .page { width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--space-32) var(--content-gutter) var(--space-48); display: grid; gap: var(--space-24); min-width: 0; }
 .narrow { max-width: 60rem; }
+.workspaceBody { display: grid; gap: var(--space-24); min-width: 0; }
 
 /* SC-14 filters: always shown from 1024 px; below, behind Show filters (state Filters open) */
 .filterBar { display: grid; gap: var(--space-12); }
