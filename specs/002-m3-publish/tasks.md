@@ -86,7 +86,7 @@
 ## Phase 4: Polish & Cross-Cutting Concerns
 
 - [X] T029 [P] Record the spec issues found by this feature — SC-35 still says 18 fields (Open question 6), audit written by the app locally (Open question 7), meaning of `verified_by` (Open question 9) — in docs/build/build-log.md §3
-- [ ] T030 Run `npm test`, `npm run build`, `uv run tools/start_feature.py --check` and `python3 data/schema/load_check.py`, then execute the scenarios of specs/002-m3-publish/quickstart.md on macOS and Windows and note the results there
+- [ ] T030 Run `npm test`, `npm run build`, `uv run tools/start_feature.py --check` and `python3 data/schema/load_check.py`, then execute the scenarios of specs/002-m3-publish/quickstart.md on macOS and Windows and note the results there — macOS re-run 23/12/2026 on `integration/ui-batch3` (quickstart §5); Windows part **assigned to Tester** 23/12/2026 (`docs/test/tester-backlog.md` E3-134..E3-136)
 - [X] T031 Add the build-log entry and the AI-use-log row for this feature in docs/build/build-log.md and docs/ai-use-log.md
 
 **Deferred (not tasks of this feature)**: photo upload and photo status changes (FR-003, SC-35 #17, #20–#22; decision D3, spec Open Question 10); 12-month re-verification (spec Open Question 5); Supabase versions of the triggers (research R1, R2).

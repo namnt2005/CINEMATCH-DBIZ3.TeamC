@@ -105,3 +105,4 @@ Expected from `npm test` (each written and seen failing first): BR-001..BR-008, 
 | 360 px (T066) | `npm run test:visual` captures SC-03, SC-48, SC-30, SC-31, SC-27, SC-29 and the SC-12 strip at 360 px: pass. SC-37 not captured → Tester (E3-63) |
 | Not run (online, Nam Tran) | `npm run test:rls`, `npm run check:supabase` |
 | Browser slices 3 and 4 | assigned to Tester 22/12/2026 (`docs/test/tester-backlog.md` E3-54..E3-62) |
+| Browser slice 1 (T023) | assigned to Tester 23/12/2026 (`docs/test/tester-backlog.md` E3-137..E3-142) |

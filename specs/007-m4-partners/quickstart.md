@@ -91,3 +91,23 @@ US-4 Scenario 2 (document views logged) is not in this slice (D4): only the appe
 **07/11/2026 — close-out re-run, by Claude Code for Nam Tran:** `npm test` 822 tests, 822 passed, 0 failed; `npm run build` OK (54 pages); `uv run tools/start_feature.py --check` OK.
 
 **Not run yet (Nam Tran, online):** `npx supabase db push --remote` of `20261106000200_m4_partners.sql` and `node scripts/seed-supabase.mjs --reset`; slices 1–4 in the browser (T023, T034, T046, T054, T060) with the seed accounts — Bến Xưa's partner account (`lan.pham@…`) must first be added to Auth; `npm run test:rls` (T057) **before** the deactivation step, then `--reset`; `npm run check:supabase`; the 360 px check (T061) and the timing of `GET /api/partners` (T062). `npm run verification:remind` loads `.env` and writes to the database it points at — run it only on purpose.
+
+### Baseline and offline checks — 23/12/2026
+
+Tasks T001, T061 (offline part) and T062 (offline part), run by Claude Code for Nam Tran on `integration/ui-batch3` (last commit `863e675`, plus the SC-35 visual-test fix of the close-out). The baseline *before* the M4 change was never recorded (build-log Entry 15); this is the baseline of the integrated code.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1394 tests, 1391 passed, 0 failed, 3 skipped |
+| `npm run build` | OK |
+| `npm run build:ci-check` | OK |
+| `uv run tools/start_feature.py --check` (with `--use specs/007-m4-partners`) | OK |
+| `python3 tools/build_supabase.py --check` | OK |
+| `python3 data/seed/check_seed.py` | PASS |
+| `python3 data/schema/load_check.py` | SQLite PASS — 50 tables, 463 rows |
+| `node scripts/check-i18n.mjs`, `i18n-no-hardcoded` | complete / pass |
+| 360 px (T061) | `npm run test:visual` (330 passed, 0 failed): SC-19, SC-20, SC-23, `/requests`, SC-25, the partner invitation page, SC-36 and `/admin/partners/invite` pass at 360 px with no sideways scrolling. SC-21 and SC-22 are captured only as *not a partner* (no partner mock) → Tester (E3-133) |
+| Timing (T062), offline | `next start` of a build with no Supabase URL (node:sqlite + seed), guest, 10 calls each after one warm-up call: `GET /api/partners` max 2.5 ms, `GET /api/partners/benxua` max 3.6 ms, all 200 — under 1 s. On `cinematch-dev` not timed |
+| Not run (online, Nam Tran) | `npm run test:rls` (with T057), `npm run check:supabase` |
+
+Browser slices 1–4: **assigned to Tester** 23/12/2026 (`docs/test/tester-backlog.md` E3-110..E3-133; slice 4 step 3 stays offline only; E3-132, the deactivation, runs last and is followed by `--reset`).

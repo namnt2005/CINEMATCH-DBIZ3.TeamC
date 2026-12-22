@@ -1,30 +1,41 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { statusLabel, availabilityLabel, rowAction, publishState, verifiedLine } from './admin-locations-view.js';
 import { useT } from '../../../lib/i18n/client.js';
 import { sceneLabel } from '../../locations/labels.js';
+import Panel from '../../components/ui/panel.js';
+import Button from '../../components/ui/button.js';
+import Badge from '../../components/ui/badge.js';
+import Chip from '../../components/ui/chip.js';
+import SearchField from '../../components/ui/search-field.js';
+import FilterDropdown from '../../components/ui/filter-dropdown.js';
+import DataTable from '../../components/ui/data-table.js';
+import TextField from '../../components/ui/text-field.js';
+import TextArea from '../../components/ui/text-area.js';
+import Select from '../../components/ui/select.js';
+import FormRow from '../../components/ui/form-row.js';
+import Notice from '../../components/ui/notice.js';
+import Dialog from '../../components/ui/dialog.js';
+import EmptyState from '../../components/ui/empty-state.js';
+import LoadingState from '../../components/ui/loading-state.js';
+import styles from '../staff.module.css';
 
 /*
  * SC-35 Admin — Locations, in the order of docs/screens/screen-spec-SC-35.md §3:
- * navigation and menu (#1–#2) → title and counts (#3) → filters (#4–#6) → location table (#7–#11)
- * → editor: the 20 fields (#13–#16) → photos, read-only (#17, #20–#22) → authority contact and
- * verification (#18–#19) → blocked reason, Save, Publish / Unpublish (#23–#25) → audit note (#26).
+ * navigation and menu (#1–#2: the shared admin menu in ui/workspace-shell, X-06) → title and counts (#3) → filters
+ * (#4–#6) → location table (#7–#11, ui/data-table) → editor: the 20 fields (#13–#16, X-11) → photos, read-only (#17,
+ * #20–#22) → authority contact and verification (#18–#19) → blocked reason, Save, Publish / Unpublish (#23–#25) → audit
+ * note (#26). Publish stays disabled with its reason while the contact is not verified; Unpublish hides the location
+ * (nothing is deleted, BR-008). Verify and Unpublish ask first in ui/dialog.
  */
 
 const API = '/api/admin/locations';
 const SCENE_TYPES = ['karst', 'river', 'village', 'rice_field', 'sea', 'floating_village', 'cave', 'jungle', 'old_town', 'market', 'rice_terrace', 'mountain', 'dunes', 'mangrove'];
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-const C = {
-  border: '#e5e7eb', muted: '#6b7280', text: '#111827', blue: '#2563eb',
-  redBg: '#fee2e2', red: '#b91c1c', greenBg: '#dcfce7', green: '#166534', amberBg: '#fef3c7', amber: '#92400e'
-};
-const input = { padding: '0.45rem 0.6rem', borderRadius: '0.375rem', border: `1px solid #d1d5db`, fontSize: '0.875rem', width: '100%', boxSizing: 'border-box' };
-const button = (bg, color = '#fff', disabled = false) => ({
-  backgroundColor: disabled ? '#e5e7eb' : bg, color: disabled ? '#9ca3af' : color, border: 'none', borderRadius: '0.375rem',
-  padding: '0.5rem 1rem', fontWeight: 600, fontSize: '0.875rem', cursor: disabled ? 'not-allowed' : 'pointer'
-});
+const BANNER_TONE = { error: 'danger', warn: 'warning', success: 'success' };
+const STATUS_TONE = { awaiting_contact: 'warning', published: 'success', unpublished: 'neutral' };
 
 const EMPTY_FORM = {
   name_vi: '', name_en: '', province_id: '', district: '', lat: '', lng: '', airport_km: '',
@@ -93,89 +104,26 @@ function fieldErrors(t, data) {
 }
 const apiError = (t, data, fallback) => (data?.error ? t(`admin.api.${data.error}`) : t(fallback));
 
-function Field({ label, error, children, hint }) {
-  return (
-    <label style={{ display: 'block', fontSize: '0.8125rem', color: '#374151' }}>
-      <span style={{ display: 'block', fontWeight: 600, marginBottom: '0.25rem' }}>{label}</span>
-      {children}
-      {hint && <span style={{ display: 'block', color: C.muted, marginTop: '0.2rem' }}>{hint}</span>}
-      {error && <span role="alert" style={{ display: 'block', color: C.red, marginTop: '0.2rem' }}>{error}</span>}
-    </label>
-  );
-}
-
-function Section({ title, children }) {
-  return (
-    <section style={{ border: `1px solid ${C.border}`, borderRadius: '0.5rem', padding: '1rem 1.25rem', marginTop: '1rem', backgroundColor: '#fff' }}>
-      <h3 style={{ margin: '0 0 0.75rem', fontSize: '1rem', color: C.text }}>{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-const grid = (min = 220) => ({ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${min}px, 1fr))`, gap: '0.75rem' });
-
 // BR-003: "No data yet" (null) is not "none recorded" ([])
 function MonthPicker({ label, value, onChange, error, noneLabel }) {
   const t = useT();
   const recorded = Array.isArray(value);
   return (
-    <Field label={label} error={error}>
-      <select style={{ ...input, marginBottom: '0.4rem' }} value={recorded ? 'recorded' : 'unknown'}
-        onChange={e => onChange(e.target.value === 'recorded' ? [] : null)}>
-        <option value="unknown">{t('admin.months.unknown')}</option>
-        <option value="recorded">{t('admin.months.recorded')}</option>
-      </select>
-      {recorded && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem' }}>
+    <fieldset className={styles.fieldset}>
+      <legend className={styles.legend}>{label}</legend>
+      <Select label={t('admin.months.mode')} value={recorded ? 'recorded' : 'unknown'} error={error}
+        onChange={e => onChange(e.target.value === 'recorded' ? [] : null)}
+        options={[{ value: 'unknown', label: t('admin.months.unknown') }, { value: 'recorded', label: t('admin.months.recorded') }]} />
+      {recorded ? (
+        <div className={styles.months}>
           {MONTHS.map(m => {
             const on = value.includes(m);
-            return (
-              <button key={m} type="button" aria-pressed={on}
-                onClick={() => onChange(on ? value.filter(x => x !== m) : [...value, m].sort((a, b) => a - b))}
-                style={{ ...button(on ? C.blue : '#f3f4f6', on ? '#fff' : '#374151'), padding: '0.25rem 0.5rem', fontWeight: 500 }}>
-                {m}
-              </button>
-            );
+            return <Chip key={m} label={String(m)} selected={on} onClick={() => onChange(on ? value.filter(x => x !== m) : [...value, m].sort((x, y) => x - y))} />;
           })}
-          {value.length === 0 && <span style={{ color: C.muted, fontSize: '0.75rem', alignSelf: 'center' }}>{noneLabel}</span>}
         </div>
-      )}
-    </Field>
-  );
-}
-
-function Banner({ banner }) {
-  if (!banner) return null;
-  const tone = banner.type === 'error' ? [C.redBg, C.red] : banner.type === 'warn' ? [C.amberBg, C.amber] : [C.greenBg, C.green];
-  return (
-    <div role={banner.type === 'error' ? 'alert' : 'status'}
-      style={{ backgroundColor: tone[0], color: tone[1], padding: '0.75rem 1rem', borderRadius: '0.375rem', margin: '1rem 0', fontSize: '0.875rem' }}>
-      {banner.text}
-    </div>
-  );
-}
-
-function ConfirmDialog({ dialog, onCancel, onConfirm, setReason }) {
-  const t = useT();
-  if (!dialog) return null;
-  return (
-    <div role="dialog" aria-modal="true" aria-labelledby="confirm-title"
-      style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(17,24,39,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50 }}>
-      <div style={{ backgroundColor: '#fff', borderRadius: '0.5rem', padding: '1.25rem', width: 'min(440px, 92vw)' }}>
-        <h3 id="confirm-title" style={{ margin: '0 0 0.5rem' }}>{dialog.title}</h3>
-        <p style={{ margin: '0 0 0.75rem', color: '#374151', fontSize: '0.875rem' }}>{dialog.text}</p>
-        {dialog.kind === 'unpublish' && (
-          <Field label={t('admin.dialog.reason')}>
-            <textarea rows={2} style={input} value={dialog.reason} onChange={e => setReason(e.target.value)} />
-          </Field>
-        )}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '1rem' }}>
-          <button type="button" style={button('#f3f4f6', '#374151')} onClick={onCancel}>{t('admin.dialog.cancel')}</button>
-          <button type="button" style={button(dialog.kind === 'unpublish' ? C.red : C.blue)} onClick={onConfirm}>{dialog.confirmLabel}</button>
-        </div>
-      </div>
-    </div>
+      ) : null}
+      {recorded && value.length === 0 ? <p className={styles.small}>{noneLabel}</p> : null}
+    </fieldset>
   );
 }
 
@@ -183,6 +131,10 @@ function ConfirmDialog({ dialog, onCancel, onConfirm, setReason }) {
 
 export default function AdminLocationsClient({ provinces, staffName }) {
   const t = useT();
+  // useT() returns a new function on every render; the loaders read it through a ref so that they do not change
+  // (and re-run the list effect) on every render, which re-fetched the list without end.
+  const tRef = useRef(t);
+  tRef.current = t;
   const [list, setList] = useState({ counts: null, locations: [] });
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState(null);
@@ -205,14 +157,14 @@ export default function AdminLocationsClient({ provinces, staffName }) {
     const qs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v !== '')).toString();
     const res = await call(`${API}${qs ? `?${qs}` : ''}`);
     setLoading(false);
-    if (res.ok) { setList(res.data); setListError(null); } else setListError(apiError(t, res.data, 'admin.error.load_list'));
-  }, [filters, t]);
+    if (res.ok) { setList(res.data); setListError(null); } else setListError(apiError(tRef.current, res.data, 'admin.error.load_list'));
+  }, [filters]);
 
   useEffect(() => { loadList(); }, [loadList]);
 
   const loadDetail = useCallback(async (id) => {
     const res = await call(`${API}/${id}`);
-    if (!res.ok) { setBanner({ type: 'error', text: apiError(t, res.data, 'admin.error.load_one') }); return null; }
+    if (!res.ok) { setBanner({ type: 'error', text: apiError(tRef.current, res.data, 'admin.error.load_one') }); return null; }
     setDetail(res.data);
     const f = formFromDetail(res.data);
     setForm(f); setSavedForm(f);
@@ -220,7 +172,7 @@ export default function AdminLocationsClient({ provinces, staffName }) {
     setContact(c); setSavedContact(c);
     setErrors({}); setContactErrors({});
     return res.data;
-  }, [t]);
+  }, []);
 
   const open = async (id) => { setBanner(null); setSelectedId(id); await loadDetail(id); };
   const openNew = () => {
@@ -327,269 +279,227 @@ export default function AdminLocationsClient({ provinces, staffName }) {
   const contactSaved = Boolean(detail?.authority_contact);
   const canVerify = contactSaved && !detail.authority_contact.contact_verified && !contactDirty;
 
+  const req = { required: true, requiredLabel: t('ui.required') };
+  const yesNo = [{ value: 'yes', label: t('detail.yes') }, { value: 'no', label: t('detail.no') }];
+  const statusFilters = [['', t('admin.filter.all'), counts?.all], ['awaiting_contact', statusLabel('awaiting_contact', t), counts?.awaiting_contact],
+    ['published', statusLabel('published', t), counts?.published], ['unpublished', statusLabel('unpublished', t), counts?.unpublished]];
+  const emptyText = counts && counts.all === 0 ? t('admin.empty.none') : filters.status ? t('admin.empty.status') : t('admin.empty.search');
+  const columns = [
+    { key: 'name', label: t('admin.table.location'), render: (row) => (
+      <span className={styles.stackTight}>
+        {row.intake_status === 'published'
+          ? <a href={`/locations/${row.slug}`} target="_blank" rel="noreferrer" className={styles.link}>{row.name_en}</a>
+          : <strong>{row.name_en}</strong>}
+        <span className={styles.small} lang="vi">{row.name_vi}</span>
+      </span>
+    ) },
+    { key: 'province', label: t('admin.table.province'), render: (row) => row.province },
+    { key: 'status', label: t('admin.table.status'), render: (row) => <Badge tone={STATUS_TONE[row.intake_status] || 'neutral'} label={statusLabel(row.intake_status, t)} /> },
+    { key: 'availability', label: t('admin.table.availability'), render: (row) => availabilityLabel(row.availability, t) },
+    { key: 'contact', label: t('admin.table.contact'), render: (row) => (
+      <Badge tone={row.contact_verified ? 'success' : 'warning'} label={row.contact_verified ? t('admin.contact.verified_short') : t('admin.contact.not_verified')} />
+    ) },
+    { key: 'photos', label: t('admin.table.photos'), render: (row) => (row.pending_photo_count ? t('admin.photos.count_pending', { count: row.photo_count, pending: row.pending_photo_count }) : row.photo_count) },
+    { key: 'action', label: t('admin.table.action'), align: 'end', render: (row) => {
+      const action = rowAction(row.intake_status, t);
+      return (
+        <span className={styles.actions}>
+          <Button variant={action.action === 'edit' ? 'outline' : 'secondary'} size="compact" disabled={busy} onClick={() => onRowAction(row)}
+            aria-current={row.location_id === selectedId ? 'true' : undefined}>{action.label}</Button>
+          {action.action !== 'edit' ? <Button variant="text" size="compact" onClick={() => open(row.location_id)}>{t('admin.action.edit')}</Button> : null}
+        </span>
+      );
+    } }
+  ];
+  const publishBlocked = formDirty || contactDirty ? t('admin.publish.save_changes') : pub.disabled ? pub.reason : '';
+
   return (
-    <div style={{ backgroundColor: '#f9fafb', minHeight: '100vh' }}>
-      {/* #1 Navigation bar */}
-      <header style={{ backgroundColor: '#111827', color: '#fff', padding: '0.75rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <strong>{t('admin.bar.title')}</strong>
-        <span style={{ fontSize: '0.875rem', color: '#d1d5db' }}>{t('admin.bar.signed_in', { name: staffName })}</span>
-      </header>
+    <div className={styles.page}>
+      {/* #3 counts by status, #4 New location */}
+      <div className={`${styles.row} ${styles.between}`}>
+        <p className={styles.muted}>{counts ? t('admin.counts', counts) : ''}</p>
+        <Button size="small" onClick={openNew}>+ {t('admin.new')}</Button>
+      </div>
 
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '1.5rem 1rem' }}>
-        {/* #2 Admin menu */}
-        <nav aria-label={t('admin.menu')} style={{ marginBottom: '1rem', fontSize: '0.875rem' }}>
-          <span aria-current="page" style={{ fontWeight: 700, color: C.blue, borderBottom: `2px solid ${C.blue}`, paddingBottom: '0.25rem' }}>{t('admin.title')}</span>
-        </nav>
+      {/* #5 Status filter, #6 search and province */}
+      <div role="group" aria-label={t('admin.filter.status')} className={styles.chips}>
+        {statusFilters.map(([value, label, n]) => (
+          <Chip key={value || 'all'} label={n !== undefined ? `${label} ${n}` : label} selected={filters.status === value}
+            onClick={() => setFilters(f => ({ ...f, status: value }))} />
+        ))}
+      </div>
+      <div className={styles.filters}>
+        <SearchField label={t('admin.filter.search')} placeholder={t('admin.filter.search_placeholder')} maxLength={200}
+          value={filters.q} onChange={e => setFilters(f => ({ ...f, q: e.target.value }))} />
+        <FilterDropdown label={t('admin.field.province_id')} value={filters.province_id} onChange={e => setFilters(f => ({ ...f, province_id: e.target.value }))}
+          options={[{ value: '', label: t('admin.filter.all_provinces') }, ...provinces.map(p => ({ value: String(p.province_id), label: p.name }))]} />
+      </div>
 
-        {/* #3 Title + counts by status, #4 New location */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
-          <div>
-            <h1 style={{ margin: 0, fontSize: '1.75rem', color: C.text }}>{t('admin.title')}</h1>
-            {counts && (
-              <p style={{ margin: '0.25rem 0 0', color: C.muted, fontSize: '0.875rem' }}>
-                {t('admin.counts', counts)}
-              </p>
-            )}
+      {/* #7 Location table (#8 status, #9 contact verification, #10 photos, #11 row action) */}
+      {listError ? <Notice tone="danger" title={listError} /> : loading && list.locations.length === 0 ? <LoadingState label={t('admin.loading')} lines={3} /> : (
+        <DataTable caption={t('admin.title')} captionHidden columns={columns} rows={list.locations} rowKey="location_id"
+          empty={<EmptyState icon="map" title={emptyText} />} />
+      )}
+
+      {banner ? <Notice tone={BANNER_TONE[banner.type] || 'info'} title={banner.text} /> : null}
+
+      {/* #12 Location editor */}
+      {editing ? (
+        <section aria-labelledby="editor-title" className={styles.stack}>
+          <div className={styles.stackTight}>
+            <h2 id="editor-title" className={styles.sectionTitle}>{selectedId === 'new' ? t('admin.new') : detail ? detail.name_en : t('admin.loading')}</h2>
+            {detail ? <p className={styles.small}>{t('admin.editor.status', { status: statusLabel(detail.intake_status, t), slug: detail.slug })}</p> : null}
+            {selectedId === 'new' ? <p className={styles.small}>{t('admin.editor.new_note')}</p> : null}
           </div>
-          <button type="button" style={button(C.blue)} onClick={openNew}>+ {t('admin.new')}</button>
-        </div>
 
-        {/* #5 Status filter, #6 search and province */}
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', margin: '1rem 0', alignItems: 'center' }}>
-          <div role="group" aria-label={t('admin.filter.status')} style={{ display: 'flex', gap: '0.25rem' }}>
-            {[['', t('admin.filter.all'), counts?.all], ['awaiting_contact', statusLabel('awaiting_contact', t), counts?.awaiting_contact], ['published', statusLabel('published', t), counts?.published], ['unpublished', statusLabel('unpublished', t), counts?.unpublished]].map(([value, label, n]) => (
-              <button key={value || 'all'} type="button" aria-pressed={filters.status === value}
-                onClick={() => setFilters(f => ({ ...f, status: value }))}
-                style={{ ...button(filters.status === value ? C.text : '#fff', filters.status === value ? '#fff' : '#374151'), border: `1px solid ${C.border}`, fontWeight: 500 }}>
-                {label}{n !== undefined ? ` ${n}` : ''}
-              </button>
-            ))}
-          </div>
-          <input aria-label={t('admin.filter.search')} placeholder={t('admin.filter.search_placeholder')} maxLength={200}
-            style={{ ...input, width: '280px' }} value={filters.q} onChange={e => setFilters(f => ({ ...f, q: e.target.value }))} />
-          <select aria-label={t('admin.field.province_id')} style={{ ...input, width: '200px' }} value={filters.province_id}
-            onChange={e => setFilters(f => ({ ...f, province_id: e.target.value }))}>
-            <option value="">{t('admin.filter.all_provinces')}</option>
-            {provinces.map(p => <option key={p.province_id} value={p.province_id}>{p.name}</option>)}
-          </select>
-        </div>
+          {/* #13 Names, province, district, coordinates */}
+          <Panel aria-labelledby="sec-place">
+            <div className={styles.stack}>
+              <h3 id="sec-place" className={styles.subTitle}>{t('admin.section.place')}</h3>
+              <FormRow columns={2}>
+                <TextField label={t('admin.field.name_vi')} {...req} maxLength={200} value={form.name_vi} onChange={set('name_vi')} error={errors.name_vi} />
+                <TextField label={t('admin.field.name_en')} {...req} maxLength={200} value={form.name_en} onChange={set('name_en')} error={errors.name_en} />
+              </FormRow>
+              <FormRow columns={2}>
+                <Select label={t('admin.field.province_id')} {...req} value={form.province_id} onChange={set('province_id')} error={errors.province_id}
+                  placeholder={t('admin.choose')} options={provinces.map(p => ({ value: String(p.province_id), label: p.name }))} />
+                <TextField label={t('admin.field.district')} maxLength={120} value={form.district} onChange={set('district')} error={errors.district} />
+              </FormRow>
+              <FormRow columns={2}>
+                <TextField label={t('admin.field.lat')} {...req} inputMode="decimal" value={form.lat} onChange={set('lat')} hint={t('admin.hint.lat')} error={errors.lat} />
+                <TextField label={t('admin.field.lng')} {...req} inputMode="decimal" value={form.lng} onChange={set('lng')} hint={t('admin.hint.lng')} error={errors.lng} />
+              </FormRow>
+            </div>
+          </Panel>
 
-        {/* #7 Location table */}
-        {listError ? <Banner banner={{ type: 'error', text: listError }} /> : (
-          <div style={{ overflowX: 'auto', backgroundColor: '#fff', border: `1px solid ${C.border}`, borderRadius: '0.5rem' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
-              <thead>
-                <tr style={{ textAlign: 'left', color: C.muted, borderBottom: `1px solid ${C.border}` }}>
-                  {['location', 'province', 'status', 'availability', 'contact', 'photos'].map(h => <th key={h} style={{ padding: '0.6rem 0.75rem', fontWeight: 600 }}>{t(`admin.table.${h}`)}</th>)}
-                  <th style={{ padding: '0.6rem 0.75rem' }} />
-                </tr>
-              </thead>
-              <tbody>
-                {loading && list.locations.length === 0 && [1, 2, 3].map(i => (
-                  <tr key={`skeleton-${i}`}><td colSpan={7} style={{ padding: '0.75rem' }}><div style={{ height: '1rem', backgroundColor: '#f3f4f6', borderRadius: '0.25rem' }} /></td></tr>
-                ))}
-                {!loading && list.locations.length === 0 && (
-                  <tr><td colSpan={7} style={{ padding: '1.5rem', textAlign: 'center', color: C.muted }}>
-                    {counts && counts.all === 0 ? t('admin.empty.none') : filters.status ? t('admin.empty.status') : t('admin.empty.search')}
-                  </td></tr>
-                )}
-                {list.locations.map(row => {
-                  const action = rowAction(row.intake_status, t);
-                  return (
-                    <tr key={row.location_id} style={{ borderBottom: `1px solid ${C.border}`, backgroundColor: row.location_id === selectedId ? '#eff6ff' : undefined }}>
-                      <td style={{ padding: '0.6rem 0.75rem' }}>
-                        {row.intake_status === 'published'
-                          ? <a href={`/locations/${row.slug}`} target="_blank" rel="noreferrer" style={{ color: C.blue, fontWeight: 600 }}>{row.name_en}</a>
-                          : <strong>{row.name_en}</strong>}
-                        <div style={{ color: C.muted }}>{row.name_vi}</div>
-                      </td>
-                      <td style={{ padding: '0.6rem 0.75rem' }}>{row.province}</td>
-                      {/* #8 Location status */}
-                      <td style={{ padding: '0.6rem 0.75rem' }}>{statusLabel(row.intake_status, t)}</td>
-                      <td style={{ padding: '0.6rem 0.75rem' }}>{availabilityLabel(row.availability, t)}</td>
-                      {/* #9 Authority contact verification */}
-                      <td style={{ padding: '0.6rem 0.75rem', color: row.contact_verified ? C.green : C.red }}>{row.contact_verified ? t('admin.contact.verified_short') : t('admin.contact.not_verified')}</td>
-                      {/* #10 Photo count */}
-                      <td style={{ padding: '0.6rem 0.75rem' }}>{row.pending_photo_count ? t('admin.photos.count_pending', { count: row.photo_count, pending: row.pending_photo_count }) : row.photo_count}</td>
-                      {/* #11 Row action */}
-                      <td style={{ padding: '0.6rem 0.75rem', whiteSpace: 'nowrap' }}>
-                        <button type="button" onClick={() => onRowAction(row)} disabled={busy}
-                          style={{ background: 'none', border: 'none', color: action.action === 'unpublish' ? C.red : C.blue, cursor: 'pointer', fontWeight: 600 }}>
-                          {action.label}
-                        </button>
-                        {action.action !== 'edit' && (
-                          <button type="button" onClick={() => open(row.location_id)}
-                            style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer' }}>{t('admin.action.edit')}</button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        <Banner banner={banner} />
-
-        {/* #12 Location editor */}
-        {editing && (
-          <div style={{ marginTop: '1rem' }}>
-            <h2 style={{ fontSize: '1.25rem', margin: 0, color: C.text }}>
-              {selectedId === 'new' ? t('admin.new') : detail ? detail.name_en : t('admin.loading')}
-            </h2>
-            {detail && <p style={{ margin: '0.25rem 0 0', color: C.muted, fontSize: '0.875rem' }}>{t('admin.editor.status', { status: statusLabel(detail.intake_status, t), slug: detail.slug })}</p>}
-            {selectedId === 'new' && <p style={{ margin: '0.25rem 0 0', color: C.muted, fontSize: '0.875rem' }}>{t('admin.editor.new_note')}</p>}
-
-            {/* #13 Names, province, district, coordinates */}
-            <Section title={t('admin.section.place')}>
-              <div style={grid()}>
-                <Field label={`${t('admin.field.name_vi')} *`} error={errors.name_vi}><input style={input} maxLength={200} value={form.name_vi} onChange={set('name_vi')} /></Field>
-                <Field label={`${t('admin.field.name_en')} *`} error={errors.name_en}><input style={input} maxLength={200} value={form.name_en} onChange={set('name_en')} /></Field>
-                <Field label={`${t('admin.field.province_id')} *`} error={errors.province_id}>
-                  <select style={input} value={form.province_id} onChange={set('province_id')}>
-                    <option value="">{t('admin.choose')}</option>
-                    {provinces.map(p => <option key={p.province_id} value={p.province_id}>{p.name}</option>)}
-                  </select>
-                </Field>
-                <Field label={t('admin.field.district')} error={errors.district}><input style={input} maxLength={120} value={form.district} onChange={set('district')} /></Field>
-                <Field label={`${t('admin.field.lat')} *`} error={errors.lat} hint={t('admin.hint.lat')}><input style={input} inputMode="decimal" value={form.lat} onChange={set('lat')} /></Field>
-                <Field label={`${t('admin.field.lng')} *`} error={errors.lng} hint={t('admin.hint.lng')}><input style={input} inputMode="decimal" value={form.lng} onChange={set('lng')} /></Field>
-              </div>
-            </Section>
-
-            {/* #14 Scene types */}
-            <Section title={`${t('admin.field.scene_types')} *`}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+          {/* #14 Scene types */}
+          <Panel aria-labelledby="sec-scenes">
+            <fieldset className={styles.fieldset} aria-describedby={errors.scene_types ? 'scene-error' : undefined}>
+              <legend id="sec-scenes" className={styles.subTitle}>{t('admin.field.scene_types')} <span className={styles.small}>({t('ui.required')})</span></legend>
+              <div className={styles.chips}>
                 {SCENE_TYPES.map(type => {
                   const on = form.scene_types.includes(type);
-                  return (
-                    <button key={type} type="button" aria-pressed={on}
-                      onClick={() => setForm(f => ({ ...f, scene_types: on ? f.scene_types.filter(x => x !== type) : [...f.scene_types, type] }))}
-                      style={{ ...button(on ? C.blue : '#f3f4f6', on ? '#fff' : '#374151'), fontWeight: 500, padding: '0.3rem 0.7rem' }}>
-                      {sceneLabel(t, type)}
-                    </button>
-                  );
+                  return <Chip key={type} label={sceneLabel(t, type)} selected={on}
+                    onClick={() => setForm(f => ({ ...f, scene_types: on ? f.scene_types.filter(x => x !== type) : [...f.scene_types, type] }))} />;
                 })}
               </div>
-              {errors.scene_types && <p role="alert" style={{ color: C.red, fontSize: '0.8125rem', margin: '0.4rem 0 0' }}>{errors.scene_types}</p>}
-            </Section>
+              {errors.scene_types ? <p id="scene-error" role="alert" className={styles.small}>{errors.scene_types}</p> : null}
+            </fieldset>
+          </Panel>
 
-            {/* #15 Logistics, season, permit complexity and availability */}
-            <Section title={t('admin.section.logistics')}>
-              <div style={grid()}>
-                <Field label={`${t('admin.field.crew_capacity')} *`} error={errors.crew_capacity}>
-                  <select style={input} value={form.crew_capacity} onChange={set('crew_capacity')}>
-                    <option value="">{t('admin.choose')}</option><option value="u15">{t('crew.u15')}</option><option value="15_50">{t('crew.15_50')}</option><option value="o50">{t('crew.o50')}</option>
-                  </select>
-                </Field>
+          {/* #15 Logistics, season, permit complexity and availability */}
+          <Panel aria-labelledby="sec-logistics">
+            <div className={styles.stack}>
+              <h3 id="sec-logistics" className={styles.subTitle}>{t('admin.section.logistics')}</h3>
+              <FormRow columns={2}>
+                <Select label={t('admin.field.crew_capacity')} {...req} value={form.crew_capacity} onChange={set('crew_capacity')} error={errors.crew_capacity}
+                  placeholder={t('admin.choose')} options={['u15', '15_50', 'o50'].map(c => ({ value: c, label: t(`crew.${c}`) }))} />
+                <TextField label={t('admin.field.airport_km_unit')} inputMode="numeric" value={form.airport_km} onChange={set('airport_km')} error={errors.airport_km} />
+              </FormRow>
+              <FormRow columns={3}>
                 {['lodging_20km', 'grid_power', 'truck_access'].map(field => (
-                  <Field key={field} label={`${t(`admin.field.${field}`)} *`} error={errors[field]}>
-                    <select style={input} value={form[field]} onChange={set(field)}>
-                      <option value="">{t('admin.choose')}</option><option value="yes">{t('detail.yes')}</option><option value="no">{t('detail.no')}</option>
-                    </select>
-                  </Field>
+                  <Select key={field} label={t(`admin.field.${field}`)} {...req} value={form[field]} onChange={set(field)} error={errors[field]}
+                    placeholder={t('admin.choose')} options={yesNo} />
                 ))}
-                <Field label={t('admin.field.airport_km_unit')} error={errors.airport_km}><input style={input} inputMode="numeric" value={form.airport_km} onChange={set('airport_km')} /></Field>
-                <Field label={`${t('admin.field.permit_complexity')} *`} error={errors.permit_complexity}>
-                  <select style={input} value={form.permit_complexity} onChange={set('permit_complexity')}>
-                    <option value="">{t('admin.choose')}</option><option value="low">{t('detail.permit.low')}</option><option value="medium">{t('detail.permit.medium')}</option><option value="high">{t('detail.permit.high')}</option>
-                  </select>
-                </Field>
-                <Field label={`${t('admin.field.availability')} *`} error={errors.availability} hint={t('admin.hint.availability')}>
-                  <select style={input} value={form.availability} onChange={set('availability')}>
-                    <option value="open">{t('availability.open')}</option><option value="survey_in_progress">{t('availability.survey_in_progress')}</option><option value="paused">{t('availability.paused')}</option>
-                  </select>
-                </Field>
-                <Field label={t('admin.field.night_shooting_allowed')} error={errors.night_shooting_allowed}>
-                  <select style={input} value={form.night_shooting_allowed} onChange={set('night_shooting_allowed')}>
-                    <option value="">{t('admin.months.unknown')}</option><option value="yes">{t('admin.night.yes')}</option><option value="no">{t('admin.night.no')}</option><option value="ask">{t('admin.night.ask')}</option>
-                  </select>
-                </Field>
-              </div>
-              <div style={{ ...grid(320), marginTop: '0.75rem' }}>
+              </FormRow>
+              <FormRow columns={3}>
+                <Select label={t('admin.field.permit_complexity')} {...req} value={form.permit_complexity} onChange={set('permit_complexity')} error={errors.permit_complexity}
+                  placeholder={t('admin.choose')} options={['low', 'medium', 'high'].map(v => ({ value: v, label: t(`detail.permit.${v}`) }))} />
+                <Select label={t('admin.field.availability')} {...req} value={form.availability} onChange={set('availability')} error={errors.availability}
+                  hint={t('admin.hint.availability')} options={['open', 'survey_in_progress', 'paused'].map(v => ({ value: v, label: t(`availability.${v}`) }))} />
+                <Select label={t('admin.field.night_shooting_allowed')} value={form.night_shooting_allowed} onChange={set('night_shooting_allowed')} error={errors.night_shooting_allowed}
+                  placeholder={t('admin.months.unknown')} options={['yes', 'no', 'ask'].map(v => ({ value: v, label: t(`admin.night.${v}`) }))} />
+              </FormRow>
+              <FormRow columns={2}>
                 <MonthPicker label={t('admin.field.months_to_avoid')} value={form.months_to_avoid} error={errors.months_to_avoid} noneLabel={t('admin.months.none_avoid')}
                   onChange={v => setForm(f => ({ ...f, months_to_avoid: v }))} />
                 <MonthPicker label={t('admin.field.rainy_months')} value={form.rainy_months} error={errors.rainy_months} noneLabel={t('admin.months.none_rainy')}
                   onChange={v => setForm(f => ({ ...f, rainy_months: v }))} />
-              </div>
-            </Section>
+              </FormRow>
+            </div>
+          </Panel>
 
-            {/* #16 Descriptions and restriction note */}
-            <Section title={t('admin.section.descriptions')}>
-              <div style={grid(320)}>
-                <Field label={`${t('admin.field.desc_vi')} *`} error={errors.desc_vi}><textarea rows={4} style={input} value={form.desc_vi} onChange={set('desc_vi')} /></Field>
-                <Field label={`${t('admin.field.desc_en')} *`} error={errors.desc_en}><textarea rows={4} style={input} value={form.desc_en} onChange={set('desc_en')} /></Field>
-                <Field label={t('admin.field.restriction_note')} error={errors.restriction_note}><textarea rows={2} style={input} value={form.restriction_note} onChange={set('restriction_note')} /></Field>
-              </div>
-            </Section>
+          {/* #16 Descriptions and restriction note */}
+          <Panel aria-labelledby="sec-descriptions">
+            <div className={styles.stack}>
+              <h3 id="sec-descriptions" className={styles.subTitle}>{t('admin.section.descriptions')}</h3>
+              <FormRow columns={2}>
+                <TextArea label={t('admin.field.desc_vi')} {...req} rows={4} value={form.desc_vi} onChange={set('desc_vi')} error={errors.desc_vi} />
+                <TextArea label={t('admin.field.desc_en')} {...req} rows={4} value={form.desc_en} onChange={set('desc_en')} error={errors.desc_en} />
+              </FormRow>
+              <TextArea label={t('admin.field.restriction_note')} rows={2} value={form.restriction_note} onChange={set('restriction_note')} error={errors.restriction_note} />
+            </div>
+          </Panel>
 
-            {/* #17 Photos (#20 status, #21 source and usage right, #22 upload — deferred, decision D3) */}
-            <Section title={t('admin.section.photos')}>
+          {/* #17 Photos (#20 status, #21 source and usage right, #22 upload — deferred, decision D3) */}
+          <Panel aria-labelledby="sec-photos">
+            <div className={styles.stackTight}>
+              <h3 id="sec-photos" className={styles.subTitle}>{t('admin.section.photos')}</h3>
               {detail?.photos?.length ? (
-                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8125rem' }}>
-                  {detail.photos.map(p => (
-                    <li key={p.image_url} style={{ marginBottom: '0.25rem' }}>
-                      <strong>{t(`admin.photo_status.${p.status}`)}</strong> · {p.image_source} · {p.usage_right}
-                    </li>
-                  ))}
+                <ul className={styles.bullets}>
+                  {detail.photos.map(ph => <li key={ph.image_url}><strong>{t(`admin.photo_status.${ph.status}`)}</strong> · {ph.image_source} · {ph.usage_right}</li>)}
                 </ul>
-              ) : <p style={{ margin: 0, color: C.muted, fontSize: '0.8125rem' }}>{t('admin.photos.none')}</p>}
-              <button type="button" disabled style={{ ...button(C.blue, '#fff', true), marginTop: '0.5rem' }}>+ {t('admin.photos.add')}</button>
-              <span style={{ marginLeft: '0.5rem', color: C.muted, fontSize: '0.75rem' }}>{t('admin.photos.later')}</span>
-            </Section>
-
-            {/* #18 Local authority contact, #19 verification */}
-            <Section title={t('location.contact.title')}>
-              <div style={grid()}>
-                <Field label={`${t('admin.field.authority_name')} *`} error={contactErrors.authority_name}><input style={input} maxLength={200} value={contact.authority_name} onChange={setC('authority_name')} /></Field>
-                <Field label={`${t('admin.field.contact_name')} *`} error={contactErrors.contact_name}><input style={input} maxLength={120} value={contact.contact_name} onChange={setC('contact_name')} /></Field>
-                <Field label={`${t('admin.field.contact_phone')} *`} error={contactErrors.contact_phone}><input style={input} maxLength={20} value={contact.contact_phone} onChange={setC('contact_phone')} /></Field>
-                <Field label={t('admin.field.contact_email')} error={contactErrors.contact_email}><input style={input} type="email" maxLength={254} value={contact.contact_email} onChange={setC('contact_email')} /></Field>
+              ) : <p className={styles.small}>{t('admin.photos.none')}</p>}
+              <div className={styles.row}>
+                <Button variant="outline" size="small" disabled aria-describedby="photos-later">+ {t('admin.photos.add')}</Button>
+                <span id="photos-later" className={styles.small}>{t('admin.photos.later')}</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.875rem', color: detail?.authority_contact?.contact_verified ? C.green : C.red }}>
-                  {contactDirty ? t('admin.contact.changed') : verifiedLine(detail?.authority_contact || null, t)}
-                </span>
-                <button type="button" style={button(C.green, '#fff', !canVerify || busy)} disabled={!canVerify || busy} onClick={askVerify}>
-                  {t('admin.contact.verify')}
-                </button>
-              </div>
-            </Section>
+            </div>
+          </Panel>
 
-            {/* #23 Publish blocked reason, #24 Save, #25 Publish / Unpublish */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '1rem', flexWrap: 'wrap' }}>
-              <button type="button" style={button(C.text, '#fff', busy || (!formDirty && !contactDirty && selectedId !== 'new'))}
-                disabled={busy || (!formDirty && !contactDirty && selectedId !== 'new')} onClick={save}>{t('admin.save')}</button>
+          {/* #18 Local authority contact, #19 verification */}
+          <Panel aria-labelledby="sec-contact">
+            <div className={styles.stack}>
+              <h3 id="sec-contact" className={styles.subTitle}>{t('location.contact.title')}</h3>
+              <FormRow columns={2}>
+                <TextField label={t('admin.field.authority_name')} {...req} maxLength={200} value={contact.authority_name} onChange={setC('authority_name')} error={contactErrors.authority_name} />
+                <TextField label={t('admin.field.contact_name')} {...req} maxLength={120} value={contact.contact_name} onChange={setC('contact_name')} error={contactErrors.contact_name} />
+              </FormRow>
+              <FormRow columns={2}>
+                <TextField label={t('admin.field.contact_phone')} {...req} maxLength={20} value={contact.contact_phone} onChange={setC('contact_phone')} error={contactErrors.contact_phone} />
+                <TextField type="email" label={t('admin.field.contact_email')} maxLength={254} value={contact.contact_email} onChange={setC('contact_email')} error={contactErrors.contact_email} />
+              </FormRow>
+              <div className={styles.row}>
+                <Badge tone={detail?.authority_contact?.contact_verified && !contactDirty ? 'success' : 'warning'}
+                  label={contactDirty ? t('admin.contact.changed') : verifiedLine(detail?.authority_contact || null, t)} />
+                <Button variant="secondary" size="small" disabled={!canVerify} busy={busy && dialog?.kind === 'verify'} onClick={askVerify}>{t('admin.contact.verify')}</Button>
+              </div>
+            </div>
+          </Panel>
+
+          {/* #23 Publish blocked reason, #24 Save, #25 Publish / Unpublish */}
+          <div className={styles.stackTight}>
+            <div className={styles.actions}>
+              <Button variant="outline" busy={busy} disabled={!formDirty && !contactDirty && selectedId !== 'new'} onClick={save}>{t('admin.save')}</Button>
               {detail?.intake_status === 'published' ? (
-                <button type="button" style={button(C.red, '#fff', busy)} disabled={busy} onClick={() => askUnpublish(detail)}>{t('admin.action.unpublish')}</button>
+                <Button variant="outline" disabled={busy} onClick={() => askUnpublish(detail)}>{t('admin.action.unpublish')}</Button>
               ) : (
-                <button type="button" style={button(C.blue, '#fff', pub.disabled || busy || formDirty || contactDirty)}
-                  disabled={pub.disabled || busy || formDirty || contactDirty} aria-describedby="publish-reason" onClick={() => publish()}>
+                <Button disabled={pub.disabled || busy || formDirty || contactDirty} aria-describedby={publishBlocked ? 'publish-reason' : undefined} onClick={() => publish()}>
                   {detail?.intake_status === 'unpublished' ? t('admin.action.publish_again') : t('admin.action.publish')}
-                </button>
-              )}
-              {detail?.intake_status !== 'published' && (
-                <span id="publish-reason" style={{ color: C.red, fontSize: '0.8125rem' }}>
-                  {formDirty || contactDirty ? t('admin.publish.save_changes') : pub.disabled ? pub.reason : ''}
-                </span>
+                </Button>
               )}
             </div>
-
-            {/* #26 Audit note */}
-            <p style={{ color: C.muted, fontSize: '0.75rem', marginTop: '1rem' }}>
-              {t('admin.audit_note')}
-            </p>
+            {detail?.intake_status !== 'published' && publishBlocked ? <p id="publish-reason" className={styles.small}>{publishBlocked}</p> : null}
           </div>
-        )}
-      </div>
 
-      <ConfirmDialog
-        dialog={dialog}
-        onCancel={() => setDialog(null)}
-        onConfirm={() => (dialog.kind === 'unpublish' ? unpublish() : verify())}
-        setReason={reason => setDialog(d => ({ ...d, reason }))}
-      />
+          {/* #26 Audit note */}
+          <p className={styles.caption}>{t('admin.audit_note')}</p>
+        </section>
+      ) : null}
+
+      <Dialog open={Boolean(dialog)} onClose={() => setDialog(null)} busy={busy}
+        onConfirm={() => (dialog?.kind === 'unpublish' ? unpublish() : verify())}
+        tone={dialog?.kind === 'unpublish' ? 'danger' : 'default'} title={dialog?.title || ''}
+        confirmLabel={dialog?.confirmLabel} cancelLabel={t('admin.dialog.cancel')}>
+        {dialog ? (
+          <div className={styles.stackTight}>
+            <p className={styles.text}>{dialog.text}</p>
+            {dialog.kind === 'unpublish' ? (
+              <TextArea label={t('admin.dialog.reason')} rows={2} value={dialog.reason} onChange={e => { const reason = e.target.value; setDialog(d => ({ ...d, reason })); }} />
+            ) : null}
+          </div>
+        ) : null}
+      </Dialog>
     </div>
   );
 }

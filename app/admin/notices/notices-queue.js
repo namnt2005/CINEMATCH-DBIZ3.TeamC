@@ -6,11 +6,15 @@ import { useState } from 'react';
 import { useLocale, useT } from '../../../lib/i18n/client.js';
 import { buildLetter } from '../../../lib/notices/letter.js';
 import { staffTabs, replyLine, REPLY_CHOICES, formatDate } from '../../projects/[id]/provinces/provinces-view.js';
-
-const C = { navy: '#0f2d52', muted: '#6b7280', border: '#e5e7eb', red: '#b91c1c', green: '#166534', amber: '#92400e' };
-const button = { background: C.navy, color: '#fff', border: 'none', borderRadius: '0.5rem', padding: '0.5rem 0.875rem', font: 'inherit', fontWeight: 600, cursor: 'pointer' };
-const ghost = { ...button, background: '#fff', color: C.navy, border: `1px solid ${C.border}` };
-const field = { display: 'block', width: '100%', padding: '0.5rem 0.625rem', border: `1px solid ${C.border}`, borderRadius: '0.375rem', font: 'inherit', boxSizing: 'border-box' };
+import Panel from '../../components/ui/panel.js';
+import Button from '../../components/ui/button.js';
+import Tabs, { TabPanel } from '../../components/ui/tabs.js';
+import TextArea from '../../components/ui/text-area.js';
+import RadioGroup from '../../components/ui/radio-group.js';
+import Notice from '../../components/ui/notice.js';
+import EmptyState from '../../components/ui/empty-state.js';
+import LoadingState from '../../components/ui/loading-state.js';
+import styles from '../staff.module.css';
 
 async function send(url, body) {
   const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
@@ -47,52 +51,45 @@ function Row({ notice, onDone }) {
   }
 
   return (
-    <li style={{ listStyle: 'none', border: `1px solid ${C.border}`, borderRadius: '0.75rem', padding: '1rem', background: '#fff' }}>
-      <strong>{t('notices.staff.project', { project: notice.project_name, province: notice.province.name })}</strong>
-      <span style={{ display: 'block', color: C.muted, fontSize: '0.8125rem' }}>{t('notices.locations', { names })}</span>
-      {notice.review_note && notice.review_status === 'changes_requested' ? <p style={{ color: C.amber, fontSize: '0.875rem' }}><strong>{t('notices.action.changes')}</strong> {notice.review_note}</p> : null}
-      <details style={{ margin: '0.625rem 0' }}>
-        <summary style={{ cursor: 'pointer', fontSize: '0.875rem' }}>{t('notices.preview')}</summary>
-        {letter.paragraphs.map((p, i) => <p key={i} lang={p.lang} style={{ margin: '0.5rem 0 0', fontSize: '0.875rem' }}>{p.text}</p>)}
-      </details>
-      {failed ? <p role="alert" style={{ color: C.red, fontSize: '0.875rem' }}>{failed}</p> : null}
-      {notice.review_status === 'submitted' ? (
-        <div style={{ display: 'grid', gap: '0.5rem' }}>
-          {mode === 'changes' ? (
-            <label style={{ fontSize: '0.8125rem' }}>{t('notices.staff.note')}
-              <textarea rows={3} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} style={{ ...field, marginTop: '0.25rem' }} />
-            </label>
-          ) : null}
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <button type="button" style={button} disabled={busy} onClick={() => review('approve')}>{t('notices.staff.approve')}</button>
-            <button type="button" style={ghost} disabled={busy} onClick={() => (mode === 'changes' ? review('request_changes') : setMode('changes'))}>{t('notices.staff.request_changes')}</button>
+    <li>
+      <Panel as="article" aria-labelledby={`notice-${notice.notice_id}`}>
+        <div className={styles.stack}>
+          <div className={styles.stackTight}>
+            <h2 id={`notice-${notice.notice_id}`} className={styles.sectionTitle}>{t('notices.staff.project', { project: notice.project_name, province: notice.province.name })}</h2>
+            <p className={styles.small}>{t('notices.locations', { names })}</p>
           </div>
-        </div>
-      ) : null}
-      {notice.review_status === 'approved' ? (
-        <>
-          <p style={{ margin: '0.25rem 0', fontSize: '0.875rem' }}>
-            {notice.sent_at ? t('notices.sent_hint', { date: formatDate(notice.sent_at) }) : t('notices.action.waiting_download')}
-          </p>
-          <p style={{ margin: '0.25rem 0', fontSize: '0.875rem' }}><strong>{t('notices.reply.label')}:</strong> {t(line.status)}{line.date ? ` · ${t('notices.reply.on', { date: line.date })}` : ''}</p>
-          {notice.sent_at ? (
-            <form onSubmit={saveReply} style={{ marginTop: '0.5rem' }}>
-              <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
-                <legend style={{ fontWeight: 600, fontSize: '0.875rem' }}>{t('notices.action.reply')}</legend>
-                {REPLY_CHOICES.map(r => (
-                  <label key={r} style={{ display: 'block', fontSize: '0.875rem' }}>
-                    <input type="radio" name={`staff-reply-${notice.notice_id}`} value={r} checked={reply.response === r} onChange={() => setReply(x => ({ ...x, response: r }))} /> {t(`notices.reply.${r}`)}
-                  </label>
-                ))}
-              </fieldset>
-              <label style={{ display: 'block', fontSize: '0.8125rem', marginTop: '0.5rem' }}>{t('notices.action.reply_note')}
-                <textarea rows={2} maxLength={2000} value={reply.note} onChange={e => setReply(x => ({ ...x, note: e.target.value }))} style={{ ...field, marginTop: '0.25rem' }} />
-              </label>
-              <button type="submit" style={{ ...button, marginTop: '0.5rem', opacity: reply.response ? 1 : 0.5 }} disabled={!reply.response || busy}>{t('notices.action.reply_save')}</button>
-            </form>
+          {notice.review_note && notice.review_status === 'changes_requested' ? <Notice tone="warning" role="none" title={t('notices.action.changes')}>{notice.review_note}</Notice> : null}
+          <details className={styles.details}>
+            <summary>{t('notices.preview')}</summary>
+            {letter.paragraphs.map((p, i) => <p key={i} lang={p.lang} className={styles.letter}>{p.text}</p>)}
+          </details>
+          {failed ? <Notice tone="danger" title={failed} /> : null}
+          {notice.review_status === 'submitted' ? (
+            <div className={styles.stackTight}>
+              {mode === 'changes' ? <TextArea label={t('notices.staff.note')} rows={3} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} /> : null}
+              <div className={styles.actions}>
+                <Button size="small" busy={busy} onClick={() => review('approve')}>{t('notices.staff.approve')}</Button>
+                <Button variant="outline" size="small" disabled={busy} onClick={() => (mode === 'changes' ? review('request_changes') : setMode('changes'))}>{t('notices.staff.request_changes')}</Button>
+              </div>
+            </div>
           ) : null}
-        </>
-      ) : null}
+          {notice.review_status === 'approved' ? (
+            <div className={styles.stackTight}>
+              <p className={styles.text}>{notice.sent_at ? t('notices.sent_hint', { date: formatDate(notice.sent_at) }) : t('notices.action.waiting_download')}</p>
+              <p className={styles.text}><strong>{t('notices.reply.label')}:</strong> {t(line.status)}{line.date ? ` · ${t('notices.reply.on', { date: line.date })}` : ''}</p>
+              {notice.sent_at ? (
+                <form onSubmit={saveReply} className={styles.stackTight}>
+                  <RadioGroup legend={t('notices.action.reply')} name={`staff-reply-${notice.notice_id}`} value={reply.response}
+                    onChange={e => setReply(x => ({ ...x, response: e.target.value }))}
+                    options={REPLY_CHOICES.map(r => ({ value: r, label: t(`notices.reply.${r}`) }))} />
+                  <TextArea label={t('notices.action.reply_note')} rows={2} maxLength={2000} value={reply.note} onChange={e => setReply(x => ({ ...x, note: e.target.value }))} />
+                  <div className={styles.actions}><Button type="submit" size="small" disabled={!reply.response} busy={busy}>{t('notices.action.reply_save')}</Button></div>
+                </form>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </Panel>
     </li>
   );
 }
@@ -116,25 +113,28 @@ export default function NoticesQueue({ initialNotices }) {
     setMessage(done ?? null);
   }
 
+  const tabs = staffTabs(status);
   return (
-    <main style={{ maxWidth: '960px', margin: '2rem auto', padding: '0 1rem' }}>
-      <h1 style={{ fontSize: '1.625rem', margin: 0 }}>{t('notices.staff.title')}</h1>
-      <p style={{ margin: '0.25rem 0 1rem', color: C.muted }}>{t('notices.staff.purpose')}</p>
-      <div role="tablist" style={{ display: 'flex', gap: '0.375rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-        {staffTabs(status).map(tab => (
-          <button key={tab.status} type="button" role="tab" aria-selected={tab.active} onClick={() => load(tab.status)}
-            style={tab.active ? button : ghost}>{t(`notices.tab.${tab.status}`)}</button>
-        ))}
-      </div>
-      {message ? <p role="status" style={{ background: '#f0fdf4', color: C.green, padding: '0.625rem 0.875rem', borderRadius: '0.5rem' }}>{message}</p> : null}
-      {error ? <p role="alert" style={{ color: C.red }}>{t('notices.staff.failed')}</p> : null}
-      {loading ? <p aria-busy="true" style={{ color: C.muted }}>…</p> : notices.length === 0 ? (
-        <p style={{ border: `1px dashed ${C.border}`, borderRadius: '0.75rem', padding: '1.5rem', color: C.muted }}>{t('notices.staff.empty')}</p>
-      ) : (
-        <ul style={{ display: 'grid', gap: '0.875rem', padding: 0, margin: 0 }}>
-          {notices.map(n => <Row key={n.notice_id} notice={n} onDone={(m) => load(status, m)} />)}
-        </ul>
-      )}
-    </main>
+    <div className={styles.page}>
+      <Tabs label={t('notices.staff.title')} idPrefix="notices" value={status} onChange={(id) => load(id)}
+        items={tabs.map(tab => ({ id: tab.status, label: t(`notices.tab.${tab.status}`) }))} />
+      {tabs.map(tab => (
+        <TabPanel key={tab.status} id={tab.status} value={status} idPrefix="notices">
+          {tab.status !== status ? null : (
+            <div className={styles.stack}>
+              {message ? <Notice tone="success" title={message} /> : null}
+              {error ? <Notice tone="danger" title={t('notices.staff.failed')} /> : null}
+              {loading ? <LoadingState label={t('ui.loading')} lines={3} /> : notices.length === 0 ? (
+                <EmptyState icon="check" title={t('notices.staff.empty')} />
+              ) : (
+                <ul className={styles.plainList}>
+                  {notices.map(n => <Row key={n.notice_id} notice={n} onDone={(m) => load(status, m)} />)}
+                </ul>
+              )}
+            </div>
+          )}
+        </TabPanel>
+      ))}
+    </div>
   );
 }

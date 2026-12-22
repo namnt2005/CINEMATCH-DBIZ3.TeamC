@@ -29,4 +29,4 @@
 .body > :first-child { margin-top: 0; }
 .body > :last-child { margin-bottom: 0; }
 
-.action { flex: none; }
+.action { flex: none; max-width: 100%; }

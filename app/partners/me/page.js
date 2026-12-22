@@ -4,7 +4,11 @@ import { getSession } from '../../../lib/auth/session.js';
 import { getI18n } from '../../../lib/i18n/server.js';
 import { getMyOrganisation } from '../../../lib/db/partners.js';
 import { getAllProvinces } from '../../../lib/db/locations.js';
+import PageHeader from '../../components/ui/page-header.js';
+import Notice from '../../components/ui/notice.js';
+import Button from '../../components/ui/button.js';
 import OrgForm from './org-form.js';
+import styles from '../partners.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +23,14 @@ export default async function MyOrganisationPage() {
   if (!session.isAuthenticated || !session.userId) redirect('/login?next=%2Fpartners%2Fme');
   const { t } = await getI18n();
   const mine = session.role === 'partner' ? await getMyOrganisation(session).catch(() => null) : null;
-  if (!mine) return <main style={{ maxWidth: '720px', margin: '3rem auto', padding: '0 1rem' }}><p role="alert">{t('org.not_partner')}</p></main>;
+  if (!mine) {
+    return (
+      <main className={`${styles.page} ${styles.narrow}`}>
+        <PageHeader title={t('org.title')} />
+        <Notice tone="warning" role="alert" title={t('org.not_partner')} action={<Button variant="outline" href="/partners">{t('partners.profile.breadcrumb')}</Button>} />
+      </main>
+    );
+  }
   const provinces = (await getAllProvinces().catch(() => [])).map(p => ({ province_id: Number(p.province_id), name: p.name }));
-  return <OrgForm initial={JSON.parse(JSON.stringify(mine))} provinces={provinces} />;
+  return <main className={styles.page}><OrgForm initial={JSON.parse(JSON.stringify(mine))} provinces={provinces} /></main>;
 }

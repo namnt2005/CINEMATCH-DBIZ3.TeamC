@@ -4,7 +4,21 @@ import { getI18n } from '../../lib/i18n/server.js';
 import { listDirectory } from '../../lib/db/partners.js';
 import { getAllProvinces } from '../../lib/db/locations.js';
 import { validateDirectoryQuery } from '../../lib/partners/input.js';
-import { filtersFromSearch, searchFromFilters, showLanguageFilter, memberLine, sendRequestHref, initials, showNotVerified } from './directory-view.js';
+import { filtersFromSearch, searchFromFilters, showLanguageFilter, memberLine, initials, showNotVerified } from './directory-view.js';
+import { projectParam, withProject, requestHref } from './project-param.js';
+import { projectContext } from './project-context.js';
+import { ProjectWorkspace } from '../projects/[id]/project-nav.js';
+import PageHeader from '../components/ui/page-header.js';
+import Panel from '../components/ui/panel.js';
+import Button from '../components/ui/button.js';
+import Badge from '../components/ui/badge.js';
+import SearchField from '../components/ui/search-field.js';
+import FilterDropdown from '../components/ui/filter-dropdown.js';
+import Checkbox from '../components/ui/checkbox.js';
+import HiddenField from '../components/ui/hidden-field.js';
+import EmptyState from '../components/ui/empty-state.js';
+import FiltersToggle from './filters-toggle.js';
+import styles from './partners.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,104 +27,124 @@ export async function generateMetadata() {
   return { title: `${t('partners.meta.title')} · CINEMATCH` };
 }
 
-const C = { navy: '#0f2d52', muted: '#6b7280', border: '#e5e7eb', green: '#166534', amber: '#92400e' };
 const LANGUAGES = ['en', 'ko', 'ja', 'zh', 'fr', 'de'];
-const field = { padding: '0.5rem 0.625rem', border: `1px solid ${C.border}`, borderRadius: '0.375rem', font: 'inherit', background: '#fff' };
 
-/** SC-19 Partner directory (/partners), M4 FR-002, FR-005, FR-006: filters live in the URL; works without JavaScript. */
+/**
+ * SC-19 Partner directory (/partners), M4 FR-002, FR-005, FR-006: filters live in the URL; works without JavaScript.
+ * Opened from a project (?project=, X-05) it shows the project workspace with *Partners* marked and keeps project=
+ * on every link, in the filter form and through the sign-in of *Send request*.
+ */
 export default async function PartnersPage({ searchParams }) {
   const session = await getSession({ headers: headers() });
   const signedIn = Boolean(session.isAuthenticated && session.userId);
   const { t } = await getI18n();
-  const raw = filtersFromSearch(new URLSearchParams(searchParams || {}));
+  const projectId = projectParam(searchParams);
+  const raw = filtersFromSearch(new URLSearchParams(Object.entries(searchParams || {}).filter(([k]) => k !== 'project')));
   const checked = validateDirectoryQuery(raw);
   const filters = checked.ok ? checked.value : { q: '', group: null, province: null, language: null, verified_only: true };
-  const [{ groups, organisations }, provinces] = await Promise.all([listDirectory(session, filters), getAllProvinces().catch(() => [])]);
+  const [{ groups, organisations }, provinces, project] = await Promise.all([
+    listDirectory(session, filters), getAllProvinces().catch(() => []), projectContext(session, projectId)
+  ]);
   const provinceName = Object.fromEntries(provinces.map(p => [Number(p.province_id), p.name]));
-  const linkFor = (patch) => `/partners${(s => (s ? `?${s}` : ''))(searchFromFilters({ ...raw, ...patch }))}`;
+  const linkFor = (patch) => withProject(`/partners${(s => (s ? `?${s}` : ''))(searchFromFilters({ ...raw, ...patch }))}`, projectId);
+  const groupOptions = [{ value: '', label: t('partners.filter.all_groups') }, ...groups.map(g => ({ value: g.value, label: `${t(`partners.group.${g.value}`)} (${g.count})` }))];
 
-  return (
-    <main style={{ maxWidth: '1200px', margin: '2rem auto', padding: '0 1rem' }}>
-      <h1 style={{ fontSize: '1.75rem', margin: 0 }}>{t('partners.title')}</h1>
-      <p style={{ color: C.muted, margin: '0.25rem 0 1.25rem' }}>{t('partners.purpose')}</p>
+  const body = (
+    <div className={styles.main}>
+      <PageHeader title={t('partners.title')} lead={t('partners.purpose')} />
 
-      <form method="get" action="/partners" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '1rem' }}>
-        <label style={{ flex: '1 1 16rem', fontSize: '0.875rem' }}>{t('partners.search')}
-          <input name="q" defaultValue={raw.q} maxLength={80} style={{ ...field, display: 'block', width: '100%', boxSizing: 'border-box', marginTop: '0.25rem' }} />
-        </label>
-        {raw.group ? <input type="hidden" name="group" value={raw.group} /> : null}
-        <label style={{ fontSize: '0.875rem' }}>{t('partners.filter.province')}
-          <select name="province" defaultValue={raw.province} style={{ ...field, display: 'block', marginTop: '0.25rem' }}>
-            <option value="">{t('partners.filter.any_province')}</option>
-            {provinces.map(p => <option key={p.province_id} value={p.province_id}>{p.name}</option>)}
-          </select>
-        </label>
-        {showLanguageFilter(signedIn) ? (
-          <label style={{ fontSize: '0.875rem' }}>{t('partners.filter.language')}
-            <select name="language" defaultValue={raw.language} style={{ ...field, display: 'block', marginTop: '0.25rem' }}>
-              <option value="">{t('partners.filter.any_language')}</option>
-              {LANGUAGES.map(l => <option key={l} value={l}>{l.toUpperCase()}</option>)}
-            </select>
-          </label>
-        ) : <p style={{ fontSize: '0.8125rem', color: C.muted, margin: 0 }}>{t('partners.filter.signin_for_language')}</p>}
-        <label style={{ fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-          <input type="checkbox" name="verified_only" value="true" defaultChecked={raw.verified_only} />
-          <input type="hidden" name="verified_only" value="false" />
-          {t('partners.filter.verified_only')}
-        </label>
-        <button type="submit" style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: '0.5rem', padding: '0.55rem 1rem', font: 'inherit', fontWeight: 600 }}>{t('partners.filter.apply')}</button>
-      </form>
+      <Panel as="div">
+        <form method="get" action="/partners" role="search" aria-label={t('partners.search')}>
+          {projectId ? <HiddenField name="project" value={projectId} /> : null}
+          <FiltersToggle>
+            <div className={styles.filterFields}>
+              <SearchField label={t('partners.search')} name="q" defaultValue={raw.q} maxLength={80} placeholder={t('partners.search')} />
+              <FilterDropdown label={t('partners.filter.province')} name="province" defaultValue={raw.province}
+                options={[{ value: '', label: t('partners.filter.any_province') }, ...provinces.map(p => ({ value: String(p.province_id), label: p.name }))]} />
+              {showLanguageFilter(signedIn) ? (
+                <FilterDropdown label={t('partners.filter.language')} name="language" defaultValue={raw.language}
+                  options={[{ value: '', label: t('partners.filter.any_language') }, ...LANGUAGES.map(l => ({ value: l, label: l.toUpperCase() }))]} />
+              ) : <p className={styles.small}>{t('partners.filter.signin_for_language')}</p>}
+              <div className={styles.mobileOnly}>
+                <FilterDropdown label={t('partners.filter.groups')} name="group" defaultValue={raw.group} options={groupOptions} />
+              </div>
+            </div>
+            <div className={styles.filterEnd}>
+              <Checkbox label={t('partners.filter.verified_only')} name="verified_only" value="true" defaultChecked={raw.verified_only} />
+              <HiddenField name="verified_only" value="false" />
+              <Button type="submit" size="small">{t('partners.filter.apply')}</Button>
+            </div>
+          </FiltersToggle>
+        </form>
+      </Panel>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 15rem), 1fr))', gap: '1.5rem', alignItems: 'start' }}>
-        <nav aria-label={t('partners.filter.groups')} style={{ border: `1px solid ${C.border}`, borderRadius: '0.75rem', padding: '0.75rem', background: '#fff' }}>
-          <h2 style={{ fontSize: '0.9375rem', margin: '0 0 0.5rem' }}>{t('partners.filter.groups')}</h2>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '0.25rem' }}>
-            <li><a href={linkFor({ group: '' })} aria-current={!raw.group ? 'true' : undefined} style={{ color: !raw.group ? C.navy : '#2563eb', fontWeight: !raw.group ? 700 : 400, textDecoration: 'none' }}>{t('partners.filter.all_groups')}</a></li>
-            {groups.map(g => (
-              <li key={g.value}>
-                <a href={linkFor({ group: g.value })} aria-current={raw.group === g.value ? 'true' : undefined}
-                  style={{ color: raw.group === g.value ? C.navy : '#2563eb', fontWeight: raw.group === g.value ? 700 : 400, textDecoration: 'none' }}>
-                  {t(`partners.group.${g.value}`)} ({g.count})
-                </a>
-              </li>
-            ))}
-          </ul>
+      <div className={styles.directory}>
+        <nav aria-label={t('partners.filter.groups')} className={styles.desktopOnly}>
+          <Panel as="div">
+            <h2 className={styles.subTitle}>{t('partners.filter.groups')}</h2>
+            <ul className={styles.groupList}>
+              <li><a href={linkFor({ group: '' })} className={styles.groupLink} aria-current={!raw.group ? 'true' : undefined}>{t('partners.filter.all_groups')}</a></li>
+              {groups.map(g => (
+                <li key={g.value}>
+                  <a href={linkFor({ group: g.value })} className={styles.groupLink} aria-current={raw.group === g.value ? 'true' : undefined}>
+                    <span>{t(`partners.group.${g.value}`)}</span><span className={styles.count}>{g.count}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Panel>
         </nav>
 
-        <section aria-live="polite" style={{ gridColumn: 'span 2', minWidth: 0 }}>
-          <p style={{ color: C.muted, margin: '0 0 0.75rem' }}>{t('partners.count', { n: organisations.length })}</p>
-          {organisations.length === 0 ? <p style={{ border: `1px dashed ${C.border}`, borderRadius: '0.75rem', padding: '1.5rem', color: C.muted }}>{t('partners.empty')}</p> : (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '0.875rem' }}>
+        <section aria-live="polite" className={styles.results} aria-label={t('partners.title')}>
+          <p className={styles.muted}>{t('partners.count', { n: organisations.length })}</p>
+          {organisations.length === 0 ? (
+            <EmptyState icon="search" title={t('partners.empty')}
+              action={<Button variant="outline" href={withProject('/partners', projectId)}>{t('partners.empty.clear')}</Button>} />
+          ) : (
+            <ul className={styles.plainList}>
               {organisations.map(o => {
                 const line = memberLine(o);
                 return (
-                  <li key={o.slug} style={{ border: `1px solid ${C.border}`, borderRadius: '0.75rem', padding: '1rem', background: '#fff', display: 'flex', gap: '0.875rem', alignItems: 'flex-start' }}>
-                    <span aria-hidden="true" style={{ flex: '0 0 2.75rem', height: '2.75rem', borderRadius: '0.5rem', background: '#e8eef7', color: C.navy, display: 'grid', placeItems: 'center', fontWeight: 700 }}>{initials(o.org_name)}</span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <a href={`/partners/${o.slug}`} style={{ color: '#111827', fontWeight: 700, textDecoration: 'none', overflowWrap: 'anywhere' }}>{o.org_name}</a>
-                      <div style={{ fontSize: '0.8125rem', marginTop: '0.25rem' }}>
-                        {o.verified ? <span style={{ color: C.green, fontWeight: 600 }}>✓ {t('partners.verified', { month: o.verified_month })}</span> : null}
-                        {showNotVerified(o, raw.verified_only) ? <span style={{ color: C.amber }}>{t('partners.not_verified')}</span> : null}
+                  <li key={o.slug}>
+                    <Panel as="article" className={styles.orgCard}>
+                      <span aria-hidden="true" className={styles.initials}>{initials(o.org_name)}</span>
+                      <div className={styles.orgBody}>
+                        <h2 className={styles.cardTitle}><a href={withProject(`/partners/${o.slug}`, projectId)} className={styles.orgName}>{o.org_name}</a></h2>
+                        <div className={styles.row}>
+                          {o.verified ? <Badge tone="success" label={`✓ ${t('partners.verified', { month: o.verified_month })}`} /> : null}
+                          {showNotVerified(o, raw.verified_only) ? <Badge tone="warning" label={t('partners.not_verified')} /> : null}
+                        </div>
+                        <p className={styles.text}>{o.service_groups.map(g => t(`partners.group.${g}`)).join(' · ')}</p>
+                        <p className={styles.small}>{t('partners.provinces', { names: o.provinces.map(p => provinceName[p] || p).join(', ') })}</p>
+                        <p className={styles.small}>
+                          {line ? t('partners.member_line', { count: line.count, languages: line.languages.join(', ') }) : t('partners.member_line_signin')}
+                        </p>
                       </div>
-                      <p style={{ margin: '0.375rem 0 0', fontSize: '0.875rem' }}>{o.service_groups.map(g => t(`partners.group.${g}`)).join(' · ')}</p>
-                      <p style={{ margin: '0.25rem 0 0', fontSize: '0.8125rem', color: C.muted }}>{t('partners.provinces', { names: o.provinces.map(p => provinceName[p] || p).join(', ') })}</p>
-                      <p style={{ margin: '0.25rem 0 0', fontSize: '0.8125rem', color: C.muted }}>
-                        {line ? t('partners.member_line', { count: line.count, languages: line.languages.join(', ') }) : t('partners.member_line_signin')}
-                      </p>
-                    </div>
-                    <a href={sendRequestHref(o.slug, signedIn)} style={{ flex: '0 0 auto', alignSelf: 'center', background: C.navy, color: '#fff', borderRadius: '0.5rem', padding: '0.45rem 0.8rem', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 600 }}>{t('partners.send_request')}</a>
+                      <div className={styles.orgAction}>
+                        <Button size="small" href={requestHref(o.slug, signedIn, projectId)}>{t('partners.send_request')}</Button>
+                      </div>
+                    </Panel>
                   </li>
                 );
               })}
             </ul>
           )}
-          <aside style={{ marginTop: '1.5rem', background: '#f5f8fc', borderRadius: '0.75rem', padding: '1rem' }}>
-            <h2 style={{ fontSize: '0.9375rem', margin: '0 0 0.375rem' }}>{t('partners.explainer.title')}</h2>
-            <p style={{ margin: 0, fontSize: '0.875rem' }}>{t('partners.explainer.text')}</p>
-            <p style={{ margin: '0.375rem 0 0', fontSize: '0.75rem', color: C.muted }}>{t('partners.checked.draft')}</p>
-          </aside>
+          <Panel as="aside" tone="sage" aria-labelledby="verified-explainer">
+            <div className={styles.stackTight}>
+              <h2 id="verified-explainer" className={styles.subTitle}>{t('partners.explainer.title')}</h2>
+              <p className={styles.text}>{t('partners.explainer.text')}</p>
+              <ul className={styles.bullets}>
+                <li>{t('partners.checked.what')}</li>
+                <li>{t('partners.checked.not')}</li>
+              </ul>
+              <p className={styles.caption}>{t('partners.checked.draft')}</p>
+            </div>
+          </Panel>
         </section>
       </div>
-    </main>
+    </div>
   );
+
+  if (!project) return <main className={styles.page}>{body}</main>;
+  return <ProjectWorkspace t={t} projectId={project.project_id} current="partners" project={project}>{body}</ProjectWorkspace>;
 }

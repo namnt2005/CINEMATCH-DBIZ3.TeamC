@@ -69,3 +69,14 @@ Both must pass; this feature changes neither `docs/spec/` nor `data/`.
 ### Windows
 
 Not run yet: needs a team member on Windows (task T030 stays open).
+
+**Assigned to Tester** 23/12/2026: `docs/test/tester-backlog.md` E3-134 (§1 and §4), E3-135 (§2), E3-136 (§3).
+
+### macOS — 23/12/2026, re-run by Claude Code for Nam Tran on `integration/ui-batch3` (last commit `863e675`)
+
+| Part | Result |
+|---|---|
+| §1 `npm test` | 1394 tests, 1391 passed, 0 failed, 3 skipped; `npm run build` OK |
+| §2 scenarios 1–14 | Covered by the same automated tests as on 30/10/2026, all green in `npm test` |
+| §3 SC-35 | `tests/visual/admin-group.spec.js` (mock `vfda_staff`, 4 widths): the table, *Publish* off with its reason while the contact is not verified, *Unpublish* asks in a dialog — pass |
+| §4 checks | `start_feature.py --check` (with `--use specs/002-m3-publish`) OK; `load_check.py` SQLite PASS — 50 tables, 463 rows |

@@ -1,15 +1,24 @@
 'use client';
 // SC-36 in the order of docs/screens/screen-spec-SC-36.md: title and summary (#3), status chips (#4), list (#5),
 // organisation header (#6), document (#7), references (#8), review guide (#9, not stored), Article 13 switch (#10),
-// Approve with its preview (#11), reason + Reject (#12), audit note (#13). Every text from lib/i18n.
+// Approve with its preview (#11), reason + Reject (#12), audit note (#13). Status tabs (ui/tabs), the list on
+// ui/data-table (X-07). Every text from lib/i18n.
 import { useState } from 'react';
 import { useT } from '../../../lib/i18n/client.js';
 import { approvalPreview, canReject, canSwitchArt13On, STATUS_TABS } from './queue-view.js';
+import Panel from '../../components/ui/panel.js';
+import Button from '../../components/ui/button.js';
+import Badge from '../../components/ui/badge.js';
+import Tabs, { TabPanel } from '../../components/ui/tabs.js';
+import DataTable from '../../components/ui/data-table.js';
+import Checkbox from '../../components/ui/checkbox.js';
+import TextArea from '../../components/ui/text-area.js';
+import Notice from '../../components/ui/notice.js';
+import EmptyState from '../../components/ui/empty-state.js';
+import styles from '../staff.module.css';
 
-const C = { navy: '#0f2d52', muted: '#6b7280', border: '#e5e7eb', red: '#b91c1c', green: '#166534' };
-const box = { border: `1px solid ${C.border}`, borderRadius: '0.75rem', padding: '1rem', background: '#fff' };
-const button = { background: C.navy, color: '#fff', border: 'none', borderRadius: '0.5rem', padding: '0.5rem 0.9rem', font: 'inherit', fontWeight: 600, cursor: 'pointer' };
-const ghost = { ...button, background: '#fff', color: C.navy, border: `1px solid ${C.border}` };
+const TONE = { pending: 'warning', approved: 'success', rejected: 'danger' };
+
 const vnDate = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '');
 const post = async (url, body) => { const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null); return res?.ok ?? false; };
 
@@ -50,70 +59,77 @@ export default function VerificationQueue({ initial, provinces }) {
     else setDocError(t('queue.document_missing'));
   }
 
+  const columns = [
+    { key: 'org', label: t('queue.col.organisation'), render: (r) => r.org.org_name },
+    { key: 'status', label: t('queue.col.status'), render: (r) => <Badge tone={TONE[r.status] || 'neutral'} label={t(`verification.status.${r.status}`)} /> },
+    { key: 'date', label: t('queue.col.date'), render: (r) => vnDate(r.decided_at || r.submitted_at) },
+    { key: 'hq', label: t('queue.col.province'), render: (r) => provinces[r.org.hq_province] || '—' },
+    { key: 'open', label: t('queue.col.action'), align: 'end', render: (r) => (
+      <Button variant={r.request_id === selected ? 'secondary' : 'outline'} size="compact" aria-current={r.request_id === selected ? 'true' : undefined}
+        onClick={() => setSelected(r.request_id)}>{t('queue.view')}</Button>
+    ) }
+  ];
   return (
-    <main style={{ maxWidth: '1200px', margin: '2rem auto', padding: '0 1rem', display: 'grid', gap: '1rem' }}>
-      <header>
-        <h1 style={{ fontSize: '1.5rem', margin: 0 }}>{t('queue.title')}</h1>
-        <p style={{ margin: '0.25rem 0 0', color: C.muted }}>{queue.counts.pending ? t('queue.summary', { n: queue.counts.pending, days: queue.oldest_pending_days ?? 0 }) : t('queue.summary_none')}</p>
-      </header>
-      <div role="tablist" style={{ display: 'flex', gap: '0.375rem', flexWrap: 'wrap' }}>
-        {STATUS_TABS.map(s => (
-          <button key={s} type="button" role="tab" aria-selected={tab === s} onClick={() => load(s)} style={tab === s ? button : ghost}>
-            {t(`verification.status.${s}`)}{s !== 'all' ? ` (${queue.counts[s] ?? 0})` : ''}
-          </button>
-        ))}
-      </div>
-      {message ? <p role={message.ok ? 'status' : 'alert'} style={{ margin: 0, color: message.ok ? C.green : C.red }}>{message.text}</p> : null}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))', gap: '1rem', alignItems: 'start' }}>
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '0.5rem' }}>
-          {queue.requests.length === 0 ? <li style={{ ...box, color: C.muted }}>{t('queue.empty')}</li> : queue.requests.map(r => (
-            <li key={r.request_id}>
-              <button type="button" onClick={() => setSelected(r.request_id)} aria-current={r.request_id === selected ? 'true' : undefined}
-                style={{ ...box, width: '100%', textAlign: 'left', cursor: 'pointer', font: 'inherit', borderColor: r.request_id === selected ? C.navy : C.border }}>
-                <strong>{r.org.org_name}</strong>
-                <span style={{ display: 'block', fontSize: '0.8125rem', color: C.muted }}>{t(`verification.status.${r.status}`)} · {vnDate(r.decided_at || r.submitted_at)} · {provinces[r.org.hq_province] || '—'}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {current ? (
-          <section style={{ ...box, display: 'grid', gap: '0.75rem' }} aria-labelledby="detail">
-            <h2 id="detail" style={{ fontSize: '1.125rem', margin: 0 }}>{current.org.org_name}</h2>
-            <p style={{ margin: 0, fontSize: '0.875rem', color: C.muted }}>{t('queue.org_line', { legal_form: current.org.legal_form, province: provinces[current.org.hq_province] || '—', names: current.partner_names.join(', ') || '—' })}</p>
-            <p style={{ margin: 0, fontSize: '0.875rem' }}>{current.org.service_groups.map(g => t(`partners.group.${g}`)).join(' · ')}</p>
-            <button type="button" style={{ ...ghost, justifySelf: 'start' }} onClick={openDocument}>{t('queue.open_document')}</button>
-            {docError ? <p role="alert" style={{ margin: 0, color: C.red }}>{docError}</p> : null}
-            <div>
-              <strong style={{ fontSize: '0.875rem' }}>{t('queue.references')}</strong>
-              <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>{current.reference_projects.map((r, i) => <li key={i}>{r}</li>)}</ul>
+    <div className={styles.page}>
+      <p className={styles.muted}>{queue.counts.pending ? t('queue.summary', { n: queue.counts.pending, days: queue.oldest_pending_days ?? 0 }) : t('queue.summary_none')}</p>
+      <Tabs label={t('queue.title')} idPrefix="queue" value={tab} onChange={(id) => load(id)}
+        items={STATUS_TABS.map(s => ({ id: s, label: t(`verification.status.${s}`), count: s !== 'all' ? (queue.counts[s] ?? 0) : undefined }))} />
+      {message ? <Notice tone={message.ok ? 'success' : 'danger'} title={message.text} /> : null}
+      {STATUS_TABS.map(s => (
+        <TabPanel key={s} id={s} value={tab} idPrefix="queue">
+          {s !== tab ? null : (
+            <div className={styles.columns}>
+              <DataTable caption={t('queue.title')} captionHidden columns={columns} rows={queue.requests} rowKey="request_id"
+                empty={<EmptyState icon="check" title={t('queue.empty')} />} />
+              {current ? (
+                <Panel aria-labelledby="detail" padding="large">
+                  <div className={styles.stack}>
+                    <div className={styles.stackTight}>
+                      <h2 id="detail" className={styles.sectionTitle}>{current.org.org_name}</h2>
+                      <p className={styles.small}>{t('queue.org_line', { legal_form: current.org.legal_form, province: provinces[current.org.hq_province] || '—', names: current.partner_names.join(', ') || '—' })}</p>
+                      <p className={styles.text}>{current.org.service_groups.map(g => t(`partners.group.${g}`)).join(' · ')}</p>
+                    </div>
+                    <div className={styles.actions}><Button variant="outline" size="small" onClick={openDocument}>{t('queue.open_document')}</Button></div>
+                    {docError ? <Notice tone="danger" title={docError} /> : null}
+                    <div className={styles.stackTight}>
+                      <h3 className={styles.subTitle}>{t('queue.references')}</h3>
+                      <ul className={styles.bullets}>{current.reference_projects.map((r, i) => <li key={i}>{r}</li>)}</ul>
+                    </div>
+                    <fieldset className={styles.fieldset}>
+                      <legend className={styles.legend}>{t('queue.guide')}</legend>
+                      {['valid', 'name', 'references'].map(k => <Checkbox key={`${current.request_id}-${k}`} label={t(`queue.guide.${k}`)} />)}
+                    </fieldset>
+                    <Panel as="div" tone="sand">
+                      <div className={styles.stackTight}>
+                        <h3 className={styles.subTitle}>{t('queue.art13')}: {t(current.org.art13_eligible ? 'queue.art13.yes' : 'queue.art13.no')}</h3>
+                        {!current.org.art13_eligible ? (
+                          <>
+                            <Checkbox label={t('queue.art13_confirm')} checked={businessLine} onChange={e => setBusinessLine(e.target.checked)} />
+                            <div className={styles.actions}><Button variant="outline" size="small" disabled={!canSwitchArt13On(businessLine)} onClick={() => art13(true)}>{t('queue.art13_on')}</Button></div>
+                          </>
+                        ) : <div className={styles.actions}><Button variant="outline" size="small" onClick={() => art13(false)}>{t('queue.art13_off')}</Button></div>}
+                      </div>
+                    </Panel>
+                    {current.status === 'pending' ? (
+                      <div className={styles.stack}>
+                        <div className={styles.stackTight}>
+                          <p className={styles.text} id="approve-preview">{t('queue.approve_preview', { from: vnDate(preview.from), until: vnDate(preview.until) })}</p>
+                          <div className={styles.actions}><Button aria-describedby="approve-preview" onClick={() => decide('approved')}>{t('queue.approve')}</Button></div>
+                        </div>
+                        <div className={styles.stackTight}>
+                          <TextArea label={t('queue.reason')} rows={3} maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} />
+                          <div className={styles.actions}><Button variant="outline" disabled={!canReject(reason)} onClick={() => decide('rejected')}>{t('queue.reject')}</Button></div>
+                        </div>
+                      </div>
+                    ) : current.reason ? <p className={styles.text}>{current.reason}</p> : null}
+                    <p className={styles.caption}>{t('queue.audit_note')}</p>
+                  </div>
+                </Panel>
+              ) : queue.requests.length ? <p className={styles.muted}>{t('queue.select')}</p> : null}
             </div>
-            <fieldset style={{ border: `1px dashed ${C.border}`, borderRadius: '0.5rem', margin: 0, padding: '0.5rem 0.75rem' }}>
-              <legend style={{ fontSize: '0.875rem' }}>{t('queue.guide')}</legend>
-              {['valid', 'name', 'references'].map(k => <label key={k} style={{ display: 'block', fontSize: '0.875rem' }}><input type="checkbox" /> {t(`queue.guide.${k}`)}</label>)}
-            </fieldset>
-            <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: '0.75rem', display: 'grid', gap: '0.5rem' }}>
-              <strong>{t('queue.art13')}: {current.org.art13_eligible ? '✓' : '—'}</strong>
-              {!current.org.art13_eligible ? (
-                <>
-                  <label style={{ fontSize: '0.875rem' }}><input type="checkbox" checked={businessLine} onChange={e => setBusinessLine(e.target.checked)} /> {t('queue.art13_confirm')}</label>
-                  <button type="button" style={{ ...ghost, justifySelf: 'start', opacity: canSwitchArt13On(businessLine) ? 1 : 0.5 }} disabled={!canSwitchArt13On(businessLine)} onClick={() => art13(true)}>{t('queue.art13_on')}</button>
-                </>
-              ) : <button type="button" style={{ ...ghost, justifySelf: 'start' }} onClick={() => art13(false)}>{t('queue.art13_off')}</button>}
-            </div>
-            {current.status === 'pending' ? (
-              <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: '0.75rem', display: 'grid', gap: '0.5rem' }}>
-                <p style={{ margin: 0, fontSize: '0.875rem' }}>{t('queue.approve_preview', { from: vnDate(preview.from), until: vnDate(preview.until) })}</p>
-                <button type="button" style={{ ...button, justifySelf: 'start' }} onClick={() => decide('approved')}>{t('queue.approve')}</button>
-                <label style={{ fontSize: '0.875rem' }}>{t('queue.reason')}
-                  <textarea rows={3} maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: '0.25rem', padding: '0.5rem', border: `1px solid ${C.border}`, borderRadius: '0.375rem', font: 'inherit' }} />
-                </label>
-                <button type="button" style={{ ...button, background: C.red, justifySelf: 'start', opacity: canReject(reason) ? 1 : 0.5 }} disabled={!canReject(reason)} onClick={() => decide('rejected')}>{t('queue.reject')}</button>
-              </div>
-            ) : current.reason ? <p style={{ margin: 0 }}>{current.reason}</p> : null}
-            <p style={{ margin: 0, fontSize: '0.75rem', color: C.muted }}>{t('queue.audit_note')}</p>
-          </section>
-        ) : <p style={{ ...box, color: C.muted }}>{t('queue.select')}</p>}
-      </div>
-    </main>
+          )}
+        </TabPanel>
+      ))}
+    </div>
   );
 }
