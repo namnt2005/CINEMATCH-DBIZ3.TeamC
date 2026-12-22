@@ -51,3 +51,16 @@ Not in this backlog:
 - Slice 2, step 2 of the M10 quickstart. It runs `UPDATE` and `DELETE` on `audit_log` in the Supabase SQL editor with the secret key, so it stays with Nam Tran. Its automated checks are `tests/unit/m10-audit-append-only.test.js` (PGlite) and `tests/rls/m10-rls.test.js`.
 - The Gemini draft with a real key, and with a wrong key (slice 4). These need a change of server environment variables, which Nam Tran makes through `.env` or the Vercel settings.
 - Slice 1 (moderation), apart from SC-001 (M10-15): its quickstart steps are tracked in `specs/010-m10-backoffice/tasks.md` (T040, T112).
+
+### E3 batch 1 — UI states not reachable offline (`docs/design/groups/G-PUB.md`, `G-LOC.md`)
+
+The visual tests run on SQLite + seed with `LLM_PROVIDER=mock`, so these states were built but not captured. Check each one at 360 px and at 1440 px: the look matches the other states of the screen (Light v4), there is no horizontal scroll, and focus is visible.
+
+| # | Module | Screen | Task ID | Account | Steps | Expected result | Result (L · P · Pr) |
+|---|---|---|---|---|---|---|---|
+| E3-01 | M2 | SC-48 *Check unavailable* | G-PUB (E3 batch 1) | Guest | Nam Tran sets the server so that both the language model and the keyword check fail (ask Nam Tran how). Open `/pre-check`, paste a summary of 20–200 words, press *Check content*. | The result page shows the danger notice of `could_not_check`. No finding is listed, and no word *approved*, *accepted*, *legally compliant* or *safe* appears (BR-003). | |
+| E3-02 | SYS | SC-42 / SC-43 *Accepted earlier version* | G-PUB (E3 batch 1) | A member whose consent record is on an earlier version (Nam Tran prepares it) | Open `/privacy`, then `/terms`. | The record section reads *accepted an earlier version* with the date, and its link opens `?version=` of that version. | |
+| E3-03 | M3 | SC-16 contact *Pending* | G-LOC (E3 batch 1) | VFDA staff, then a member | As staff, change the authority contact of a published location so that it waits for verification again (decision D4). As the member, open that location. | The contact box reads *The contact is waiting for VFDA to verify it again.* No phone number is shown. | |
+| E3-04 | M3 | SC-16 contact *Denied* | G-LOC (E3 batch 1) | A member | Open a published location, let the session expire (or sign out in another tab), then reload. | The contact box reads *You do not have access to this contact. Please log in again.* with *Log in to see it*. The rest of the page still shows. | |
+| E3-05 | M3 | SC-16 *Contact fetch error* | G-LOC (E3 batch 1) | A member | Nam Tran makes the contact read fail with an error other than *access denied* (ask Nam Tran how). Open a published location. | The contact box reads *Couldn't load the contact right now — try again later.* with *Try again*. Photos, facts and map still show. | |
+| E3-06 | M3 | SC-16 *no coordinates* | G-LOC (E3 batch 1) | Guest | Nam Tran publishes a test location without latitude and longitude. Open it. | In place of the map: *No map position for this location yet.* The nearby list still shows. | |

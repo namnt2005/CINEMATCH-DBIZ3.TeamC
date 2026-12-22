@@ -38,7 +38,7 @@ States: 01 Describe empty, 02 Describe sample, 03 Extracting, 04 Confirm criteri
 - [x] 07 No understood attributes: `ui/empty-state` with *Search by filters*; *Find* is off while no criterion is left.
 - [x] 08 Edited criteria: each chip has a remove button (*Remove attribute: …*). The search uses only the chips still shown (SR-092; `withoutChips` in `match-view.js`, test `tests/unit/scene-match-edit.test.js`).
 - [x] Rejected values and mapped synonyms stay as notices (SR-093); the synonym notice is announced.
-- [ ] Not built: changing a chip to another catalogue value (SC-15 interaction 3) and *Change* in the mapping warning (interaction 5). They need a catalogue list in the page, which the extract API does not send; only removing is built.
+- [ ] Not built: changing a chip to another catalogue value (SC-15 interaction 3) and *Change* in the mapping warning (interaction 5). They need a catalogue list in the page, which the extract API does not send; only removing is built. Deferred as remaining M3 work, API unchanged (Nguyễn Trần Nam, 22/12/2026; build-log §3 row 93).
 
 ## SC-16 Location detail (`/locations/[slug]`)
 
@@ -50,7 +50,7 @@ States: Default, Loading, Error, NotFound, Member, Pending, Denied, Contact fetc
 - [x] Contact as `ui/contact-gate`: Guest (log in, keeps `next=`; sign up), Member (the contact list), Pending, Denied, and **Contact fetch error** (new: a failed read other than *access denied* no longer breaks the page; the rest of the page shows and *Try again* reloads it).
 - [x] Map in a large panel; without coordinates, an info notice in place of the map. Nearby locations list.
 - [x] `error.js` (Error, *Try again* and back to SC-14), `not-found.js` (NotFound, the answer stays HTTP 404).
-- [ ] Loading of the route: a `loading.js` was tried and removed, because a streamed page answers HTTP 200 even when the location is not found. The page is rendered on the server in one go, so there is no visible loading step; `ui/loading-state` is used on SC-14 and SC-15.
+- [ ] Loading of the route: a `loading.js` was tried and removed, because a streamed page answers HTTP 200 even when the location is not found. Removal approved by Nguyễn Trần Nam (build-log §3 row 94). The page is rendered on the server in one go, so there is no visible loading step; `ui/loading-state` is used on SC-14 and SC-15.
 - [ ] Not in the visual tests (no seed data reaches them offline): Pending and Denied contact, Contact fetch error, no coordinates (every seed location has coordinates), Error of the route.
 
 ## Result

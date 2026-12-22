@@ -23,8 +23,8 @@ States: Default (live/soon from the data, see X-01).
 
 - [x] Hero with eyebrow, serif headline and lead on the landscape (X-02: CINEMATCH logo in the header and the landscape are allowed; no VFDA name or logo, test *no VFDA name or logo on the landing page*).
 - [x] Four items with `ui/uncertainty-item`, journey with `ui/journey-step`; under 768 px the actions are full width (X-16).
-- [x] The page reads `LANDING` of `app/landing-content.js`; an item with `href` is a link, one without is *Coming soon*.
-- [ ] **X-01 not applied**: showing all four items and *Quick content check* as live links needs a change to `LANDING` **and** to the old test `SR-012 / D2` in `tests/unit/landing-page.test.js`, which asserts that only `/locations/match` is live. Old tests may not be changed without approval, so the data still marks items 01, 03, 04 and the quick check as *soon*. The page code is ready: it is a data change once the test change is approved.
+- [x] The page reads `LANDING` of `app/landing-content.js`; every item is a link to its feature.
+- [x] **X-01** (applied 22/12/2026, old-test change approved by Nguyễn Trần Nam): items 01 → `/pre-check`, 02 → `/locations/match`, 03 → `/partners`, 04 → `/projects`; *Quick content check* → `/pre-check`; no *coming soon* left on the page. Test *SR-012 / D2, X-01* rewritten first and seen red (build-log §3 row 92).
 
 ## SC-02 Router (`/start`)
 
@@ -94,4 +94,4 @@ Built 22/12/2026 on branch `integration/ui-batch1`.
 - `npm test`: 1388 tests, 1385 pass, 0 fail, 3 skipped. `check:i18n`: complete. `check:ui`: OK, baseline lowered to U1 484, U2 868, U3 0, U4 1, U5 203 (from 581, 1082, 0, 1, 221).
 - `tests/visual/public.spec.js`: 13 tests × 4 widths, 92 images `pub-*.png`, no horizontal overflow at any width. Re-recorded in `ui-kit.spec.js`: `landing` (4, SC-01 rebuilt), `menu-open` 360/390 (the SC-42 page shows under the open menu) and `footer` 768 (1 px lower, the SC-42 page is a different height; same content).
 - Not captured: SC-48 *Check unavailable* (needs the model and the keyword fallback to fail); SC-42/43 *Accepted earlier version* (the offline mock user has no older consent; `pub-sc42-signed-in` shows the signed-in record).
-- Open: X-01 (see SC-01 above, build-log §3 row 90).
+- X-01 closed on 22/12/2026 (build-log §3 row 92).

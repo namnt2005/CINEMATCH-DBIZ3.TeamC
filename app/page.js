@@ -20,7 +20,7 @@ const two = (n) => String(n).padStart(2, '0');
  * → the two buttons (#6–#7) → the four-uncertainties block (#8) → the 5-step journey (#10).
  * Not shown (plan D2, Clarifications Q3, SR-013): the legal-basis strip (#9) and the partnership line (#11).
  * Light v4 look (integration-plan X-02: CINEMATCH logo and landscape allowed; the association is not named, Clarifications Q3). Each item is
- * a link or "coming soon" as landing-content.js says: the page follows the data and decides nothing itself.
+ * a link to its feature, as landing-content.js says (X-01): the page follows the data and decides nothing itself.
  */
 export default async function LandingPage({ searchParams }) {
   const { t } = await getI18n();
@@ -37,13 +37,7 @@ export default async function LandingPage({ searchParams }) {
             <p className={styles.lead}>{t(L.lead)}</p>
             <div className={styles.actions}>
               <Button href={L.start.href} icon="arrow">{t(L.start.key)}</Button>
-              {L.quickCheck.href ? (
-                <Button variant="outline" href={L.quickCheck.href}>{t(L.quickCheck.key)}</Button>
-              ) : (
-                <Button variant="outline" href="/" disabled>
-                  {t(L.quickCheck.key)}<span className={styles.soonTag}>· {t(L.soon)}</span>
-                </Button>
-              )}
+              <Button variant="outline" href={L.quickCheck.href}>{t(L.quickCheck.key)}</Button>
             </div>
           </section>
 
@@ -54,8 +48,7 @@ export default async function LandingPage({ searchParams }) {
                 {L.uncertainties.map((item, i) => (
                   <UncertaintyItem
                     key={item.key} as="li" number={two(i + 1)} question={t(item.key)}
-                    availability={item.href ? 'live' : 'soon'} href={item.href || undefined}
-                    entryLabel={t(item.hint)} soonLabel={`${t(item.hint)} · ${t(L.soon)}`}
+                    availability="live" href={item.href} entryLabel={t(item.hint)}
                   />
                 ))}
               </ul>

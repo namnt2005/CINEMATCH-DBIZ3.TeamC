@@ -1,7 +1,7 @@
 {
   "note": "Counts per file of the rules in scripts/check-ui.mjs. They may only go down; rewrite with `node scripts/check-ui.mjs --update`.",
   "totals": {
-    "U1": 348,
+    "U1": 333,
     "U2": 767,
     "U3": 0,
     "U4": 1,
@@ -53,9 +53,6 @@
       "U1": 8,
       "U2": 30,
       "U5": 10
-    },
-    "app/components/auth/styles.js": {
-      "U1": 15
     },
     "app/consult/consultation-form.js": {
       "U1": 15,

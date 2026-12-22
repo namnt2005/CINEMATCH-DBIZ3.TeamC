@@ -57,7 +57,6 @@
   .actions > * { width: 100%; }
 }
 
-.soonTag { margin-left: var(--space-8); font-weight: var(--font-weight-regular); }
 
 .uncertain { display: grid; gap: var(--space-12); }
 
