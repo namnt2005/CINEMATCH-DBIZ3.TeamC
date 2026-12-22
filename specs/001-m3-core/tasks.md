@@ -123,7 +123,7 @@
 - [X] T039 [P] Execute environment and repository check via python3 tools/check_env.py --repo (advisory, non-blocking for US-1 MVP)
 - [X] T040 [P] Verify database schema and seed integrity via python3 data/schema/load_check.py
 - [X] T041 [P] Verify feature specification snapshot consistency via python3 tools/start_feature.py --check
-- [ ] T042 Add and execute quickstart validation scenarios on macOS and Windows in specs/001-m3-core/quickstart.md: (a) guest opens `/locations/trang-an` and the page source has no `+84`; (b) member sees the contact with its verification date; (c) `tam-coc` shows *Ask the local authority* and *No rainy months recorded*; (d) the `ca-mau-cape` card (200-character name) is clamped to 2 lines + "…" at desktop width and about 375 px
+- [ ] T042 Add and execute quickstart validation scenarios on macOS and Windows in specs/001-m3-core/quickstart.md: (a) guest opens `/locations/trang-an` and the page source has no `+84`; (b) member sees the contact with its verification date; (c) `tam-coc` shows *Ask the local authority* and *No rainy months recorded*; (d) the `ca-mau-cape` card (200-character name) is clamped to 2 lines + "…" at desktop width and about 375 px — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-42..E3-45, macOS and Windows)
 
 ---
 

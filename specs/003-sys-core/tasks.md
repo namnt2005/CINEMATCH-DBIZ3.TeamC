@@ -149,7 +149,7 @@
 - [X] T062 [US2] Build SC-08 in app/account/page.js (docs/screens/screen-spec-SC-08.md; typed `DELETE` confirmation)
 - [X] T063 [US1] Implement `currentConsentVersion`, `getConsents`, `acceptConsent` in lib/db/consent.js and build SC-42 and SC-43 in app/privacy/page.js and app/terms/page.js (verifies T051)
 - [ ] T064 [US2] *(open with T052)* Implement scripts/anonymise.mjs (verifies T052)
-- [ ] T065 [US3] *(partly done 02/11/2026: language switch on 13 screens and the notification centre checked on `cinematch-dev`; deletion and email sending not run online)* Run quickstart Slice 3 steps 2–7 on `cinematch-dev` and record the results in specs/003-sys-core/quickstart.md §Results (US-3 Scenario 1, US-4 Scenarios 1–2)
+- [ ] T065 [US3] *(partly done 02/11/2026: language switch on 13 screens and the notification centre checked on `cinematch-dev`; deletion and email sending not run online)* Run quickstart Slice 3 steps 2–7 on `cinematch-dev` and record the results in specs/003-sys-core/quickstart.md §Results (US-3 Scenario 1, US-4 Scenarios 1–2) — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-13..E3-18)
 
 **Checkpoint**: All four user stories work on Supabase; the offline suite is green.
 

@@ -445,6 +445,22 @@ did and what the humans decided.
 | Human review | Not yet reviewed by a person. `docs/test/tester-backlog.md` is reviewed by its owner (Trịnh Loan Trang) |
 | Commit | `502e371` `docs(M10): close M10, browser scenarios assigned to Tester`; then `9ec306b` `fix(M10): reports bucket, created_at tests, SC-38 visual, quickstart checks`; then `fix(M10): SC-38 layout at 360 and 1440` (hash in the next entry) |
 
+### Entry 31: 22/12/2026 Nam Tran — E3 batch 1 closed (G-AUTH, G-PUB, G-LOC); browser scenarios assigned to the Tester
+
+| Field | Value |
+|---|---|
+| Path and agent | Claude Code (VS Code extension), prompt of Nam Tran, branch `integration/ui-batch1`. The closing commit has documents only: no code changed and no browser step run. Committed by the agent at Nam Tran's request. Reviewer: **none yet** |
+| Commits of the branch (`git log main..HEAD --oneline`) | `8923453` docs(ui): decide integration conflicts X-01..X-18; landing test bans VFDA name/logo only · `41540c7` Merge branch 'main' into integration/design-decisions · `0f9964c` feat(ui): G-AUTH screens on Light v4 · `fb07eb3` feat(ui): G-PUB screens on Light v4 · `67e71fa` feat(ui): G-LOC screens on Light v4 · `5188e20` feat(ui): G-PUB X-01 live links; remove unused auth styles · this commit `docs(ui): close integration/ui-batch1, scenarios assigned to Tester` |
+| Screens | G-AUTH SC-04..SC-09; G-PUB SC-01, SC-02, SC-03, SC-48, SC-30, SC-31, SC-42, SC-43, `/legal/nda`; G-LOC SC-14, SC-15 (states 01–08), SC-16. Captures: 48 `auth-*`, 92 `pub-*`, 67 `loc-*`. Review: `docs/design/review/integration-ui-batch1/PR.md` |
+| Decision of Nguyễn Trần Nam (22/12/2026) | The browser scenarios of the batch screens, and the unrun quickstart steps of the tasks closed with this batch, are assigned to the Tester and run later on localhost, Preview and Production: `docs/test/tester-backlog.md` E3-07 … E3-45 (E3-01 … E3-06 were added in `5188e20`). The tasks are marked *assigned to Tester*: SYS T065; M1 T018, T023; M2 T043, T077; M3 T042 (macOS and Windows) |
+| Tasks that need only commands | SYS T069: `npm test`, `npm run build`, `python3 tools/build_supabase.py --check`, `npm run check:i18n`, `uv run tools/start_feature.py --check` pass offline; `npm run check:supabase` is online (Nam Tran), so T069 stays open. SYS T070 stays open: build-log §3 records SYS research Open questions 3, 5, 13 and 16, not yet all of 1–15 |
+| Protected paths | `git diff --stat main -- lib app/api supabase data docs/spec docs/screens`: only `lib/i18n/en.json` and `lib/i18n/vi.json`, +18 lines each, insertions only (18 new keys needed by *text through lib/i18n*) |
+| Commands and results | `npm test` 1391 tests: **1388 pass, 0 fail, 3 skipped**; `npm run build` OK (35 static pages); `npm run build:ci-check` OK on the second run (first run red: `next/font` could not read the Google font CSS it downloaded, `TypeError … reading '1'` in `@next/font/dist/google/loader.js`; a network fetch failure, `npm run build` had just passed and no code changed); `npm run check:i18n` complete; `npm run check:ui` OK; `npm run test:visual` **214 passed, 0 failed, 6 skipped**. The first visual run of the close-out ran beside `next build`, timed out on many tests and was stopped; the result above is the rerun alone |
+| `check:ui` before → after | U1 581 → 333, U2 1082 → 767, U3 0 → 0, U4 1 → 1, U5 221 → 193. `docs/design/ui-baseline.json` already holds the lower numbers (written in `5188e20`); not changed by this commit |
+| Conflicts | None new. Open: §3 rows 91 and 93 (SC-15 change criteria and *Change* wait for an M3 catalogue API) |
+| Human review | Not yet reviewed by a person. `docs/test/tester-backlog.md` is reviewed by its owner (Trịnh Loan Trang) |
+| Commit | `docs(ui): close integration/ui-batch1, scenarios assigned to Tester` (hash in the next entry). Not pushed |
+
 ## 3. Spec issues found while building
 
 Every gap the build uncovers goes back to `docs/spec/` as an open question or a spec change. It

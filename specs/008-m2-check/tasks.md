@@ -159,7 +159,7 @@ Expected values come from the seed (CSV files found by table name, never by thei
 - [X] T040 [US1] Implement `saveContentCheck()`, `latestContentCheck()`, `reviewFinding()` in lib/db/content-checks.js and both sources (verifies T031)
 - [X] T041 [US1] Implement app/api/precheck/route.js, app/api/precheck/basis/route.js, app/api/precheck/[id]/route.js, app/api/projects/[id]/content-checks/route.js, app/api/projects/[id]/content-checks/latest/route.js, app/api/content-findings/[id]/review/route.js (verifies T030)
 - [X] T042 [US1] Build SC-03 in app/pre-check/page.js, precheck-form.js (privacy line and consent box of D12); SC-48 in app/pre-check/r/[id]/page.js, result-view.js (session copy in `sessionStorage`) and app/projects/[id]/content/page.js, content-client.js; project sidebar item *Content check* in app/projects/[id]/project-nav.js; the M0 next-step links `content.*` to these routes; `precheck.*`, `content.*` texts in lib/i18n (verifies T032, T028)
-- [ ] T043 [US1] Quickstart slice 2 on `cinematch-dev` (Nam Tran, seed member; `LLM_PROVIDER=gemini` only with a paid key); results in specs/008-m2-check/quickstart.md §Results (US-1)
+- [ ] T043 [US1] Quickstart slice 2 on `cinematch-dev` (Nam Tran, seed member; `LLM_PROVIDER=gemini` only with a paid key); results in specs/008-m2-check/quickstart.md §Results (US-1) — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-32..E3-39)
 
 **Checkpoint**: US-1 works for guests and members; the Content gauge has real runs.
 
@@ -239,7 +239,7 @@ Expected values come from the seed (CSV files found by table name, never by thei
 
 - [X] T075 [US5] Implement `listRequirements()`, `getRequirement()` in lib/db/requirements.js and both sources (public read of approved, active revisions) and app/api/requirements/route.js, app/api/requirements/[slug]/route.js (verifies T072, T073)
 - [X] T076 [US5] Build SC-30 in app/requirements/page.js and SC-31 in app/requirements/[slug]/page.js; the rule code on SC-48 and SC-37 and *View the regulations library* on SC-03 become links; header link *Requirements*; `requirements.*` texts in lib/i18n (verifies T074)
-- [ ] T077 [US5] Quickstart slice 5 on `cinematch-dev` (Nam Tran, signed out); results in specs/008-m2-check/quickstart.md §Results (US-5)
+- [ ] T077 [US5] Quickstart slice 5 on `cinematch-dev` (Nam Tran, signed out); results in specs/008-m2-check/quickstart.md §Results (US-5) — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-40..E3-41)
 
 ---
 
