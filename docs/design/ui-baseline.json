@@ -1,11 +1,11 @@
 {
   "note": "Counts per file of the rules in scripts/check-ui.mjs. They may only go down; rewrite with `node scripts/check-ui.mjs --update`.",
   "totals": {
-    "U1": 230,
-    "U2": 498,
+    "U1": 198,
+    "U2": 422,
     "U3": 0,
     "U4": 1,
-    "U5": 140
+    "U5": 121
   },
   "files": {
     "app/admin/legal-rules/page.js": {
@@ -54,11 +54,6 @@
       "U2": 30,
       "U5": 10
     },
-    "app/consult/consultation-form.js": {
-      "U1": 15,
-      "U2": 32,
-      "U5": 6
-    },
     "app/invitations/partner/[code]/accept-button.js": {
       "U1": 3,
       "U2": 3,
@@ -103,16 +98,6 @@
     },
     "app/projects/[id]/provinces/[noticeId]/print/page.js": {
       "U2": 3
-    },
-    "app/projects/[id]/provinces/[noticeId]/print/print-button.js": {
-      "U1": 2,
-      "U2": 1,
-      "U5": 1
-    },
-    "app/projects/[id]/provinces/provinces-client.js": {
-      "U1": 15,
-      "U2": 43,
-      "U5": 12
     },
     "app/requests/[id]/request-client.js": {
       "U1": 16,

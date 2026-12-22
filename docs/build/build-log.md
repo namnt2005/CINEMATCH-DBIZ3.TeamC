@@ -461,6 +461,23 @@ did and what the humans decided.
 | Human review | Not yet reviewed by a person. `docs/test/tester-backlog.md` is reviewed by its owner (Trịnh Loan Trang) |
 | Commit | `docs(ui): close integration/ui-batch1, scenarios assigned to Tester` (hash in the next entry). Not pushed |
 
+### Entry 32: 22/12/2026 Nam Tran — E3 batch 2, G-PROJ on Light v4
+
+| Field | Value |
+|---|---|
+| Path and agent | Claude Code (VS Code extension), prompt of Nam Tran, branch `integration/ui-batch2` (created by Nam Tran from `60bbc79`). Committed by the agent at Nam Tran's request, one commit per cluster. Reviewer: **none yet** |
+| Commits | (Entry 31 was committed as `08d604c`.) `a25c59d` feat(ui): G-PROJ shell and dashboard · `ce7254f` feat(ui): G-PROJ content, dossier, documents, bilingual, timeline · this commit `feat(ui): G-PROJ notices and consultation` |
+| Screens | Project workspace and sidebar (X-05), SC-10, SC-11, SC-12, SC-13, `/projects/[id]/content` (SC-48 pattern), SC-27, SC-26, SC-28, SC-29, SC-32 and its print page, SC-33. Checklist and result: `docs/design/groups/proj.md` |
+| Kept | Field names, routes, `next=`, `project=`, `segment=` (read-only), `docCode`; SC-26 order upload-url → signed PUT → POST documents (a failed PUT stops before the POST); SC-28 autosave 2 s, consent only when needed and unticked, *Confirm whole document* only when the server allows it; SC-12, SC-27, SC-29 through `getTimeline`; no score computed in the interface; the system sends no notice and the permit line is always shown; the print page records nothing |
+| Protected paths | `git diff --stat main -- lib app/api supabase data docs/spec docs/screens`: only `lib/i18n/en.json` and `lib/i18n/vi.json`, +19 lines each, insertions only (19 new keys). No old test changed |
+| Commands and results | `npm test` 1391 tests: **1388 pass, 0 fail, 3 skipped**; `npm run build` OK; `npm run check:i18n` complete; `npm run check:ui` OK; visual specs of the group at 4 widths: `projects.spec.js` 20 passed, `project-files.spec.js` 20 passed, `project-notices.spec.js` 16 passed (120 `proj-*` images). The full `npm run test:visual` and `build:ci-check` were not run for this entry |
+| `check:ui` before → after | U1 333 → 198, U2 767 → 422, U3 0 → 0, U4 1 → 1, U5 193 → 121; `docs/design/ui-baseline.json` rewritten with the lower numbers |
+| Fixed on the way | `/projects` and the project pages answered HTTP 500 offline (§3 row 96). SC-29: the new English state label *passed* broke the BR-003 test; now *overdue* (§3 row 99) |
+| Conflicts | None new (no stop). Open items: §3 rows 95, 97, 98 |
+| Tester | `docs/test/tester-backlog.md` E3-46 … E3-53 (member sign-in, phone and keyboard, states the seed cannot show offline) |
+| Human review | Not yet reviewed by a person |
+| Commit | `feat(ui): G-PROJ notices and consultation` (hash in the next entry). Not pushed |
+
 ## 3. Spec issues found while building
 
 Every gap the build uncovers goes back to `docs/spec/` as an open question or a spec change. It
@@ -562,6 +579,11 @@ is never fixed silently in code.
 | 92 | E3 batch 1, X-01 (22/12/2026) | The old test *SR-012 / D2* in `tests/unit/landing-page.test.js` asserted that only *Where should we shoot each scene?* was live and that the other three items and *Quick content check* read *coming soon*. The modules are now built: `/pre-check` (SC-03), `/locations/match` (SC-15), `/partners` (SC-19), `/projects` (the deadline countdown lives in a project, SC-29). | Change of the old test approved by Nguyễn Trần Nam (22/12/2026, X-01 of `docs/design/integration-plan.md` §6). The test now checks the four live links (`/pre-check`, `/locations/match`, `/partners`, `/projects`), *Quick content check* → `/pre-check`, and that no landing text reads *coming soon*. It was seen red before `app/landing-content.js` was changed. SR-012 still holds: it forbids promoting modules that do not exist. Row 90 (X-01 part) is closed by this row. | Resolved 22/12/2026. |
 | 93 | E3 batch 1, G-LOC (22/12/2026) | SC-15 interaction 3 (change a chip to another catalogue value) and interaction 5 (*Change* in the mapping warning) are not built: the page needs the catalogue values, and `/api/locations/extract-scene` returns only the values it found. | Deferred by Nguyễn Trần Nam (22/12/2026): remaining work of M3, which needs the API to return the catalogue. The API is not changed in E3. Removing a chip (SR-092) is built. | Open — M3 owner. |
 | 94 | E3 batch 1, G-LOC (22/12/2026) | A route `loading.js` for SC-16 makes `/locations/[slug]` stream, so a location that does not exist answers HTTP 200 instead of 404. | `loading.js` of SC-16 removed, the 404 answer kept (decision of Nguyễn Trần Nam, 22/12/2026); the *Loading* state of SC-16 is not shown as a separate step. | Resolved 22/12/2026. |
+| 95 | E3 batch 2, G-PROJ (22/12/2026) | Missing frames: `docs/design/figma/index.md` lists frames for every G-PROJ screen, but none is exported as PNG. Only SC-12 1440 (`85:22839`) was opened before the Figma MCP allowance (Starter plan) ran out. | The project sidebar follows that frame (eyebrow, project name in serif, segment · role, items). Every other screen built from its Screen Spec, the tokens and `app/components/ui/`. | Open — designer to compare the captures with the frames. |
+| 96 | E3 batch 2, G-PROJ (22/12/2026) | Offline, `/projects` and project pages answered HTTP 500 (*Only plain objects can be passed to Client Components*): `node:sqlite` rows have a null prototype and went straight into client components. | Not a spec issue: `app/projects/plain.js` copies the rows to plain JSON in the page files; no change in `lib/`. | Resolved 22/12/2026. |
+| 97 | E3 batch 2, G-PROJ (22/12/2026) | X-05 carries `project=` to `/locations`, `/partners` and `/consult`. `/locations` and `/partners` do not read it yet, and `/requests?project=` has no project sidebar (G-PART). `/consult` now reads it: the project workspace with *VFDA consultation* marked, and `next=` keeps it through sign-in; the consultation request itself has no project field. | Links built as X-05 says; target pages unchanged outside this group. | Open — M3 and M4 owners (what `project=` should do on their pages). |
+| 98 | E3 batch 2, G-PROJ (22/12/2026) | The offline mock gives a user id only to `vfda_staff`, so the member captures run on extra dev servers with `MOCK_STAFF_USER_ID` set to a seed member; their header is the staff header. | Captures show the member's page body; the member header is checked by the Tester (E3-46). | Open — SYS owner (a member mock role would remove the workaround). |
+| 99 | E3 batch 2, SC-29 (22/12/2026) | The milestone states and the recommended-date card change with today's date; the English label first written for a missed date, *passed*, is a BR-003 banned word (`tests/unit/banned-words.test.js`). | Label changed to *overdue* (vi *đã qua*); the SC-29 card and axis are masked in the captures. | Resolved 22/12/2026. |
 
 ## 4. Agent mistakes worth remembering
 

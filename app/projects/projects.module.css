@@ -142,3 +142,33 @@
 .recommendedPassed .eyebrowText { color: var(--color-danger); }
 .bigDate { margin: 0; font-family: var(--font-serif); font-size: var(--fs-page-title); font-weight: var(--font-weight-bold); line-height: var(--lh-serif); color: var(--color-navy); }
 .wrapBadge { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---- SC-32 Provincial notices ---- */
+.noticeLayout { display: grid; gap: var(--space-24); grid-template-columns: minmax(0, 1fr); align-items: start; min-width: 0; }
+@media (min-width: 1024px) {
+  .noticeLayout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+.noticeCard { display: grid; gap: var(--space-12); padding: var(--space-20); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); background: var(--color-paper); min-width: 0; }
+.noticeCardOn { border-color: var(--color-teal); box-shadow: var(--shadow-soft); }
+.noticeName { justify-self: start; padding: 0; font-family: var(--font-serif); font-size: var(--fs-card-title); color: var(--color-navy); }
+.preWrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.downloadRow { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); align-items: end; }
+@media (min-width: 768px) {
+  .downloadRow { grid-template-columns: minmax(0, 1fr) auto; }
+}
+.replyForm { padding-top: var(--space-12); border-top: var(--border-width) solid var(--color-border); }
+.preview { min-width: 0; }
+.letter { display: grid; gap: var(--space-8); padding: var(--space-16); border-radius: var(--radius-control); background: var(--color-ivory); }
+.letterLine { margin: 0; font-size: var(--fs-control); color: var(--color-body); overflow-wrap: anywhere; }
+.letterLead { font-weight: var(--font-weight-bold); color: var(--color-navy); }
+@media (min-width: 1024px) {
+  .preview { position: sticky; top: var(--space-24); }
+}
+
+/* ---- SC-33 Consultation request ---- */
+.consult { max-width: 52rem; }
+.timeRow { display: grid; gap: var(--space-8); grid-template-columns: minmax(0, 1fr); align-items: end; }
+@media (min-width: 768px) {
+  .timeRow { grid-template-columns: minmax(0, 1fr) auto; }
+}
+.legendGap { margin-bottom: var(--space-8); }

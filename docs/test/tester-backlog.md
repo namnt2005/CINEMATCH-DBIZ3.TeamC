@@ -18,6 +18,8 @@ These are the synthetic seed accounts of `cinematch-dev` (`data/seed/01_user_acc
 | Legal Board (`vfda_legal`) | `quan.tran@vfda-demo.example.vn` (Trần Minh Quân) |
 | Partner | `tuan.huynh@mekongframe.example.vn` (Mekong Frame Co.) |
 | Member (`member`, owner of *Lantern Street*) | `yui.tanaka@sakuralane.example.jp` |
+| Member (`member`, owner of *The Last Ferry*, *Quiet Harbour Blues*, *Monsoon Signal*) | `lena.park@harbourline.example.kr` (Lena Park) |
+| Member (`member`, *view* member of *Rice and Salt*) | `daniel.okafor@kestrelpictures.example.co.uk` (Daniel Okafor) |
 
 ## How to record a result
 
@@ -111,3 +113,18 @@ Added 22/12/2026 when `integration/ui-batch1` was closed. Rows E3-07..E3-12 chec
 | E3-43 | M3 | T042 (b) | T042 | The member | Open `/locations/trang-an`. | The authority contact with *Verified by VFDA on* and its date. | |
 | E3-44 | M3 | T042 (c) | T042 | Guest | Open `/locations/tam-coc`. | *Ask the local authority* and *No rainy months recorded*. | |
 | E3-45 | M3 | T042 (d) | T042 | Guest | `/locations` (and `/locations/match` if the card shows there) at 1280 px and about 375 px; find the `ca-mau-cape` card (200-character name). | The name is clamped to 2 lines with "…"; the full name shows on hover (`title`). | |
+
+### E3 batch 2 — G-PROJ screens (`docs/design/groups/proj.md`)
+
+Added 22/12/2026 with `integration/ui-batch2`. The offline captures use extra dev servers that give the member's user id to the staff mock, so they show the staff header; these rows check the screens with a real member sign-in, on a real phone and with the keyboard, and the states the seed cannot show offline. A row that changes data is run on Preview only after Nam Tran says the data may change.
+
+| # | Module | Screen / step | Task ID | Account | Steps | Expected | Result |
+|---|---|---|---|---|---|---|---|
+| E3-46 | M0 | Project workspace, SC-10, SC-12, SC-13 | G-PROJ | Lena Park | At about 360 px and at 1280 px, keyboard only: open `/projects`, a project, each item of the project sidebar in turn. | The header is the member header. The sidebar lists Overview … Settings in the X-05 order, the open item is marked; Locations, Partners and VFDA consultation keep `project=` in the address. Focus ring visible, no sideways scrolling. | |
+| E3-47 | M0 | SC-10 Empty and Error | G-PROJ | A member with no project (Nam Tran names one) | Open `/projects`; then, with the network cut in the browser tools, press *Try again*. | Empty: the empty message and *+ New project*. Error: the error message and *Try again*; nothing is lost. | |
+| E3-48 | M0 | SC-12 readiness unavailable; SC-13 editor and archived | G-PROJ | Lena Park; an edit member (Nam Tran names one) | Open SC-12 while `v_project_readiness` cannot be read (Nam Tran sets this up); open SC-13 as an edit member; open SC-13 of an archived project. | SC-12: *—* and the retry button, no 0 %. SC-13 editor: details editable, no archive card, no invite row. Archived: everything read-only. | |
+| E3-49 | M5 | SC-26 upload | G-PROJ | Lena Park | Upload a PDF under 25 MB to a missing row; then a 30 MB PDF; then a .png. | First: progress bar, then *Added to document kit — rechecking against Article 13*, the row changes state, SC-27 shows the same state. Second and third: an error at the upload area stating the limit; no new row. | |
+| E3-50 | M5 | SC-28 partner confirm | G-PROJ | The partner confirmed on a project with both NDA acceptances (Nam Tran names the project) | Open `/projects/<id>/bilingual/A13_SCRIPT_VI`; proofread one paragraph; press *Confirm whole document*, then *Cancel*, then confirm. | The confirm button is shown only to this partner; the dialog asks first; after confirming, every paragraph reads *Proofread by …* and the strip turns green. A member who is not this partner never sees the button. | |
+| E3-51 | M5 | SC-28 export | G-PROJ | Lena Park | Press *Export two-column PDF* on *The Last Ferry*. | The PDF opens; every page carries the draft watermark while paragraphs are not proofread. | |
+| E3-52 | M7 | SC-32 empty and print | G-PROJ | Lena Park | Open *Provinces* of *Monsoon Signal*; then on *The Last Ferry* press *Download PDF* for Ninh Bình and save it as PDF. | Empty: the empty message and *+ Add province*. Print: the browser print dialog opens; the page and the saved PDF have no site header or footer, serif text on A4. The permit line is on the SC-32 page in both cases. | |
+| E3-53 | M7 | SC-33 from a project | G-PROJ | Signed out, then Lena Park | Open `/consult?project=<The Last Ferry id>` signed out; sign in. | After sign-in the address is still `/consult?project=…`; the project sidebar shows with *VFDA consultation* marked. | |
