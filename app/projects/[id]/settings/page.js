@@ -5,6 +5,8 @@ import { getProject } from '../../../../lib/db/projects.js';
 import { getI18n } from '../../../../lib/i18n/server.js';
 import { todayInVietnam } from '../../../../lib/projects/input.js';
 import SettingsClient from './settings-client.js';
+import { plain } from '../../plain.js';
+import ProjectNotFound from '../project-not-found.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +22,7 @@ export default async function SettingsPage({ params }) {
   const { t } = await getI18n();
   const project = await getProject(session, params.id).catch(() => null);
   if (!project) {
-    return <main style={{ maxWidth: '720px', margin: '3rem auto', padding: '0 1rem' }}><p role="alert">{t('dashboard.not_found')}</p><a href="/projects">{t('dashboard.nav.back')}</a></main>;
+    return <ProjectNotFound t={t} />;
   }
-  return <SettingsClient project={project} userId={session.userId} today={todayInVietnam()} />;
+  return <SettingsClient project={plain(project)} userId={session.userId} today={todayInVietnam()} />;
 }

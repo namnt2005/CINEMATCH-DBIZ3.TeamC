@@ -7,6 +7,7 @@ import { listArticle13Types } from '../../lib/db/document-types.js';
 import { getI18n } from '../../lib/i18n/server.js';
 import { todayInVietnam } from '../../lib/projects/input.js';
 import ProjectsClient from './projects-client.js';
+import { plain } from './plain.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,5 +33,5 @@ export default async function ProjectsPage({ searchParams }) {
     lists = null; // Error state with Try again
   }
   const [provinces, documentTypes] = await Promise.all([listProvinces().catch(() => []), listArticle13Types().catch(() => [])]);
-  return <ProjectsClient initial={lists} provinces={provinces} documentTypes={documentTypes} today={todayInVietnam()} />;
+  return <ProjectsClient initial={plain(lists)} provinces={plain(provinces)} documentTypes={plain(documentTypes)} today={todayInVietnam()} />;
 }

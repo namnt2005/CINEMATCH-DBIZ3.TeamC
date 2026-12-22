@@ -7,6 +7,7 @@ import { getI18n } from '../../../../lib/i18n/server.js';
 import { stateView } from '../../../../lib/dossier/check.js';
 import ProjectNav from '../project-nav.js';
 import DossierDeadline from './dossier-deadline.js';
+import ProjectNotFound from '../project-not-found.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +29,7 @@ export default async function DossierPage({ params }) {
   if (!session.isAuthenticated || !session.userId) redirect(`/login?next=${encodeURIComponent(`/projects/${params.id}/dossier`)}`);
   const { t, locale } = await getI18n();
   const project = await getProject(session, params.id).catch(() => null);
-  if (!project) return <main style={{ maxWidth: '720px', margin: '3rem auto', padding: '0 1rem' }}><p role="alert">{t('dashboard.not_found')}</p><a href="/projects">{t('dashboard.nav.back')}</a></main>;
+  if (!project) return <ProjectNotFound t={t} />;
   const d = await getDossier(session, params.id).catch(() => null);
   // M5: a file is viewed and uploaded on SC-26 (T026); the Vietnamese version is drafted on SC-28 (T046)
   const href = (c) => (c.action === 'dossier.action.view_request' ? `/requests?project=${params.id}`

@@ -6,6 +6,7 @@ import { getKit } from '../../../../lib/db/documents.js';
 import { getI18n } from '../../../../lib/i18n/server.js';
 import ProjectNav from '../project-nav.js';
 import DocumentsClient from './documents-client.js';
+import ProjectNotFound from '../project-not-found.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,7 @@ export default async function DocumentsPage({ params, searchParams }) {
   if (!session.isAuthenticated || !session.userId) redirect(`/login?next=${encodeURIComponent(`/projects/${params.id}/documents`)}`);
   const { t } = await getI18n();
   const project = await getProject(session, params.id).catch(() => null);
-  if (!project) return <main style={{ maxWidth: '720px', margin: '3rem auto', padding: '0 1rem' }}><p role="alert">{t('dashboard.not_found')}</p><a href="/projects">{t('dashboard.nav.back')}</a></main>;
+  if (!project) return <ProjectNotFound t={t} />;
   const segment = typeof searchParams?.segment === 'string' ? searchParams.segment : null;
   const kit = await getKit(session, params.id, { segment }).catch(() => (segment ? getKit(session, params.id).catch(() => null) : null));
   return (
