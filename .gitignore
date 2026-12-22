@@ -30,3 +30,6 @@ tools/_ref.docx
 
 # Supabase CLI link data (project ref, pooler host): local only
 supabase/.temp/
+
+# Codex CLI local configuration: a local tool, not part of the project
+.codex/

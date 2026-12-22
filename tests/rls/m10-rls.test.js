@@ -104,4 +104,39 @@ describe('M10 moderation on cinematch-dev (npm run test:rls)', () => {
     assert.ok(refused(error), `expected FORBIDDEN or 42501, got ${error?.code} ${error?.message}`);
     assert.equal(await count(), before);
   });
+
+  // T046 (slice 2): the member fixture has no select, insert, update or delete on audit_log, moderation_item, quarterly_report.
+  // SR-413, BR-005, FR-009. The append-only trigger also holds for the secret-key client (US-4 Sc2).
+  test('SR-413, BR-005: a signed-in member reads no audit_log, moderation_item or quarterly_report row', async () => {
+    for (const table of ['audit_log', 'moderation_item', 'quarterly_report']) await readsNothing(memberClient, table);
+  });
+
+  test('SR-413, BR-005: a member cannot insert, update or delete audit_log, moderation_item or quarterly_report', async () => {
+    const auditCount = async () => (await admin.from('audit_log').select('audit_log_id', { count: 'exact', head: true })).count;
+    const before = await auditCount();
+    const ins = await memberClient.from('audit_log').insert({ audit_log_id: randomUUID(), action: 'content.approve', admin_id: member.id,
+      target_id: PHOTO_ITEM, logged_at: new Date().toISOString() });
+    assert.ok(ins.error, 'audit_log insert refused');
+    const insReport = await memberClient.from('quarterly_report').insert({ report_id: randomUUID(), period_start: '2027-01-01', period_end: '2027-03-31',
+      demand_index: [], narrative_vi: 'x' });
+    assert.ok(insReport.error, 'quarterly_report insert refused');
+    for (const [table, key, patch] of [['audit_log', 'audit_log_id', { action: 'content.hide' }], ['moderation_item', 'content_id', { reason: 'member edit' }],
+      ['quarterly_report', 'report_id', { narrative_vi: 'member edit' }]]) {
+      const upd = await memberClient.from(table).update(patch).neq(key, randomUUID()).select(key);
+      assert.ok(upd.error || (upd.data || []).length === 0, `${table} update refused or touches 0 rows`);
+      const del = await memberClient.from(table).delete().neq(key, randomUUID()).select(key);
+      assert.ok(del.error || (del.data || []).length === 0, `${table} delete refused or touches 0 rows`);
+    }
+    assert.equal(await auditCount(), before, 'no audit row added or removed');
+  });
+
+  test('BR-005 / US-4 Sc2: even the secret-key client cannot UPDATE or DELETE an audit record (append-only trigger)', async () => {
+    const SEED_AUDIT = 'a17dcb42-e782-5007-8a6b-5a0e16a1ccaa';   // content.approve by Thu Hà, 12/09/2026
+    const upd = await admin.from('audit_log').update({ action: 'content.hide' }).eq('audit_log_id', SEED_AUDIT).select('audit_log_id');
+    assert.ok(upd.error && /append-only/i.test(upd.error.message), `update: expected append-only, got ${upd.error?.code} ${upd.error?.message}`);
+    const del = await admin.from('audit_log').delete().eq('audit_log_id', SEED_AUDIT).select('audit_log_id');
+    assert.ok(del.error && /append-only/i.test(del.error.message), `delete: expected append-only, got ${del.error?.code} ${del.error?.message}`);
+    const row = (await admin.from('audit_log').select('action').eq('audit_log_id', SEED_AUDIT).single()).data;
+    assert.equal(row.action, 'content.approve');
+  });
 });

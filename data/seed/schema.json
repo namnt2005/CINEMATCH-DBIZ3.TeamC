@@ -294,7 +294,8 @@
    "crew_size_band",
    "logline",
    "stage",
-   "updated_at"
+   "updated_at",
+   "created_at"
   ],
   "pk": [
    "project_id"
@@ -1041,7 +1042,8 @@
    "project_id",
    "scene_description",
    "shoot_month",
-   "attributes"
+   "attributes",
+   "created_at"
   ],
   "pk": [
    "query_id"

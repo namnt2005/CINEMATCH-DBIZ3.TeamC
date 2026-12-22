@@ -262,6 +262,7 @@ C["PROJECT"] = [
  ("logline","VARCHAR(500)","Opt","","M0 §5.1 FR-001",None),
  ("stage","ENUM(draft, preparing, archived)","Opt","","M0 §5.1 FR-002; M0 §6; M0 §5.2 BR-005 (archived, never deleted)",None),
  ("updated_at","TIMESTAMPTZ","system-set","","M0 §5.1 FR-002 (OUT)",None),
+ ("created_at","TIMESTAMPTZ","system-set","","specs/010-m10-backoffice decision D3 (11/11/2026); M10 §5.1 FR-003, FR-005; M10 BR-003 — the demand index counts a project in the period it was created, never by updated_at",None),
 ]
 C["PROJECT_MEMBER"] = [
  ("member_id","UUID","system-set","PK","M0 §5.1 FR-004 (OUT)",None),
@@ -405,6 +406,7 @@ C["LOCATION_QUERY"] = [
  ("scene_description","TEXT","Req","","M3 §5.1 FR-010, FR-011 (10–1000 characters); M3 §6 description",None),
  ("shoot_month","INTEGER","Opt","","M3 §5.1 FR-011 (1–12, FR-007); M3 §6 month",None),
  ("attributes","JSONB","system-set","","M3 §5.1 FR-011 (OUT); M3 §5.2 BR-009 (no personal data)",None),
+ ("created_at","TIMESTAMPTZ","system-set","","specs/010-m10-backoffice decision D3 (11/11/2026); M10 §5.1 FR-003, FR-005; M10 BR-003 — the demand index counts a query in the period it was logged",None),
 ]
 C["PROJECT_SHORTLIST"] = [
  ("shortlist_id","UUID","system-set","PK","M3 §5.1 FR-018 (OUT)",None),

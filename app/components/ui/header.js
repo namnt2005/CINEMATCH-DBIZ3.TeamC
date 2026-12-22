@@ -5,12 +5,31 @@
 //   < 768 px     brand · tools · menu button; navigation and actions fold into a panel under the bar
 //   768–1279 px  brand · tools · actions on the first row, navigation on the second
 //   >= 1280 px   one row: brand · navigation · tools · actions
+//   The links never run onto a second row (specs/010-m10-backoffice, Nguyễn Trần Nam 22/12/2026): from 1280 px
+//   a role whose links do not fit the one row gets the 768 px layout (data-layout="stacked"), and from 768 px a
+//   role whose links do not fit their own row either gets the folded menu (data-layout="folded").
 // Menu: Enter or Space on the button opens and closes it, Esc closes it and returns focus to the button,
-// choosing a link closes it, and so does a change of page (closeKey) or widening the window to 768 px.
-import { useEffect, useId, useRef, useState } from 'react';
+// choosing a link closes it, and so does a change of page (closeKey) or a window wide enough for the links.
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import styles from './header.module.css';
 import { cx } from './cx.js';
 import Icon from './icons.js';
+
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+// The first layout in which the links take one row. Each is tried on the bar and the attribute is put back
+// before the browser paints, so nothing flickers; React then sets the chosen one.
+function fittingLayout(bar) {
+  const before = bar.dataset.layout;
+  const oneRow = (layout) => {
+    bar.dataset.layout = layout;
+    const items = [...bar.getElementsByTagName('li')]; // only the links are list items in the bar
+    return items.length < 2 || items[items.length - 1].getBoundingClientRect().top - items[0].getBoundingClientRect().top <= 1;
+  };
+  const layout = ['row', 'stacked'].find(oneRow) ?? 'folded';
+  bar.dataset.layout = before;
+  return layout;
+}
 
 /**
  * @param {{ brand: React.ReactNode, nav: React.ReactNode, tools?: React.ReactNode, actions?: React.ReactNode,
@@ -18,10 +37,45 @@ import Icon from './icons.js';
  */
 export default function Header({ brand, nav, tools, actions, menuOpenLabel, menuCloseLabel, closeKey, className }) {
   const [open, setOpen] = useState(false);
+  const [wide, setWide] = useState(false);
+  const [layout, setLayout] = useState('row');
+  const barRef = useRef(null);
   const toggleRef = useRef(null);
   const panelId = `menu-${useId().replace(/:/g, '')}`;
+  const folded = !wide || layout === 'folded';
 
   useEffect(() => { setOpen(false); }, [closeKey]);
+
+  // Measure again after each render (a new role or language changes the links) and when the width changes
+  const measure = () => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const isWide = window.matchMedia('(min-width: 768px)').matches;
+    setWide(isWide);
+    setLayout(isWide ? fittingLayout(bar) : 'row');
+  };
+  useBrowserLayoutEffect(measure);
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar || typeof ResizeObserver === 'undefined') return undefined;
+    let width = bar.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (bar.clientWidth === width) return; // folding changes the height only
+      width = bar.clientWidth;
+      measure();
+    });
+    observer.observe(bar);
+    // The bar stops growing at the content width, so the 768 and 1280 px layouts are also watched directly
+    const layouts = ['(min-width: 768px)', '(min-width: 1280px)'].map((query) => window.matchMedia(query));
+    layouts.forEach((media) => media.addEventListener('change', measure));
+    document.fonts?.ready.then(measure);
+    return () => {
+      observer.disconnect();
+      layouts.forEach((media) => media.removeEventListener('change', measure));
+    };
+  }, []);
+
+  useEffect(() => { if (!folded) setOpen(false); }, [folded]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -30,14 +84,8 @@ export default function Header({ brand, nav, tools, actions, menuOpenLabel, menu
       setOpen(false);
       toggleRef.current?.focus();
     };
-    const wide = window.matchMedia('(min-width: 768px)');
-    const onWide = (event) => { if (event.matches) setOpen(false); };
     document.addEventListener('keydown', onKey);
-    wide.addEventListener('change', onWide);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      wide.removeEventListener('change', onWide);
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
   function onPanelClick(event) {
@@ -46,7 +94,7 @@ export default function Header({ brand, nav, tools, actions, menuOpenLabel, menu
 
   return (
     <header className={cx(styles.header, className)}>
-      <div className={styles.bar} data-frame="header">
+      <div ref={barRef} className={styles.bar} data-frame="header" data-layout={layout}>
         <div className={styles.brand}>{brand}</div>
         {tools ? <div className={styles.tools}>{tools}</div> : null}
         <button

@@ -20,18 +20,23 @@ describe('My organisation on node:sqlite (T035)', () => {
     await assert.rejects(() => getMyOrganisation(YUI), (e) => e.code === 'FORBIDDEN');
   });
 
-  test('BR-001: each field is written to its own table; the change is live at once (D3)', async () => {
+  test('BR-001: each field is written to its own table; the private layer at once, the member layer through review (M10 D1)', async () => {
     const { saveOrgProfile, getProfile } = await partners();
     const { validateOrgProfile } = await input();
     const { ok, value } = validateOrgProfile({ org_name: 'Bến Xưa Production Services', capability_desc_en: 'Night shoots in Hội An and Ninh Bình.',
       rate_card: [{ item: 'Line producer', amount: 7000000, unit: 'day' }], direct_contact: 'Phạm Ngọc Lan · +84 000 000 121' });
     assert.ok(ok);
+    const liveBefore = getOne('SELECT capability_desc_en AS v FROM organisation_member_layer WHERE org_id = ?', [BEN_XUA]).v;
     await saveOrgProfile(LAN, value);
-    assert.equal(getOne('SELECT capability_desc_en AS v FROM organisation_member_layer WHERE org_id = ?', [BEN_XUA]).v, 'Night shoots in Hội An and Ninh Bình.');
+    // M10 D1: the member layer keeps the old text; the new one waits in exactly one pending moderation_item
+    assert.equal(getOne('SELECT capability_desc_en AS v FROM organisation_member_layer WHERE org_id = ?', [BEN_XUA]).v, liveBefore);
+    const pending = getOne("SELECT count(*) AS n, max(submitted_content) AS snap FROM moderation_item WHERE organisation_id = ? AND content_type = 'org_profile' AND content_status = 'pending'", [BEN_XUA]);
+    assert.equal(pending.n, 1);
+    assert.equal(JSON.parse(pending.snap).capability_desc_en, 'Night shoots in Hội An and Ninh Bình.');
     assert.deepEqual(JSON.parse(getOne('SELECT rate_card AS v FROM organisation_private_layer WHERE org_id = ?', [BEN_XUA]).v),
       [{ item: 'Line producer', amount: 7000000, unit: 'day', currency: 'VND' }]);
     assert.equal(getOne('SELECT direct_contact AS v FROM organisation_private_layer WHERE org_id = ?', [BEN_XUA]).v, 'Phạm Ngọc Lan · +84 000 000 121');
-    assert.equal((await getProfile(YUI, 'benxua')).member.capability_desc_en, 'Night shoots in Hội An and Ninh Bình.', 'no moderation in this slice (D3)');
+    assert.equal((await getProfile(YUI, 'benxua')).member.capability_desc_en, liveBefore, 'the public profile keeps the old text until VFDA approves (M10 D1)');
   });
 
   test('BR-002, SR-326: no group outside the 12; the badge, the Article 13 flag, the status and the slug are refused', async () => {

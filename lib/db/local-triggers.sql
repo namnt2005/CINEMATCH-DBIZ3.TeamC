@@ -90,3 +90,17 @@ BEGIN
     CASE WHEN NEW.content_status = 'approved' THEN 'content.approve' ELSE 'content.hide' END,
     NEW.decided_by, NEW.content_id, NEW.decided_at);
 END;
+
+-- M10 D2, FR-008, BR-005: *I have reread this report* writes report.reread in the same transaction (twin of
+-- app.audit_quarterly_report). The actor is the new reread_by; the time is now in Vietnam time. The export record is
+-- written by lib/db/sqlite/reports.js with writeAudit in the export's own transaction (SQLite has no signed-in user).
+CREATE TRIGGER IF NOT EXISTS trg_quarterly_report_reread_audit
+AFTER UPDATE OF reread_by ON quarterly_report
+WHEN NEW.reread_by IS NOT NULL AND OLD.reread_by IS NULL
+BEGIN
+  INSERT INTO audit_log (audit_log_id, action, admin_id, target_id, logged_at)
+  VALUES (
+    lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-'
+      || substr('89ab', 1 + (abs(random()) % 4), 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6))),
+    'report.reread', NEW.reread_by, NEW.report_id, strftime('%Y-%m-%dT%H:%M:%S', 'now', '+7 hours') || '+07:00');
+END;
