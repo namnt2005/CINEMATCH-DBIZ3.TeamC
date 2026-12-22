@@ -1,0 +1,89 @@
+/* SC-01 Landing — Light v4 (docs/design/figma/SC-01-1440.png, SC-01-390.png). The landscape picture is decoration
+   only, allowed by X-02 (the association is not named on this page). */
+.page { position: relative; isolation: isolate; overflow: hidden; }
+
+.page::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-80) 0 auto 0;
+  z-index: -1;
+  height: 52rem;
+  background: url('/brand/brand-landscape-illustration.png') center bottom / cover no-repeat;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.frame {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-32) var(--content-gutter) var(--space-64);
+  display: grid;
+  gap: var(--space-48);
+}
+
+.hero { display: grid; gap: var(--space-32); align-items: start; }
+
+@media (min-width: 1024px) {
+  .hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-48); }
+  .frame { padding-top: var(--space-48); gap: var(--space-80); }
+}
+
+.intro { display: grid; gap: var(--space-16); min-width: 0; }
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-teal);
+  text-transform: uppercase;
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-page-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-serif);
+  color: var(--color-navy);
+}
+
+.lead { margin: 0; max-width: 46ch; font-size: var(--fs-lead); color: var(--color-body); }
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-top: var(--space-16); }
+
+/* X-16: at 360–767 px the main action is full width */
+@media (max-width: 767px) {
+  .actions > * { width: 100%; }
+}
+
+.soonTag { margin-left: var(--space-8); font-weight: var(--font-weight-regular); }
+
+.uncertain { display: grid; gap: var(--space-12); }
+
+.panelEyebrow { margin: 0; font-size: var(--fs-caption); font-weight: var(--font-weight-bold); color: var(--color-teal); text-transform: uppercase; }
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-section-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-serif);
+  color: var(--color-navy);
+}
+
+.list { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+
+.journey { display: grid; gap: var(--space-24); }
+
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-24); } }

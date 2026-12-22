@@ -5,6 +5,9 @@ import { listProjects } from '../../../../lib/db/projects.js';
 import { isUuid } from '../../../../lib/api/projects.js';
 import { getI18n } from '../../../../lib/i18n/server.js';
 import ResultView from './result-view.js';
+import Notice from '../../../components/ui/notice.js';
+import Button from '../../../components/ui/button.js';
+import styles from '../../precheck.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +20,14 @@ export async function generateMetadata() {
 export default async function ResultPage({ params }) {
   const { t } = await getI18n();
   const stored = isUuid(params.id) ? await getPrecheck(params.id).catch(() => null) : null;
-  if (!stored) return <main style={{ maxWidth: '720px', margin: '3rem auto', padding: '0 1rem' }}><p role="alert">{t('precheck.not_found')}</p><a href="/pre-check">{t('precheck.edit')}</a></main>;
+  if (!stored) {
+    return (
+      <main className={styles.notFound}>
+        <Notice tone="danger">{t('precheck.not_found')}</Notice>
+        <Button variant="outline" href="/pre-check">{t('precheck.edit')}</Button>
+      </main>
+    );
+  }
   const session = await getSession({ headers: headers() });
   const signedIn = Boolean(session.isAuthenticated && session.userId);
   const projects = signedIn
