@@ -1,112 +1,18 @@
 {
   "note": "Counts per file of the rules in scripts/check-ui.mjs. They may only go down; rewrite with `node scripts/check-ui.mjs --update`.",
   "totals": {
-    "U1": 198,
-    "U2": 422,
+    "U1": 0,
+    "U2": 3,
     "U3": 0,
-    "U4": 1,
-    "U5": 121
+    "U4": 0,
+    "U5": 2
   },
   "files": {
-    "app/admin/legal-rules/page.js": {
-      "U1": 3,
-      "U2": 4
-    },
-    "app/admin/legal-rules/rules-client.js": {
-      "U1": 10,
-      "U2": 37,
-      "U5": 14
-    },
-    "app/admin/locations/admin-locations-client.js": {
-      "U1": 42,
-      "U2": 66,
-      "U5": 36
-    },
-    "app/admin/locations/page.js": {
-      "U1": 3,
-      "U2": 4,
-      "U4": 1
-    },
-    "app/admin/notices/notices-queue.js": {
-      "U1": 10,
-      "U2": 29,
-      "U5": 7
-    },
-    "app/admin/notices/page.js": {
-      "U1": 3,
-      "U2": 4
-    },
-    "app/admin/partners/invite/invite-form.js": {
-      "U1": 10,
-      "U2": 17,
-      "U5": 10
-    },
-    "app/admin/partners/invite/page.js": {
-      "U1": 3,
-      "U2": 4
-    },
-    "app/admin/verification/page.js": {
-      "U1": 3,
-      "U2": 4
-    },
-    "app/admin/verification/verification-queue.js": {
-      "U1": 8,
-      "U2": 30,
-      "U5": 10
-    },
-    "app/invitations/partner/[code]/accept-button.js": {
-      "U1": 3,
-      "U2": 3,
-      "U5": 1
-    },
-    "app/invitations/partner/[code]/page.js": {
-      "U1": 6,
-      "U2": 10
-    },
-    "app/partners/[slug]/page.js": {
-      "U1": 12,
-      "U2": 41
-    },
-    "app/partners/[slug]/request/request-form.js": {
-      "U1": 17,
-      "U2": 29,
-      "U5": 4
-    },
-    "app/partners/me/org-form.js": {
-      "U1": 17,
-      "U2": 25,
-      "U5": 17
-    },
-    "app/partners/me/page.js": {
-      "U2": 1
-    },
-    "app/partners/me/verify/page.js": {
-      "U2": 1
-    },
-    "app/partners/me/verify/verify-form.js": {
-      "U1": 11,
-      "U2": 25,
-      "U5": 4
-    },
-    "app/partners/page.js": {
-      "U1": 15,
-      "U2": 36,
-      "U5": 7
-    },
     "app/pre-check/precheck-form.js": {
       "U5": 1
     },
     "app/projects/[id]/provinces/[noticeId]/print/page.js": {
       "U2": 3
-    },
-    "app/requests/[id]/request-client.js": {
-      "U1": 16,
-      "U2": 41,
-      "U5": 9
-    },
-    "app/requests/page.js": {
-      "U1": 6,
-      "U2": 8
     },
     "app/start/router-form.js": {
       "U5": 1

@@ -495,6 +495,39 @@ did and what the humans decided.
 | Human review | Not yet reviewed by a person. `docs/test/tester-backlog.md` is reviewed by its owner (Trịnh Loan Trang) |
 | Commit | `docs(ui): close integration/ui-batch2, scenarios assigned to Tester` (hash in the next entry). Not pushed |
 
+### Entry 34: 22/12/2026 Nam Tran — E3 batch 3, G-PART on Light v4
+
+| Field | Value |
+|---|---|
+| Path and agent | Claude Code (VS Code extension), prompt of Nam Tran, branch `integration/ui-batch3` (from `main` `656d4be`, after PR #27). Committed by the agent at Nam Tran's request. Reviewer: **none yet** |
+| Commits | (Entry 33 was committed as `068ed3e`.) `c58cc65` feat(ui): G-PART screens on Light v4 |
+| Screens | SC-19, SC-20, SC-23, `/requests` (SC-24, the SC-36 table, X-07), SC-25, SC-21, SC-22, `/invitations/partner/[code]`; `project=` on `/locations`, `/partners`, `/requests` (row 97 closed by §3 row 103). Checklist and result: `docs/design/groups/part.md` |
+| Kept | Field names, routes, `next=`; the three layers as the server returns them (the interface unlocks nothing; layer 3 only after `accepted` and both NDA); *What VFDA checked* and what it does not; *Verified* with its month; *not legal advice* beside Article 13; SC-25 five steps, an end state offers no action, the thread has no edit or delete; SC-21 *Waiting for VFDA review* when a submission waits; SC-22 PDF only, 25 MB |
+| Also | T057 (M4): `tests/rls/m4-member-rls.test.js`, member fixtures only, `rls.test.js` unchanged (tasks.md note; online run by Nam Tran with T060). `app/components/ui/hidden-field.js` (hidden form value). `app/locations/page.js` moved to `locations-client.js` (`git mv`) under a new server page that reads `project=` |
+| Protected paths | `git diff --stat main -- lib app/api supabase data docs/spec docs/screens`: only `lib/i18n/en.json` and `lib/i18n/vi.json`, +46 lines each, insertions only (25 G-PART + 21 G-ADMIN keys, all in this commit). No old test changed |
+| Commands and results | `npm test` 1394 tests: **1391 pass, 0 fail, 3 skipped** (3 new: `tests/unit/project-param.test.js`); `npm run build` OK; `check:i18n` complete; `check:ui` OK; `tests/visual/partners.spec.js` 40 passed (50 `part-*` images); full `npm run test:visual` in Entry 35 |
+| Fixed on the way | The Article 13 badge widened SC-20 at 360 px (it now wraps). `project-param.js` first imported `lib/api/partners.js`, which pulled the dictionaries into the browser bundle; the UUID check is now inline |
+| Conflicts | None new (no stop). Open: §3 rows 101, 102 |
+| Tester | `docs/test/tester-backlog.md` E3-96 … E3-104 |
+| Human review | Not yet reviewed by a person |
+
+### Entry 35: 22/12/2026 Nam Tran — E3 batch 3, G-ADMIN on Light v4
+
+| Field | Value |
+|---|---|
+| Path and agent | Claude Code (VS Code extension), prompt of Nam Tran, branch `integration/ui-batch3`. Committed by the agent at Nam Tran's request. Reviewer: **none yet** |
+| Commits | `c58cc65` feat(ui): G-PART screens on Light v4 · this commit `feat(ui): G-ADMIN screens on Light v4` |
+| Screens | SC-35, SC-36, SC-37, `/admin/notices`, `/admin/partners/invite`, all in `ui/workspace-shell` with the shared `app/admin/admin-menu.js` (X-06: only items with a real route, by role). Checklist and result: `docs/design/groups/admin.md` |
+| Kept | Routes, field names, `next=`, the data logic of each screen. SC-35: 20 fields, *Publish* disabled with its reason while the contact is not verified, *Unpublish* hides and never deletes; SC-37: only `vfda_legal` signs or retires, admin reads a read-only notice and a refused action says why, a missing citation blocks *Approve and sign* and marks the field; every dialog is `ui/dialog` (`window.confirm` removed from SC-37) |
+| Protected paths | As Entry 34 (the i18n keys of this group were committed there). `app/components/ui/notice.module.css`: the action may not be wider than the notice (a long button label wraps at 360 px); no other capture changed |
+| Commands and results | `npm test` **1391 pass, 0 fail, 3 skipped**; `npm run build` OK; `check:i18n` complete; `check:ui` OK; `tests/visual/admin-group.spec.js` 24 passed (36 `admin-*` images); full `npm run test:visual` **330 passed, 0 failed, 6 skipped** (7.8 min, run alone), then the SC-35 captures written again after the month-chip fix (4 passed) |
+| `check:ui` before → after (batch 3) | U1 198 → 0, U2 422 → 3, U3 0 → 0, U4 1 → 0, U5 121 → 2; `docs/design/ui-baseline.json` rewritten (left: `app/pre-check/precheck-form.js` U5 1, `app/start/router-form.js` U5 1, `app/projects/[id]/provinces/[noticeId]/print/page.js` U2 3, outside both groups) |
+| Fixed on the way | SC-35 fetched its list without end (§3 row 104; fixed in the page). The invite table widened the page at 360 / 390 px (e-mail addresses wrap). SC-35 month chips were squeezed into twelve fixed columns (they wrap now). One visual run had a dev server that could not download Inter (fallback font, every text height changed); the `part-*` and `admin-*` captures were written again with Inter loaded and checked by the full run |
+| Conflicts | None new (no stop). Open: §3 rows 101, 102, 104 |
+| Tester | `docs/test/tester-backlog.md` E3-105 … E3-109 |
+| Human review | Not yet reviewed by a person |
+| Commit | `feat(ui): G-ADMIN screens on Light v4` (hash in the next entry). Not pushed |
+
 ## 3. Spec issues found while building
 
 Every gap the build uncovers goes back to `docs/spec/` as an open question or a spec change. It
@@ -602,6 +635,10 @@ is never fixed silently in code.
 | 98 | E3 batch 2, G-PROJ (22/12/2026) | The offline mock gives a user id only to `vfda_staff`, so the member captures run on extra dev servers with `MOCK_STAFF_USER_ID` set to a seed member; their header is the staff header. | Captures show the member's page body; the member header is checked by the Tester (E3-46). | Open — SYS owner (a member mock role would remove the workaround). |
 | 99 | E3 batch 2, SC-29 (22/12/2026) | The milestone states and the recommended-date card change with today's date; the English label first written for a missed date, *passed*, is a BR-003 banned word (`tests/unit/banned-words.test.js`). | Label changed to *overdue* (vi *đã qua*); the SC-29 card and axis are masked in the captures. | Resolved 22/12/2026. |
 | 100 | E3 batch 2, SC-12 (22/12/2026) | SC-12 item #11 *Recent activity* reads the project's `notification` rows (`event_type`), 3 latest. The only function in `lib/` is `listNotifications(userId)` (`lib/db/notifications.js`): it lists by user, and a `notification` row has no project column; the seed payloads carry no project id either (e.g. `{"province":"Ninh Bình"}`). The list cannot be filtered by project without changing `lib/` (not allowed in E3). | Not built; SC-12 has no *Recent activity* block and no capture of it. | Open — remaining work: M0 / SYS owner adds a project link to notifications (or a `lib/` function by project), then the block and its capture are added. |
+| 101 | E3 batch 3, G-PART and G-ADMIN (22/12/2026) | Missing frames: `docs/design/figma/index.md` lists frames for SC-19 … SC-23, SC-25, SC-35 (`84:7867`, X-12), SC-36 and SC-37, none exported as PNG (Figma MCP allowance used up). `/requests` (SC-24), `/invitations/partner/[code]`, `/admin/notices` and `/admin/partners/invite` have no Screen Spec and no frame. | Every screen built from its Screen Spec (or the SC-36 table pattern, X-07), the tokens and `app/components/ui/`; checklists `docs/design/groups/part.md`, `admin.md`. | Open — designer to compare the `part-*` and `admin-*` captures with the frames. |
+| 102 | E3 batch 3, G-PART and G-ADMIN (22/12/2026) | The offline mock has no partner, member or `vfda_legal` role with a user id (only `vfda_staff`). SC-21 and SC-22 show only *not a partner*; the partner inbox of `/requests` and SC-25 as the partner, the member form of SC-23 (the staff mock with the user id of Lena Park finds no eligible project) and SC-37 as the Legal Board cannot be captured. On the member server SC-20 offers *Send request* rather than *View request* for the producer of the accepted request (the page reads it through the mock role). | Captured in the states the mock reaches; the rest is in `docs/test/tester-backlog.md` E3-96 … E3-109. | Open — SYS owner (partner, member and legal mock roles would remove the workaround). |
+| 103 | E3 batch 3, `project=` (22/12/2026) | Row 97: `/locations`, `/partners` and `/requests` did not read `project=`. | Built without a `lib/` or API change: the pages read `searchParams.project` (a UUID, `app/partners/project-param.js`) and call the existing `getProject`; with a project the viewer can open they show the project workspace (*Locations* or *Partners* marked), sign-in keeps `project=` through `next=`, and SC-19 → SC-20 → SC-23 → SC-25 carry it (SC-23 pre-selects the project when it is eligible). Without it, or when the project cannot be read, the pages are as before. Row 97 is closed by this row. | Resolved 22/12/2026. |
+| 104 | E3 batch 3, SC-35 (22/12/2026) | `useT()` (`lib/i18n/client.js`) returns a new function on every render. SC-35 listed `t` among the dependencies of its list loader (already so on `main`), so the list effect ran after every render and fetched `/api/admin/locations` without end (the capture never reached *network idle*). | Fixed in `app/admin/locations/admin-locations-client.js` only: the loaders read `t` through a ref and depend on the filters. No other screen has an effect that depends on `t` (searched in `app/`). Memoising `useT` is a `lib/` change, not allowed in E3. | Open — SYS owner (`useT` could return a stable function per dictionary). |
 
 ## 4. Agent mistakes worth remembering
 
