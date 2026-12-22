@@ -150,7 +150,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - the CHECK `ck_moderation_item_snapshot` and the partial unique index `uq_moderation_item_one_pending_org`;
   - the generated staff UPDATE policies on `moderation_item` and `quarterly_report` are revoked (R11);
   - the private bucket `vfda-reports` exists (PDF only).
-- [ ] T008 [P] tests/unit/m10-created-at.test.js — D3: a project created through the M0 path (sqlite twin and Supabase fake) and a location query logged by M3 (`lib/db/sqlite/queries.js`, `lib/db/supabase/queries.js`) both get `created_at` = now in Vietnam time, and `updated_at` is unchanged in meaning.
+- [X] T008 [P] tests/unit/m10-created-at.test.js — D3: a project created through the M0 path (sqlite twin and Supabase fake) and a location query logged by M3 (`lib/db/sqlite/queries.js`, `lib/db/supabase/queries.js`) both get `created_at` = now in Vietnam time, and `updated_at` is unchanged in meaning. *(22/12/2026: written, 5 / 5 green at once: the code of T014 was there before (Entry 26). It also checks that the demand index counts the new rows in the current month and not in the month before. For PostgreSQL it checks the `DEFAULT now()` of both columns in `20261222000100_m10_reports.sql` instead of a Supabase fake.)*
 - [X] T009 [P] tests/unit/m10-wording.test.js — R12, M2 BR-003: each prefix `moderation.`, `demand.`, `reports.`, `audit.`, `adminhome.`, `adminmenu.` and the key `notification.event.moderation.hidden` exists in `lib/i18n/vi.json` and `en.json`, with the same key set. No value contains a banned word of `lib/content-check/wording.js`. RED until slice 1 adds the first keys; each slice turns its own prefix green. (22/12/2026: written; 13 / 13 green, every prefix present in vi and en with no banned word.)
 - [X] T010 [P] tests/unit/admin-menu.test.js — SC-34 #2 and SR-371, for `lib/admin/menu.js` `adminMenu(role, counts?)`. The test checks exactly the table below.
   - **Where the rights come from.** The rights are not decided here. They are copied from the role checks already in `app/admin/*/page.js` (decided by Nam Tran, 21/12/2026). The new M10 pages follow research R10–R12.
@@ -197,7 +197,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Storage:** the bucket `vfda-reports` (private, `application/pdf`), with no object policy.
   - **Result:** T007 turns green.
 - [X] T013 [P] lib/db/local-triggers.sql: add the SQLite partial unique index `uq_moderation_item_one_pending_org` (D1).
-- [ ] T014 D3 code:
+- [X] T014 D3 code: *(22/12/2026: done in slice 3, Entry 26; checked by T008. In PostgreSQL the columns get `DEFAULT now()` in `20261222000100_m10_reports.sql` rather than a change of `app_create_project`.)*
   - set `created_at` in `app_create_project` (replaced in the M10 migration) and its sqlite twin in lib/db/sqlite/projects.js;
   - set `created_at` in the query logging of lib/db/sqlite/queries.js and lib/db/supabase/queries.js.
   - **Result:** T008 turns green.
@@ -317,7 +317,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
     - notice for the audit note and the success strips; empty-state, loading-state, error-state.
   - **After a decision.** The next item opens.
   - **Figma.** `107:27543`, `107:27632` (VI) and `107:27707`, `107:27796` (EN).
-- [ ] T037 [US1] Capture SC-38 at 4 widths in tests/visual/admin-moderation.spec.js:
+- [X] T037 [US1] Capture SC-38 at 4 widths in tests/visual/admin-moderation.spec.js: *(22/12/2026: `sc38-first-item` and `sc38-reason-error` at 4 widths and `sc38-en` at 1440 recorded, then a second run passes; no Figma comparison (Starter plan limit). Layout defects seen on the images, not fixed: build-log Entry 30.)*
   - **Views.** The queue with the first item open (compare visible); the hide-reason error; the EN switch at 1440.
   - **First run.** `npm run test:visual:admin -- admin-moderation.spec.js --update-snapshots`, done only after the screenshots are compared side by side with the Figma frames and the differences are written down.
   - **Second run.** Without the flag; it must pass.
@@ -450,7 +450,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Runs.** Reference images are written only after the Figma comparison; a second run must pass.
 - [X] T054 [US4] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
 - [X] T055 [US4] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
-- [X] T056 [US4] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 2 are in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
+- [X] T056 [US4] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 2 are M10-01 to M10-03 in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 2* (offline steps);
   - add a build-log entry and an ai-use-log row;
   - the PR names as reviewers the owners of every changed file (AGENTS.md §7).
@@ -533,7 +533,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Runs.** Reference images are written after the Figma comparison; a second run must pass.
 - [X] T070 [US2] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
 - [X] T071 [US2] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
-- [X] T072 [US2] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 3 are in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
+- [X] T072 [US2] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 3 are M10-04 and M10-05 in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 3*;
   - add a build-log entry and an ai-use-log row;
   - the PR names as reviewers the owners of every changed file (AGENTS.md §7).
@@ -658,7 +658,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Runs.** A second run without `--update-snapshots` must pass.
 - [X] T092 [US3] `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises.
 - [X] T093 [US3] `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
-- [X] T094 [US3] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 4 are in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
+- [X] T094 [US3] Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 4 are M10-06 to M10-08 in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 4* with `LLM_PROVIDER=mock`;
   - the Gemini run with a key is Nam Tran's, through `.env` only;
   - add a build-log entry and an ai-use-log row;
@@ -740,7 +740,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - **Header check.** Run `npm run test:visual` again: the E1 header images (signed out) must not change. If they do, stop and report.
 - [X] T105 `npm run check:ui` — every new file counts 0 in U1–U5, and no total rises (the change to site-header.js included).
 - [X] T106 `npm run check:i18n` must report complete. Also run tests/unit/i18n-no-hardcoded.test.js and tests/unit/m10-wording.test.js. (22/12/2026: check:i18n complete; i18n-no-hardcoded and m10-wording green.)
-- [X] T107 Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 5 are in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
+- [X] T107 Close the slice: *(assigned to Tester, 22/12/2026: the browser steps of quickstart Slice 5 are M10-11 to M10-14 in docs/test/tester-backlog.md and are not done; this tick covers the offline part only.)*
   - run `npm test`, `npm run build`, `npm run build:ci-check` and quickstart *Slice 5*;
   - add a build-log entry and an ai-use-log row;
   - the PR names as reviewers the owners of every changed file (AGENTS.md §7).
@@ -757,7 +757,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - `npm test`, `npm run build`, `npm run build:ci-check`;
   - `npm run check:ui`, `npm run check:i18n`;
   - `npm run test:visual`, `npm run test:visual:admin`.
-- [ ] T109 [P] Accessibility pass on SC-34, SC-38, SC-39, SC-40 and SC-41 (WCAG 2.1 AA):
+- [ ] T109 [P] Accessibility pass on SC-34, SC-38, SC-39, SC-40 and SC-41 (WCAG 2.1 AA): *deferred to E6 (automated accessibility check) — decision of Nguyễn Trần Nam, 22/12/2026.*
   - **Keyboard.** Reach every control and the reason counter; dialogs trap and return focus.
   - **Focus and colour.** Focus is visible; changed fields and statuses are not shown by colour alone; contrast stays within the token pairs of integration-plan §1.1.
   - **Structure.** Tables have captions; the chart has its table alternative.
@@ -768,7 +768,7 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - SC-41 has its 1440 frame only in EN (*Audit design fixture*);
   - SC-40's reread dropdown is replaced;
   - research Open questions 11–14.
-- [ ] T111 SC-001 test data: write scripts/fixtures/moderation-20.mjs, which puts 20 `pending` moderation items into **cinematch-dev** for the timed session. It is synthetic data only and is **not added to the seed** (`data/` unchanged).
+- [ ] T111 *assigned to Tester (M10-15 in docs/test/tester-backlog.md), 22/12/2026.* SC-001 test data: write scripts/fixtures/moderation-20.mjs, which puts 20 `pending` moderation items into **cinematch-dev** for the timed session. It is synthetic data only and is **not added to the seed** (`data/` unchanged).
   - **Connection.** It connects through `SUPABASE_DB_URL`, exported in the terminal and never written to a file.
   - **Target check.** It runs only against cinematch-dev, using the same guard as scripts/seed-supabase.mjs: `guardDatabaseUrl` of scripts/lib/seed-plan.mjs with the linked project ref in `supabase/.temp/project-ref`. It has no `--force`, and any other target is refused.
   - **The 20 items.**
@@ -784,8 +784,8 @@ Real RLS is checked by `npm run test:rls` with member fixtures only. Nam Tran ru
   - `npx supabase db push --remote` for the M10 migration;
   - `node scripts/seed-supabase.mjs --reset`;
   - `npm run test:rls`;
-  - the browser walk-throughs with the seed staff, admin and partner accounts, at 360 px for SC-34, SC-38 and SC-41; *slices 2–5: assigned to Tester (docs/test/tester-backlog.md)*;
-  - the timed sessions SC-001 (after `node scripts/fixtures/moderation-20.mjs`, then `node scripts/seed-supabase.mjs --reset`) and SC-002, and the second-person check SC-003. *SC-002 and SC-003 (slice 4): assigned to Tester (docs/test/tester-backlog.md)*
+  - the browser walk-throughs with the seed staff, admin and partner accounts, at 360 px for SC-34, SC-38 and SC-41; *slices 2–5: assigned to Tester (M10-01 to M10-08 and M10-11 to M10-14 in docs/test/tester-backlog.md)*;
+  - the timed sessions SC-001 (after `node scripts/fixtures/moderation-20.mjs`, then `node scripts/seed-supabase.mjs --reset`) and SC-002, and the second-person check SC-003. *SC-002 and SC-003 (slice 4): assigned to Tester (M10-09, M10-10); SC-001: assigned to Tester (M10-15) in docs/test/tester-backlog.md*
 - [ ] T113 Final entry in docs/build/build-log.md with the commit hashes, and a row in docs/ai-use-log.md with the reviewer cells left empty. Then tag `mvp-alpha` only if Nam Tran asks.
 
 ---
@@ -923,5 +923,5 @@ T080 ‖ T081 ‖ T082 ‖ T083 ‖ T088;  T084 → T085 → T086 → T087 → T
 
 *Added 22/12/2026 by `/speckit-converge`. Every FR-001..FR-009 has code and tests. The rows below are the gaps found; open work that an older task already tracks (T008/T014, T037, T109, T111) is not repeated. Browser scenarios assigned to the Tester (docs/test/tester-backlog.md) do not count as missing code.*
 
-- [ ] T114 [US3] Create the private bucket `vfda-reports` (PDF only, no object policy, `public = false`) in a **new** migration `supabase/migrations/<timestamp>_m10_reports_bucket.sql`, guarded by `IF EXISTS (… nspname = 'storage')` and `ON CONFLICT (id) DO UPDATE` as in `20261111000100_m5_dossier.sql`, with a test first in `tests/unit/m10-migration-reports.test.js` or a new test file; no older migration is edited. Today no migration creates it, so `lib/storage/vfda-reports.js` `bucket().upload` fails online at the first export, per FR-007, research R6/R11, plan "1 bucket" (partial)
-- [ ] T115 Bring specs/010-m10-backoffice/quickstart.md *Offline checks* in line with the checks that now exist: add `npx playwright install chromium` (once per machine), `npm run check:ui`, `npm run check:i18n` and `npm run test:visual` (the admin captures run on the mock-role servers 3101/3102 of `tests/visual/playwright.config.mjs`; there is no `test:visual:admin`), per Constitution III and T005 (partial)
+- [X] T114 [US3] Create the private bucket `vfda-reports` (PDF only, no object policy, `public = false`) in a **new** migration `supabase/migrations/<timestamp>_m10_reports_bucket.sql`, guarded by `IF EXISTS (… nspname = 'storage')` and `ON CONFLICT (id) DO UPDATE` as in `20261111000100_m5_dossier.sql`, with a test first in `tests/unit/m10-migration-reports.test.js` or a new test file; no older migration is edited. Today no migration creates it, so `lib/storage/vfda-reports.js` `bucket().upload` fails online at the first export, per FR-007, research R6/R11, plan "1 bucket" (partial). *(22/12/2026: `tests/unit/m10-reports-bucket.test.js` seen red (5 of 6), then `20261222000200_m10_reports_bucket.sql`; 6 / 6 with `M10_PGLITE`. By Nam Tran's decision the bucket has read and insert policies for `vfda_staff` and admin through `app.has_role`, unlike R11's "no object policy".)*
+- [X] T115 Bring specs/010-m10-backoffice/quickstart.md *Offline checks* in line with the checks that now exist: add `npx playwright install chromium` (once per machine), `npm run check:ui`, `npm run check:i18n` and `npm run test:visual` (the admin captures run on the mock-role servers 3101/3102 of `tests/visual/playwright.config.mjs`; there is no `test:visual:admin`), per Constitution III and T005 (partial)

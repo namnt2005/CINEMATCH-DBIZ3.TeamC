@@ -27,7 +27,7 @@ These are the synthetic seed accounts of `cinematch-dev` (`data/seed/01_user_acc
 
 ## Scenarios
 
-### M10 — back office (`specs/010-m10-backoffice/quickstart.md`, slices 2–5)
+### M10 — back office (`specs/010-m10-backoffice/quickstart.md`, slices 2–5, and SC-001 of slice 1)
 
 | # | Module | Slice | Task ID | Account | Steps | Expected result | Result (L · P · Pr) |
 |---|---|---|---|---|---|---|---|
@@ -45,8 +45,9 @@ These are the synthetic seed accounts of `cinematch-dev` (`data/seed/01_user_acc
 | M10-12 | M10 | 5 — overview (SC-34) | T107, T112 | Admin | Open `/admin`. | The tiles and the *latest actions* panel with the last 4 audit records. | |
 | M10-13 | M10 | 5 — overview (SC-34) | T107, T112 | Legal Board | Open `/admin`, then `/admin/legal-rules`, then `/admin/audit`. | `/admin` shows the draft-rule tile only. `/admin/legal-rules` opens. `/admin/audit` is refused. | |
 | M10-14 | M10 | 5 — phone width | T107, T112 | VFDA staff (SC-34, SC-38), Admin (SC-41) | Set the browser to 360 px wide (device toolbar or a phone). Open `/admin`, `/admin/moderation` and `/admin/audit`. | No horizontal scroll. No text is cut. Every control can be reached. | |
+| M10-15 | M10 | 1 — moderation (SC-001), timed | T111, T112 | Two VFDA staff members | Nam Tran puts 20 synthetic `pending` items into `cinematch-dev` (T111: the script `scripts/fixtures/moderation-20.mjs` is not written yet; Nam Tran and the Tester agree how the 20 items are made). The two staff members clear the queue on `/admin/moderation`, timed from the first item to the empty queue. Then Nam Tran runs `node scripts/seed-supabase.mjs --reset`. | The queue of 20 items is cleared in under 15 minutes (SC-001). Write the time in the result. | |
 
 Not in this backlog:
 - Slice 2, step 2 of the M10 quickstart. It runs `UPDATE` and `DELETE` on `audit_log` in the Supabase SQL editor with the secret key, so it stays with Nam Tran. Its automated checks are `tests/unit/m10-audit-append-only.test.js` (PGlite) and `tests/rls/m10-rls.test.js`.
 - The Gemini draft with a real key, and with a wrong key (slice 4). These need a change of server environment variables, which Nam Tran makes through `.env` or the Vercel settings.
-- Slice 1 (moderation): its quickstart steps and the SC-001 timed session are tracked in `specs/010-m10-backoffice/tasks.md` (T040, T111, T112).
+- Slice 1 (moderation), apart from SC-001 (M10-15): its quickstart steps are tracked in `specs/010-m10-backoffice/tasks.md` (T040, T112).

@@ -1,6 +1,6 @@
 # PR: M10 back office — slices 2–5 (audit log, demand index, quarterly report, overview)
 
-Branch `010-m10-rest` → `main` · Feature `specs/010-m10-backoffice` · 22/12/2026 · Commits `0a7510f` … `docs(M10): close M10, browser scenarios assigned to Tester`
+Branch `010-m10-rest` → `main` · Feature `specs/010-m10-backoffice` · 22/12/2026 · Commits `0a7510f` … `fix(M10): reports bucket, created_at tests, SC-38 visual, quickstart checks`
 
 Slice 1 (moderation, US-1) đã vào `main` qua PR #22. Nhánh này thêm lát 2–5, sửa hai test của lát 1 và các lỗi tìm thấy sau lần kiểm offline. Mọi lệnh đều chạy offline hoặc trên `cinematch-dev`. **Chưa có kịch bản trình duyệt nào được chạy**: phần đó đã giao cho Tester (xem mục cuối).
 
@@ -15,7 +15,9 @@ Slice 1 (moderation, US-1) đã vào `main` qua PR #22. Nhánh này thêm lát 2
 
 Thay đổi dữ liệu D3 (`project.created_at`, `location_query.created_at`) đi qua generator: sửa `tools/dm_model2.py`, `data/seed/generate_seed.py` và `data/seed/seed_rules.py`, rồi dựng lại `data/` và `data/schema/`. Không sửa tay file sinh ra nào; `docs/spec/` và `docs/screens/` không đổi.
 
-## 2. Migration mới: `supabase/migrations/20261222000100_m10_reports.sql`
+## 2. Migration mới
+
+### 2.1 `supabase/migrations/20261222000100_m10_reports.sql`
 
 - Chỉ **thêm**. `20261112000100_m10_backoffice.sql` (đã ở `main`) giữ nguyên bản của `main` (`git diff main` rỗng).
 - Nội dung:
@@ -26,6 +28,21 @@ Thay đổi dữ liệu D3 (`project.created_at`, `location_query.created_at`) �
   - Giữ CHECK `ck_quarterly_report_reread_before_export`.
 - `20261101000100_schema.sql` được dựng lại bằng `tools/build_supabase.py`. Bản dựng lại chỉ thêm hai cột `created_at`.
 - Đã chạy hai lần trên PGlite. Việc đẩy migration lên `cinematch-dev` (`npx supabase db push --remote`) là của Nam Tran (T112).
+
+### 2.2 `supabase/migrations/20261222000200_m10_reports_bucket.sql` (T114)
+
+- Chỉ **thêm**, chạy lại được. Tạo bucket riêng `vfda-reports` theo đúng cách M4 (`org-documents`) và M5 (`project-documents`):
+  - Chỉ chạy khi có schema `storage`.
+  - Không công khai, chỉ PDF, 25 MB.
+  - `ON CONFLICT` giữ bucket ở trạng thái riêng khi chạy lại.
+- Chính sách truy cập theo quyết định của Nam Tran ngày 22/12/2026:
+  - Có hai policy trên `storage.objects`: SELECT và INSERT cho `authenticated`, chỉ với `bucket_id = 'vfda-reports'`.
+  - Điều kiện là `app.has_role('vfda_staff')`, hàm SECURITY DEFINER; admin được tính theo D5.
+  - Không có gì cho `anon` hay public, không có UPDATE hay DELETE.
+  - Điểm này khác research R11 (*no object policy*).
+- Máy chủ vẫn lưu file và ký link 60 s sau khi tự kiểm vai (`lib/storage/vfda-reports.js`).
+- Trước migration này, không migration nào tạo bucket, nên lần xuất PDF đầu tiên trên Supabase sẽ lỗi.
+- Test `tests/unit/m10-reports-bucket.test.js` được viết trước và đã thấy đỏ (5/6). Với `M10_PGLITE` đạt 6/6: staff và admin ghi và đọc được; legal, member, partner và anon bị từ chối; bucket khác vẫn đóng.
 
 ## 3. Các bản sửa
 
@@ -40,35 +57,37 @@ Thay đổi dữ liệu D3 (`project.created_at`, `location_query.created_at`) �
 
 ## 4. Kết quả kiểm
 
-Mười lệnh offline được chạy tại `dfe140f`. Sau commit đó chỉ còn thay đổi tài liệu.
+Mười lệnh offline được chạy tại `dfe140f`. Sáu lệnh được chạy lại sau các bản sửa của converge (§5), trước commit cuối; cột *Lần cuối* ghi kết quả đó.
 
-| Lệnh | Kết quả |
-|---|---|
-| `python3 data/seed/generate_seed.py && python3 data/seed/check_seed.py` | PASS, `data/` sạch |
-| `python3 data/schema/load_check.py` | PASS |
-| `python3 tools/build_supabase.py --check` | OK |
-| `uv run tools/start_feature.py --check` | OK |
-| `npm test` | 1377 test: 1375 đạt, 0 lỗi, 2 bỏ qua (hai ca PGlite khi không đặt `M10_PGLITE`) |
-| `npm run build` | OK |
-| `npm run build:ci-check` | OK |
-| `npm run check:ui` | OK, tổng U1–U5 bằng baseline |
-| `npm run check:i18n` | vi/en đủ |
-| `npm run test:visual` | 70 đạt, 0 lỗi, 6 bỏ qua |
-| `npm run test:rls` (Nam Tran, `cinematch-dev`) | xanh, gồm `tests/rls/m10-rls.test.js` (T046) |
-| `npm run check:supabase` (Nam Tran, `cinematch-dev`) | xanh |
+| Lệnh | Kết quả (`dfe140f`) | Lần cuối |
+|---|---|---|
+| `python3 data/seed/generate_seed.py && python3 data/seed/check_seed.py` | PASS, `data/` sạch | — |
+| `python3 data/schema/load_check.py` | PASS | — |
+| `python3 tools/build_supabase.py --check` | OK | — |
+| `uv run tools/start_feature.py --check` | OK | — |
+| `npm test` | 1377 test: 1375 đạt, 0 lỗi, 2 bỏ qua (ca PGlite khi không đặt `M10_PGLITE`) | 1388 test: 1385 đạt, 0 lỗi, 3 bỏ qua |
+| `npm run build` | OK | OK |
+| `npm run build:ci-check` | OK | OK |
+| `npm run check:ui` | OK, tổng U1–U5 bằng baseline | OK, bằng baseline |
+| `npm run check:i18n` | vi/en đủ | vi/en đủ |
+| `npm run test:visual` | 70 đạt, 0 lỗi, 6 bỏ qua | 79 đạt, 0 lỗi, 9 bỏ qua |
+| `npm run test:rls` (Nam Tran, `cinematch-dev`) | xanh, gồm `tests/rls/m10-rls.test.js` (T046) | chưa chạy lại; bucket mới cần `db push` trước |
+| `npm run check:supabase` (Nam Tran, `cinematch-dev`) | xanh | chưa chạy lại |
 
-## 5. Kết quả `/speckit-converge`
+## 5. Kết quả `/speckit-converge` và các bản sửa theo sau
 
-- FR-001 … FR-009 đều có code và test. Kết quả là *tasks_appended*: thêm Phase 9 vào `tasks.md`.
-- **T114 (FR-007, cần làm trước khi dùng thật):** không migration nào tạo bucket riêng `vfda-reports`. Lần xuất PDF đầu tiên trên Supabase sẽ lỗi ở bước upload. Cách sửa: thêm một migration **mới**, theo mẫu bucket của M5.
-- **T115 (Constitution III):** phần *Offline checks* của quickstart chưa ghi `check:ui`, `check:i18n`, `test:visual` và lệnh cài Playwright.
-- Việc còn mở đã có task riêng:
-  - T008/T014: chưa có test cho `created_at` khi tạo dự án hoặc truy vấn (D3).
-  - T037: chưa chụp ảnh SC-38.
-  - T109: chưa rà soát khả năng truy cập.
-  - T110: chưa ghi các điểm thiết kế cần người quyết.
-  - T111: chưa có script dữ liệu cho SC-001.
-  - Một số task ở Phase 1–2 và T040 chưa được đánh dấu.
+- FR-001 … FR-009 đều có code và test. Kết quả là *tasks_appended*: thêm Phase 9 (T114, T115) vào `tasks.md`.
+- Nam Tran đã quyết ngày 22/12/2026, và các việc sau đều nằm trong commit cuối:
+  - **T114** đã xong: bucket `vfda-reports` và chính sách truy cập (§2.2).
+  - **T115** đã xong: quickstart *Offline checks* ghi thêm lệnh cài Playwright, `check:ui`, `check:i18n` và `test:visual`; *Prerequisites* ghi ba migration của M10 và bucket.
+  - **T008 / T014** đã xong: `tests/unit/m10-created-at.test.js` đạt 5/5 ngay lần đầu, vì code đã có từ lát 3. Test kiểm `created_at` khi tạo mới, kiểm việc lọc theo kỳ (tháng này có, tháng trước không) và kiểm `DEFAULT now()` trên PostgreSQL.
+  - **T037** đã xong: ảnh SC-38 (§6).
+  - **T109** hoãn sang E6 (kiểm tra khả năng truy cập tự động).
+  - **T111** (SC-001) giao Tester, mã kịch bản M10-15.
+  - **T110** (các điểm thiết kế) vẫn mở.
+- Ảnh SC-38 cho thấy hai lỗi bố cục có sẵn từ lát 1, chưa sửa (build-log Entry 30):
+  - Ở 360/390 px, tiêu đề bảng so sánh bị ép vào một cột hẹp, mỗi dòng một từ.
+  - Ở 1440 px, tiêu đề cột *Người gửi và thời gian* của hàng chờ bị cắt, và cột *Đã thay đổi* chạm mép panel.
 
 ## 6. Ảnh tham chiếu (`tests/visual/__screenshots__/`)
 
@@ -77,19 +96,20 @@ Mỗi ảnh có bản ở 4 bề rộng: w360, w390, w768, w1440.
 | Màn | Ảnh | Trạng thái |
 |---|---|---|
 | SC-34 | `sc34-overview-admin` | mới |
+| SC-38 | `sc38-first-item`, `sc38-reason-error` (4 bề rộng); `sc38-en` (chỉ 1440) | mới (T037); ghi lại cả hai lỗi bố cục ở §5 |
 | SC-39 | `sc39-q3-table`, `sc39-q3-charts`, `sc39-september` | mới |
 | SC-40 | `sc40-empty`, `sc40-seed-report` | mới |
 | SC-41 | `sc41-list`, `sc41-thu-ha-september`, `sc41-date-error` | mới |
 | `/dev/ui` | `dev-ui-w768`, `dev-ui-w1440` | đổi: header theo vai (gập ở 768, link ở hàng riêng ở 1440) |
 
-- Tổng cộng 36 ảnh mới và 2 ảnh đổi.
+- Tổng cộng 45 ảnh mới và 2 ảnh đổi.
 - Không ảnh nào được so với frame Figma: Figma MCP bị giới hạn gói Starter. Các màn được dựng theo Screen Spec và mockup trong `docs/screens/img/`. Phần khác biệt ghi ở build-log Entry 25–28.
 
 ## 7. Người duyệt (chủ file, AGENTS.md §7)
 
 | Phần | Người duyệt |
 |---|---|
-| `app/`, `lib/`, `specs/010-m10-backoffice/`, `middleware.js`, `app/components/site-header.js`, `app/components/ui/header.js`, `supabase/migrations/` | Nguyễn Trần Nam |
+| `app/`, `lib/`, `specs/010-m10-backoffice/`, `middleware.js`, `app/components/site-header.js`, `app/components/ui/header.js`, `supabase/migrations/` (gồm bucket mới) | Nguyễn Trần Nam |
 | `data/`, `tools/dm_model2.py` | Nguyễn Huy Trung |
 | `tests/`, `docs/test/tester-backlog.md` | Trịnh Loan Trang |
 | `docs/build/build-log.md`, `docs/ai-use-log.md` | Nguyễn Quốc Tuấn |
@@ -97,5 +117,5 @@ Mỗi ảnh có bản ở 4 bề rộng: w360, w390, w768, w1440.
 ## 8. Chưa làm: kịch bản trình duyệt — giao Tester (docs/test/tester-backlog.md)
 
 - Ngày 22/12/2026, Nguyễn Trần Nam quyết định giao các kịch bản trình duyệt của lát 2–5 cho Tester. Các kịch bản này chạy trên localhost, Preview và Production; tác tử không chạy bước nào.
-- Có 14 kịch bản, từ M10-01 đến M10-14, gồm cả phiên đo giờ SC-002 và kiểm tra của người thứ hai SC-003.
-- Trong `tasks.md`, các task T056, T072, T094 và T107 vẫn được đánh dấu, nhưng chỉ cho phần offline. Phần trình duyệt của chúng, cùng các ý trình duyệt và SC-002/SC-003 của T112, được ghi *assigned to Tester*. T112 vẫn mở.
+- Có 15 kịch bản: M10-01 đến M10-14 cho lát 2–5, gồm cả phiên đo giờ SC-002 và kiểm tra của người thứ hai SC-003; thêm M10-15 là phiên đo giờ SC-001 của lát 1 (T111).
+- Trong `tasks.md`, các task T056, T072, T094 và T107 vẫn được đánh dấu, nhưng chỉ cho phần offline; cạnh mỗi task có ghi mã kịch bản tương ứng. Phần trình duyệt của chúng, các ý trình duyệt và SC-001/002/003 của T112, cùng T111, được ghi *assigned to Tester*. T111 và T112 vẫn mở.
