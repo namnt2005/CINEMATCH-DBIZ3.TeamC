@@ -100,7 +100,7 @@ export default function AuditClient({ initial }) {
       <Panel as="form" className={styles.filters} aria-label={t('audit.filters')}
         onSubmit={(e) => { e.preventDefault(); search(form); }}>
         <div className={styles.fields}>
-          <FilterDropdown className={styles.wide} label={t('audit.filter.person')} value={form.admin_id} onChange={set('admin_id')}
+          <FilterDropdown className={`${styles.wide} ${styles.personField}`} label={t('audit.filter.person')} value={form.admin_id} onChange={set('admin_id')}
             options={[{ value: '', label: t('audit.filter.everyone') }, ...people.map(p => ({ value: p.user_id, label: personLabel(p) }))]} />
           <FilterDropdown className={styles.wide} label={t('audit.filter.action')} value={form.action} onChange={set('action')}
             options={[{ value: '', label: t('audit.filter.all_actions') }, ...actions.map(a => ({ value: a, label: a }))]} />

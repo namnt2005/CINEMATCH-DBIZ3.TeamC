@@ -114,7 +114,15 @@ describe('Migration — quarterly report on PGlite (T078)', () => {
     const report = randomUUID();
     await db.query(`INSERT INTO public.quarterly_report (report_id, period_start, period_end, demand_index, narrative_vi, narrative_en)
       VALUES ($1, '2026-04-01', '2026-06-30', '[]'::jsonb, 'Có 6 dự án [I1].', '6 projects [I1].')`, [report]);
-    const audits = async (action) => (await db.query('SELECT admin_id FROM public.audit_log WHERE target_id = $1 AND action = $2', [report, action])).rows;
+    // audit_log is readable by admin only (rls_audit_log_select_admin), so the rows are read as the owner; the role
+    // the test was acting as is then taken again
+    const audits = async (action) => {
+      const acting = (await db.query('SELECT current_user AS u')).rows[0].u === 'authenticated';
+      await db.exec('RESET ROLE;');
+      const { rows } = await db.query('SELECT admin_id FROM public.audit_log WHERE target_id = $1 AND action = $2', [report, action]);
+      if (acting) await db.exec('SET ROLE authenticated;');
+      return rows;
+    };
     const as = async (user) => db.exec(`RESET ROLE; SELECT set_config('request.jwt.claim.sub', '${user}', false); SET ROLE authenticated;`);
 
     // the CHECK, as the owner

@@ -6,6 +6,14 @@
 .fields { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); }
 /* Person and action lists take their column, past the 280 px of Filter Dropdown, so long names stay whole */
 .fields .wide { max-width: none; }
+
+/* Up to 390 px the person list takes the whole width of the filters with less side padding, so the longest name
+   ("Trần Minh Quân · Ban Pháp chế VFDA") shows whole while the list is closed, in VI and EN */
+@media (max-width: 390px) {
+  .fields .personField { width: 100%; }
+  .fields .personField select { padding-left: var(--space-12); padding-right: calc(var(--space-8) + var(--icon-size) + var(--space-4)); }
+  .fields .personField svg { right: var(--space-8); }
+}
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; }
 
 .results { display: grid; gap: var(--space-12); min-width: 0; }
