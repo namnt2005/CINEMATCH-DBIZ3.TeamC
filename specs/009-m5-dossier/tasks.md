@@ -222,7 +222,7 @@ All three stories are P1 in the spec. US-1 goes first, as plan.md *Constitution 
     - *Document kit* in app/projects/[id]/project-nav.js;
     - the SC-27 *Upload* row actions become links to SC-26 in app/projects/[id]/dossier/page.js (the SC-28 link waits for T046, analysis I8; M2 tests stay green);
     - `documents.*` and `dashboard.nav.documents` texts in lib/i18n/vi.json, lib/i18n/en.json.
-- [ ] T027 [US1] Quickstart slice 1 on `cinematch-dev`, after Nam Tran's `npx supabase db push --remote` and `node scripts/seed-supabase.mjs --reset` (Nam Tran, seed member); results in specs/009-m5-dossier/quickstart.md §Results (US-1)
+- [ ] T027 [US1] Quickstart slice 1 on `cinematch-dev`, after Nam Tran's `npx supabase db push --remote` and `node scripts/seed-supabase.mjs --reset` (Nam Tran, seed member); results in specs/009-m5-dossier/quickstart.md §Results (US-1) — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-64..E3-69)
 
 **Checkpoint**: the kit, uploads and downloads work and match SC-27 — demo before going on.
 
@@ -332,7 +332,7 @@ All three stories are P1 in the spec. US-1 goes first, as plan.md *Constitution 
     - the SC-27 *Draft Vietnamese version* action links here (app/projects/[id]/dossier/page.js; I8);
     - `drafts.*`, `glossary.*`, `dashboard.nav.drafts` in lib/i18n/vi.json, lib/i18n/en.json.
   - (verifies T035)
-- [ ] T047 [US2] Quickstart slice 2 on `cinematch-dev` (Nam Tran, seed member and the Bến Xưa user; Gemini only with a paid key and invented scripts); results in specs/009-m5-dossier/quickstart.md §Results (US-2)
+- [ ] T047 [US2] Quickstart slice 2 on `cinematch-dev` (Nam Tran, seed member and the Bến Xưa user; Gemini only with a paid key and invented scripts); results in specs/009-m5-dossier/quickstart.md §Results (US-2) — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-70..E3-77)
 
 **Checkpoint**: drafts, proofreading, glossary and the PDF work; component b follows BR-002 on every screen.
 
@@ -361,18 +361,20 @@ All three stories are P1 in the spec. US-1 goes first, as plan.md *Constitution 
 
 - [X] T049 [US3] Implement app/api/projects/[id]/countdown/route.js: `force-dynamic`, membership as M2's timeline route, answer `{ timeline_view: await getTimeline(...) }` with no other calculation (verifies T048). If T048 shows a difference from `licensingTimeline()`, record it in research.md R11 and ask Nam Tran before changing lib/licensing/timeline.js. (FR-007, FR-008, BR-005)
   - *Done 11/11/2026*: no gap found — the route answers M2's getTimeline unchanged. The rest of T048 (FR-008, the passed date, the static checks, 404) was written after this task and was green at once (recorded in the build log).
-- [ ] T050 [US3] Quickstart slice 3 on `cinematch-dev` (Nam Tran); results in specs/009-m5-dossier/quickstart.md §Results (US-3)
+- [ ] T050 [US3] Quickstart slice 3 on `cinematch-dev` (Nam Tran); results in specs/009-m5-dossier/quickstart.md §Results (US-3) — **assigned to Tester** 22/12/2026 (`docs/test/tester-backlog.md` E3-78..E3-80)
 
 ---
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T051 [P] Check every new text and layout:
+- [X] T051 [P] Check every new text and layout:
   - `node scripts/check-i18n.mjs`, tests/unit/i18n-no-hardcoded.test.js, tests/unit/banned-words.test.js;
   - SC-26 and SC-29 at 360 px; SC-28 at 768 px and 360 px (in an iframe of that width, build-log Entry 10).
   - *Offline part done 11/11/2026*: check-i18n complete, hard-coded-text and banned-words tests pass. The 360 / 768 px check needs a signed-in browser session (Nam Tran).
+  - *Layout part done 22/12/2026 on `integration/ui-batch2`*: `npm run test:visual` captures SC-26 and SC-29 at 360 px and SC-28 at 768 px (two columns) and 360 px (one column) with no sideways scrolling (`tests/visual/project-files.spec.js`, images `proj-sc26-*`, `proj-sc28-*`, `proj-sc29-*`). The same check on a real phone with a member sign-in is E3-80.
 - [ ] T052 Run the full checks: `npm test`, `npm run build`, `npm run build:ci-check` (no route prerendered; fonts traced), `uv run tools/start_feature.py --check`, `python3 tools/build_supabase.py --check`, `python3 data/seed/check_seed.py`, `python3 data/schema/load_check.py`. Online by Nam Tran: `npm run test:rls`, `npm run check:supabase`. Time the PDF of a 14-paragraph draft (under 5 s, plan.md Performance Goals).
   - *Offline part done 11/11/2026*: all offline checks pass (quickstart §Results); PDF of 14 paragraphs 132 ms cold. Online part due: `npm run test:rls`, `npm run check:supabase`.
+  - *Offline part run again 22/12/2026 on `integration/ui-batch2`*: all pass (quickstart §Results). Online part still due (Nam Tran).
 - [X] T053 Add the build-log entry in docs/build/build-log.md and the AI-use row in docs/ai-use-log.md:
   - the feature row;
   - the run entry with who ran and who reviewed (reviewer cells left empty until a person reviews);

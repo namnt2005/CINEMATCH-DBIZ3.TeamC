@@ -478,6 +478,23 @@ did and what the humans decided.
 | Human review | Not yet reviewed by a person |
 | Commit | `feat(ui): G-PROJ notices and consultation` (hash in the next entry). Not pushed |
 
+### Entry 33: 22/12/2026 Nam Tran — E3 batch 2 closed (G-PROJ); browser scenarios assigned to the Tester
+
+| Field | Value |
+|---|---|
+| Path and agent | Claude Code (VS Code extension), prompt of Nam Tran, branch `integration/ui-batch2`. The closing commit has documents only: no code changed and no browser step run. Committed by the agent at Nam Tran's request. Reviewer: **none yet** |
+| Commits of the branch (`git log main..HEAD --oneline`) | (Entry 32 was committed as `f33b1e8`.) `a25c59d` feat(ui): G-PROJ shell and dashboard · `ce7254f` feat(ui): G-PROJ content, dossier, documents, bilingual, timeline · `f33b1e8` feat(ui): G-PROJ notices and consultation · this commit `docs(ui): close integration/ui-batch2, scenarios assigned to Tester` |
+| Screens | Project workspace and sidebar (X-05), SC-10, SC-11, SC-12, SC-13, project content check, SC-27, SC-26, SC-28, SC-29, SC-32 and its print page, SC-33. Captures: 120 `proj-*` (30 states × 4 widths). Review: `docs/design/review/integration-ui-batch2/PR.md` |
+| SC-12 item #11 *Recent activity* | Not built: `lib/` has only `listNotifications(userId)` and a `notification` row has no project link; filtering by project needs a `lib/` change, not allowed in E3. Remaining work, §3 row 100 |
+| Decision of Nguyễn Trần Nam (22/12/2026) | The unrun quickstart steps of the tasks closed with this batch are assigned to the Tester: `docs/test/tester-backlog.md` E3-54 … E3-95 (screens of the batch: E3-46 … E3-53). The tasks are marked *assigned to Tester*: M2 T053, T065, T066 (SC-37 at 360 px only); M5 T027, T047, T050; M7 T026, T033, T044 (E3-93, the real email, only after the reviewer agrees). The backlog states that the member captures of batch 2 use the staff role (`MOCK_STAFF_USER_ID`) and that the Tester checks the member header and rights on `/projects/*` |
+| Tasks that need only commands | Ticked: M5 T051 (layout part covered by the captures of SC-26, SC-28, SC-29 at 360 / 768 px); M7 T001 (baseline run on this branch, all pass). Left open, offline part run and recorded in quickstart §Results: M2 T067 and M5 T052 (`npm run test:rls`, `npm run check:supabase` are online, Nam Tran) |
+| Protected paths | `git diff --stat main -- lib app/api supabase data docs/spec docs/screens`: only `lib/i18n/en.json` and `lib/i18n/vi.json`, +19 lines each, insertions only (19 new keys). No `tests/rls/` (batch 3) |
+| Commands and results | `npm test` 1391 tests: **1388 pass, 0 fail, 3 skipped**; `npm run build` OK; `npm run build:ci-check` OK; `npm run check:i18n` complete; `npm run check:ui` OK; `npm run test:visual` **270 passed, 0 failed, 6 skipped** (6.4 min, run alone, after the build); `uv run tools/start_feature.py --check` OK; `python3 tools/build_supabase.py --check` OK; `python3 data/seed/check_seed.py` PASS; `python3 data/schema/load_check.py` SQLite PASS, 50 tables, 463 rows |
+| `check:ui` before → after | U1 333 → 198, U2 767 → 422, U3 0 → 0, U4 1 → 1, U5 193 → 121. `docs/design/ui-baseline.json` already holds the lower numbers (written with each cluster); `check-ui --update` at the close gives the same numbers |
+| Conflicts | None new. Open: §3 rows 95, 97, 98, 100 |
+| Human review | Not yet reviewed by a person. `docs/test/tester-backlog.md` is reviewed by its owner (Trịnh Loan Trang) |
+| Commit | `docs(ui): close integration/ui-batch2, scenarios assigned to Tester` (hash in the next entry). Not pushed |
+
 ## 3. Spec issues found while building
 
 Every gap the build uncovers goes back to `docs/spec/` as an open question or a spec change. It
@@ -584,6 +601,7 @@ is never fixed silently in code.
 | 97 | E3 batch 2, G-PROJ (22/12/2026) | X-05 carries `project=` to `/locations`, `/partners` and `/consult`. `/locations` and `/partners` do not read it yet, and `/requests?project=` has no project sidebar (G-PART). `/consult` now reads it: the project workspace with *VFDA consultation* marked, and `next=` keeps it through sign-in; the consultation request itself has no project field. | Links built as X-05 says; target pages unchanged outside this group. | Open — M3 and M4 owners (what `project=` should do on their pages). |
 | 98 | E3 batch 2, G-PROJ (22/12/2026) | The offline mock gives a user id only to `vfda_staff`, so the member captures run on extra dev servers with `MOCK_STAFF_USER_ID` set to a seed member; their header is the staff header. | Captures show the member's page body; the member header is checked by the Tester (E3-46). | Open — SYS owner (a member mock role would remove the workaround). |
 | 99 | E3 batch 2, SC-29 (22/12/2026) | The milestone states and the recommended-date card change with today's date; the English label first written for a missed date, *passed*, is a BR-003 banned word (`tests/unit/banned-words.test.js`). | Label changed to *overdue* (vi *đã qua*); the SC-29 card and axis are masked in the captures. | Resolved 22/12/2026. |
+| 100 | E3 batch 2, SC-12 (22/12/2026) | SC-12 item #11 *Recent activity* reads the project's `notification` rows (`event_type`), 3 latest. The only function in `lib/` is `listNotifications(userId)` (`lib/db/notifications.js`): it lists by user, and a `notification` row has no project column; the seed payloads carry no project id either (e.g. `{"province":"Ninh Bình"}`). The list cannot be filtered by project without changing `lib/` (not allowed in E3). | Not built; SC-12 has no *Recent activity* block and no capture of it. | Open — remaining work: M0 / SYS owner adds a project link to notifications (or a `lib/` function by project), then the block and its capture are added. |
 
 ## 4. Agent mistakes worth remembering
 
