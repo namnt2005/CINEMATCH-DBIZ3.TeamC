@@ -1,4 +1,5 @@
-// Panel — paper box, 1 px border, radius 12 (frame 54:2492, "Panel paper + border 1 px"; 20 px padding at desktop).
+// Panel — paper box, 1 px border, radius 8; a large panel (padding="large") has radius 16 (X-18).
+// Frame 54:2492, "Panel paper + border 1 px"; 20 px padding at desktop.
 import styles from './panel.module.css';
 import { cx } from './cx.js';
 

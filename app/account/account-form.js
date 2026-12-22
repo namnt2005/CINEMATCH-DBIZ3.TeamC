@@ -2,16 +2,27 @@
 // SC-08 My account, in the order of docs/screens/screen-spec-SC-08.md: title (#2) → profile fields and
 // Save (#3–#8) → email, role and Change password (#9–#10) → language (#11) → accepted documents (#12)
 // → notifications (#13) → Delete my account (#14–#16); then the error and success states.
-import { useMemo, useState } from 'react';
+// Look: Light v4 tokens and app/components/ui/ (states Edited, Saving, Saved, Save failed,
+// Deactivation confirmation). Deleting needs DELETE typed exactly (SR-234) and then a confirmation dialog.
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useT, setLocale } from '../../lib/i18n/client.js';
 import { formatDate, formatTime } from '../../lib/i18n/format.js';
 import { validateAccountPatch } from '../../lib/auth/account-input.js';
 import { CREW_ROLES } from '../../lib/auth/signup-input.js';
-import { COUNTRY_CODES } from '../../lib/auth/countries.js';
 import AuthFrame from '../components/auth/frame.js';
-import { Field, postJson } from '../components/auth/fields.js';
-import { C, card, panel, link, button, pair, fieldError } from '../components/auth/styles.js';
+import { useCountryOptions, postJson } from '../components/auth/fields.js';
+import PageHeader from '../components/ui/page-header.js';
+import Panel from '../components/ui/panel.js';
+import FormRow from '../components/ui/form-row.js';
+import TextField from '../components/ui/text-field.js';
+import Select from '../components/ui/select.js';
+import Button from '../components/ui/button.js';
+import Notice from '../components/ui/notice.js';
+import LanguageSwitch from '../components/ui/language-switch.js';
+import DataTable from '../components/ui/data-table.js';
+import Dialog from '../components/ui/dialog.js';
+import styles from './account.module.css';
 
 const fromAccount = (a) => ({
   full_name: a.full_name || '', crew_role: a.crew_role || '',
@@ -29,17 +40,14 @@ export default function AccountForm({ account }) {
   const [serverErrors, setServerErrors] = useState({});
   const [resetSent, setResetSent] = useState(false);
   const [confirm, setConfirm] = useState('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
 
   const changed = Object.fromEntries(Object.entries(form).filter(([k, v]) => v !== saved[k]));
   const check = validateAccountPatch(changed);
   const canSave = Object.keys(changed).length > 0 && check.ok && !saving;
-  const countries = useMemo(() => {
-    let names;
-    try { names = new Intl.DisplayNames([locale], { type: 'region' }); } catch { names = null; }
-    return COUNTRY_CODES.map(code => ({ code, name: names?.of(code) || code })).sort((a, b) => a.name.localeCompare(b.name, locale));
-  }, [locale]);
+  const countries = useCountryOptions(locale);
   const set = (name) => (e) => { setForm(f => ({ ...f, [name]: e.target.value })); setServerErrors(s => ({ ...s, [name]: undefined })); };
   const errorOf = (name) => serverErrors[name] || (name in changed && check.errors[name] ? t(check.errors[name]) : null);
 
@@ -71,124 +79,123 @@ export default function AccountForm({ account }) {
     setDeleting(true); setDeleteFailed(false);
     const { status } = await postJson('/api/account/deactivate', { confirm });
     if (status === 200) { window.location.assign('/?account_deleted=1'); return; }
-    setDeleting(false); setDeleteFailed(true);
+    setDeleting(false); setConfirmOpen(false); setDeleteFailed(true);
   }
+
+  const consentColumns = [
+    { key: 'consent_version', label: t('account.documents.version') },
+    { key: 'accepted_at', label: t('account.documents.accepted_at'),
+      render: (c) => t('notification.when', { date: formatDate(c.accepted_at), time: formatTime(c.accepted_at) }) },
+    { key: 'open', label: t('account.documents.open'), render: (c) => (
+      <>
+        <a href={`/terms?version=${encodeURIComponent(c.consent_version)}`} className={styles.link}>{t('frame.terms')}</a>{' · '}
+        <a href={`/privacy?version=${encodeURIComponent(c.consent_version)}`} className={styles.link}>{t('frame.privacy')}</a>
+      </>
+    ) }
+  ];
 
   return (
     <AuthFrame>
-      <fieldset disabled={deleting} style={{ border: 'none', padding: 0, margin: 0, maxWidth: '52rem', marginInline: 'auto' }}>
-        <h1 style={{ fontSize: '1.875rem', margin: '0 0 0.25rem' }}>{t('account.title')}</h1>
-        <p style={{ color: C.muted, margin: '0 0 1.5rem' }}>{t('account.lead')}</p>
-        {deleting ? <p role="status" style={{ ...panel, marginBottom: '1rem' }}>{t('account.deleting')}</p> : null}
-        {notice ? <p role={notice.type === 'error' ? 'alert' : 'status'} style={{ ...panel, background: notice.type === 'error' ? C.redSoft : '#dcfce7', color: notice.type === 'error' ? C.red : C.green, marginBottom: '1rem' }}>{notice.text}</p> : null}
+      <div className={styles.page}>
+        <PageHeader title={t('account.title')} lead={<p>{t('account.lead')}</p>} />
+        <fieldset disabled={deleting} className={styles.fieldset}>
+          {deleting ? <Notice tone="info">{t('account.deleting')}</Notice> : null}
+          {notice ? <Notice tone={notice.type === 'error' ? 'danger' : 'success'}>{notice.text}</Notice> : null}
 
-        {/* #3–#8 profile and organisation */}
-        <form onSubmit={save} noValidate style={{ ...card, marginBottom: '1.25rem' }}>
-          <h2 style={{ fontSize: '1.125rem', margin: '0 0 1rem' }}>{t('account.profile')}</h2>
-          <div style={pair}>
-            <Field id="full_name" label={t('signup.full_name')} error={errorOf('full_name')}>
-              {(p) => <input {...p} autoComplete="name" maxLength={120} value={form.full_name} onChange={set('full_name')} />}
-            </Field>
-            <Field id="crew_role" label={t('signup.crew_role')} error={errorOf('crew_role')}>
-              {(p) => (
-                <select {...p} value={form.crew_role} onChange={set('crew_role')}>
-                  <option value="">{t('signup.crew_role_placeholder')}</option>
-                  {CREW_ROLES.map(r => <option key={r} value={r}>{t(`signup.crew_role.${r}`)}</option>)}
-                </select>
-              )}
-            </Field>
-          </div>
-          {!account.organisation ? <p style={{ ...fieldError, marginTop: 0 }}>{t('account.add_organisation')}</p> : null}
-          <div style={pair}>
-            <Field id="org_name" label={t('signup.org_name')} error={errorOf('org_name')}>
-              {(p) => <input {...p} autoComplete="organization" maxLength={200} value={form.org_name} onChange={set('org_name')} />}
-            </Field>
-            <Field id="country" label={t('signup.country')} error={errorOf('country')}>
-              {(p) => (
-                <select {...p} autoComplete="country" value={form.country} onChange={set('country')}>
-                  <option value="">{t('signup.country_placeholder')}</option>
-                  {countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
-                </select>
-              )}
-            </Field>
-          </div>
-          <Field id="website" label={t('signup.website')} optional={t('signup.optional')} error={errorOf('website')}>
-            {(p) => <input {...p} type="url" autoComplete="url" maxLength={300} placeholder="https://" value={form.website} onChange={set('website')} />}
-          </Field>
-          <button type="submit" disabled={!canSave} style={{ ...button(!canSave), width: 'auto', padding: '0.625rem 1.25rem' }}>
-            {saving ? t('account.saving') : t('account.save')}
-          </button>
-        </form>
+          {/* #3–#8 profile and organisation */}
+          <Panel padding="large" aria-labelledby="account-profile">
+            <h2 id="account-profile" className={styles.sectionTitle}>{t('account.profile')}</h2>
+            <form onSubmit={save} noValidate className={styles.form}>
+              <FormRow>
+                <TextField id="full_name" label={t('signup.full_name')} autoComplete="name" maxLength={120}
+                  value={form.full_name} onChange={set('full_name')} error={errorOf('full_name')} />
+                <Select id="crew_role" label={t('signup.crew_role')} placeholder={t('signup.crew_role_placeholder')}
+                  options={CREW_ROLES.map(r => ({ value: r, label: t(`signup.crew_role.${r}`) }))}
+                  value={form.crew_role} onChange={set('crew_role')} error={errorOf('crew_role')} />
+              </FormRow>
+              {!account.organisation ? <p className={styles.warn}>{t('account.add_organisation')}</p> : null}
+              <FormRow>
+                <TextField id="org_name" label={t('signup.org_name')} autoComplete="organization" maxLength={200}
+                  value={form.org_name} onChange={set('org_name')} error={errorOf('org_name')} />
+                <Select id="country" label={t('signup.country')} autoComplete="country" placeholder={t('signup.country_placeholder')}
+                  options={countries} value={form.country} onChange={set('country')} error={errorOf('country')} />
+              </FormRow>
+              <TextField id="website" type="url" autoComplete="url" maxLength={300} placeholder="https://"
+                label={<>{t('signup.website')} <span className={styles.note}>{t('signup.optional')}</span></>}
+                value={form.website} onChange={set('website')} error={errorOf('website')} />
+              <div className={styles.actions}>
+                <Button type="submit" disabled={!canSave} busy={saving}>{saving ? t('account.saving') : t('account.save')}</Button>
+              </div>
+            </form>
+          </Panel>
 
-        {/* #9–#10 sign-in: email and role read-only (SR-231, SR-232), Change password (FR-003) */}
-        <section style={{ ...card, marginBottom: '1.25rem' }}>
-          <h2 style={{ fontSize: '1.125rem', margin: '0 0 1rem' }}>{t('account.sign_in')}</h2>
-          <dl style={{ display: 'grid', gridTemplateColumns: 'minmax(8rem, 12rem) 1fr', gap: '0.5rem 1rem', margin: '0 0 1rem' }}>
-            <dt style={{ color: C.muted }}>{t('signup.email')}</dt>
-            <dd style={{ margin: 0 }}>{account.email} · <span style={{ color: account.email_verified ? C.green : C.red }}>{account.email_verified ? t('account.verified') : t('account.not_verified')}</span></dd>
-            <dt style={{ color: C.muted }}>{t('account.role')}</dt>
-            <dd style={{ margin: 0 }}>{t(`role.${account.role}`)} <span style={{ color: C.muted }}>· {t('account.role_note')}</span></dd>
-          </dl>
-          {resetSent
-            ? <p role="status" style={{ margin: 0 }}>{t('forgot.success', { email: account.email })}</p>
-            : <button type="button" onClick={sendReset} style={{ ...button(false, 'secondary'), width: 'auto', padding: '0.5rem 1rem' }}>{t('account.change_password')}</button>}
-        </section>
+          {/* #9–#10 sign-in: email and role read-only (SR-231, SR-232), Change password (FR-003) */}
+          <Panel padding="large" aria-labelledby="account-signin">
+            <h2 id="account-signin" className={styles.sectionTitle}>{t('account.sign_in')}</h2>
+            <dl className={styles.facts}>
+              <dt>{t('signup.email')}</dt>
+              <dd>
+                {account.email} · <span className={account.email_verified ? styles.verified : styles.notVerified}>
+                  {account.email_verified ? t('account.verified') : t('account.not_verified')}
+                </span>
+              </dd>
+              <dt>{t('account.role')}</dt>
+              <dd>{t(`role.${account.role}`)} <span className={styles.note}>· {t('account.role_note')}</span></dd>
+            </dl>
+            {resetSent
+              ? <Notice tone="success">{t('forgot.success', { email: account.email })}</Notice>
+              : <Button variant="secondary" onClick={sendReset}>{t('account.change_password')}</Button>}
+          </Panel>
 
-        {/* #11 language (FR-005): saved to the profile and the cookie, page re-rendered */}
-        <section style={{ ...card, marginBottom: '1.25rem' }}>
-          <h2 style={{ fontSize: '1.125rem', margin: '0 0 0.75rem' }}>{t('account.language')}</h2>
-          <div role="group" aria-label={t('frame.language')} style={{ display: 'flex', gap: '0.5rem' }}>
-            {['vi', 'en'].map(value => (
-              <button key={value} type="button" lang={value} aria-pressed={locale === value}
-                onClick={() => locale !== value && setLocale(value, router, { signedIn: true })}
-                style={{ border: `1px solid ${locale === value ? C.navy : C.border}`, background: locale === value ? '#e8eef7' : '#fff', fontWeight: locale === value ? 700 : 400, borderRadius: '9999px', padding: '0.375rem 0.875rem', cursor: 'pointer' }}>
-                {t(`legal.language.${value}`)}
-              </button>
-            ))}
-          </div>
-        </section>
+          {/* #11 language (FR-005): saved to the profile and the cookie, page re-rendered */}
+          <Panel padding="large" aria-labelledby="account-language">
+            <h2 id="account-language" className={styles.sectionTitle}>{t('account.language')}</h2>
+            <LanguageSwitch
+              locale={locale} label={t('frame.language')}
+              options={[{ value: 'vi', label: t('legal.language.vi') }, { value: 'en', label: t('legal.language.en') }]}
+              onChange={(value) => setLocale(value, router, { signedIn: true })}
+            />
+          </Panel>
 
-        {/* #12 accepted documents, read-only (SR-235, BR-003) */}
-        <section style={{ ...card, marginBottom: '1.25rem' }}>
-          <h2 style={{ fontSize: '1.125rem', margin: '0 0 0.75rem' }}>{t('account.documents')}</h2>
-          {account.consents.length === 0 ? <p style={{ margin: 0, color: C.muted }}>{t('legal.record.none')}</p> : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9375rem' }}>
-              <thead><tr style={{ textAlign: 'left', color: C.muted }}><th style={{ padding: '0.375rem 0' }}>{t('account.documents.version')}</th><th>{t('account.documents.accepted_at')}</th><th>{t('account.documents.open')}</th></tr></thead>
-              <tbody>
-                {account.consents.map(c => (
-                  <tr key={c.consent_version} style={{ borderTop: `1px solid ${C.border}` }}>
-                    <td style={{ padding: '0.375rem 0' }}>{c.consent_version}</td>
-                    <td>{t('notification.when', { date: formatDate(c.accepted_at), time: formatTime(c.accepted_at) })}</td>
-                    <td>
-                      <a href={`/terms?version=${encodeURIComponent(c.consent_version)}`} style={link}>{t('frame.terms')}</a>{' · '}
-                      <a href={`/privacy?version=${encodeURIComponent(c.consent_version)}`} style={link}>{t('frame.privacy')}</a>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
+          {/* #12 accepted documents, read-only (SR-235, BR-003) */}
+          <Panel padding="large" aria-labelledby="account-documents">
+            <h2 id="account-documents" className={styles.sectionTitle}>{t('account.documents')}</h2>
+            <DataTable columns={consentColumns} rows={account.consents} rowKey="consent_version"
+              caption={t('account.documents')} captionHidden
+              empty={<p className={styles.text}>{t('legal.record.none')}</p>} />
+          </Panel>
 
-        {/* #13 notifications */}
-        <section style={{ ...card, marginBottom: '1.25rem' }}>
-          <h2 style={{ fontSize: '1.125rem', margin: '0 0 0.5rem' }}>{t('header.notifications')}</h2>
-          <p style={{ margin: 0 }}>{t('account.notifications_text')} <a href="/notifications" style={link}>{t('account.open_notifications')}</a></p>
-        </section>
+          {/* #13 notifications */}
+          <Panel padding="large" aria-labelledby="account-notifications">
+            <h2 id="account-notifications" className={styles.sectionTitle}>{t('header.notifications')}</h2>
+            <p className={styles.text}>{t('account.notifications_text')} <a href="/notifications" className={styles.link}>{t('account.open_notifications')}</a></p>
+          </Panel>
 
-        {/* #14–#16 Delete my account (BR-005, SR-233, SR-234) */}
-        <section style={{ ...card, borderColor: '#f5c2c2' }}>
-          <h2 style={{ fontSize: '1.125rem', margin: '0 0 0.5rem', color: C.red }}>{t('account.delete.title')}</h2>
-          <p style={{ margin: '0 0 1rem' }}>{t('account.delete.text')}</p>
-          <Field id="confirm-delete" label={t('account.delete.confirm_label')} error={deleteFailed ? t('account.delete.failed') : null}>
-            {(p) => <input {...p} autoComplete="off" value={confirm} onChange={e => setConfirm(e.target.value)} />}
-          </Field>
-          <button type="button" disabled={confirm !== 'DELETE' || deleting} onClick={deleteAccount}
-            style={{ ...button(confirm !== 'DELETE' || deleting), background: confirm !== 'DELETE' || deleting ? '#94a3b8' : C.red, width: 'auto', padding: '0.625rem 1.25rem' }}>
-            {t('account.delete.button')}
-          </button>
-        </section>
-      </fieldset>
+          {/* #14–#16 Delete my account (BR-005, SR-233, SR-234): DELETE typed exactly, then the dialog */}
+          <Panel padding="large" className={styles.danger} aria-labelledby="account-delete">
+            <h2 id="account-delete" className={styles.sectionTitle}>{t('account.delete.title')}</h2>
+            <div className={styles.deleteForm}>
+              <p className={styles.text}>{t('account.delete.text')}</p>
+              <TextField id="confirm-delete" autoComplete="off" label={t('account.delete.confirm_label')}
+                value={confirm} onChange={e => setConfirm(e.target.value)} error={deleteFailed ? t('account.delete.failed') : null} />
+              <div className={styles.actions}>
+                <Button variant="outline" className={styles.dangerButton} disabled={confirm !== 'DELETE' || deleting}
+                  onClick={() => setConfirmOpen(true)}>
+                  {t('account.delete.button')}
+                </Button>
+              </div>
+            </div>
+          </Panel>
+        </fieldset>
+      </div>
+
+      <Dialog
+        open={confirmOpen} tone="danger" busy={deleting}
+        title={t('account.delete.title')} cancelLabel={t('ui.cancel')} confirmLabel={t('account.delete.button')}
+        onClose={() => setConfirmOpen(false)} onConfirm={() => { if (confirm === 'DELETE') deleteAccount(); }}
+      >
+        <p>{t('account.delete.text')}</p>
+      </Dialog>
     </AuthFrame>
   );
 }

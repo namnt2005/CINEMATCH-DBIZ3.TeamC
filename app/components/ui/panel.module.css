@@ -11,7 +11,7 @@
 
 .pad-none { padding: 0; }
 .pad-regular { padding: var(--space-16); }
-.pad-large { padding: var(--space-24); }
+.pad-large { padding: var(--space-24); border-radius: var(--radius-panel); } /* large panel: radius 16 (X-18) */
 
 .elevated { box-shadow: var(--shadow-soft); }
 

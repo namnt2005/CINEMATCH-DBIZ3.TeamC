@@ -68,8 +68,8 @@
 
   /* Radius, border, shadow */
   --radius-control: 8px;   /* dimension/8: buttons, inputs, dropdown, Uncertainty Item */
-  --radius-card: 12px;     /* dimension/12: cards, badges, gallery, contact gate */
-  --radius-panel: 16px;    /* dimension/16: large panels (CẦN XÁC NHẬN, X-18) */
+  --radius-card: 8px;      /* dimension/8: cards, badges, gallery, contact gate (X-18, 22/12/2026) */
+  --radius-panel: 16px;    /* dimension/16: large panels and dialogs (X-18, 22/12/2026) */
   --radius-pill: 999px;
   --border-width: 1px;
   --rule-width: 2px;       /* gold rule of Journey Step */
@@ -84,6 +84,7 @@
 
   /* Sizes */
   --control-height: 48px;   /* Button, Search Field, Filter Dropdown */
+  --control-height-compact: 36px; /* Button size=compact, only inside a table (X-15, 22/12/2026) */
   --badge-height: 28px;     /* Status Badge */
   --icon-size: 24px;
   --logo-mark-small: 28px; /* logo mark in the header, measured on SC-01 */

@@ -1,21 +1,13 @@
 {
   "note": "Counts per file of the rules in scripts/check-ui.mjs. They may only go down; rewrite with `node scripts/check-ui.mjs --update`.",
   "totals": {
-    "U1": 609,
-    "U2": 1201,
+    "U1": 581,
+    "U2": 1082,
     "U3": 0,
     "U4": 1,
-    "U5": 255
+    "U5": 221
   },
   "files": {
-    "app/account/account-form.js": {
-      "U1": 5,
-      "U2": 39,
-      "U5": 10
-    },
-    "app/account/page.js": {
-      "U2": 1
-    },
     "app/admin/legal-rules/page.js": {
       "U1": 3,
       "U2": 4
@@ -62,19 +54,6 @@
       "U2": 30,
       "U5": 10
     },
-    "app/components/auth/auth-screen.js": {
-      "U1": 3,
-      "U2": 29,
-      "U5": 14
-    },
-    "app/components/auth/fields.js": {
-      "U1": 1,
-      "U2": 3,
-      "U5": 1
-    },
-    "app/components/auth/frame.js": {
-      "U2": 1
-    },
     "app/components/auth/styles.js": {
       "U1": 15
     },
@@ -95,10 +74,6 @@
       "U1": 15,
       "U2": 32,
       "U5": 6
-    },
-    "app/forgot-password/forgot-form.js": {
-      "U2": 13,
-      "U5": 2
     },
     "app/invitations/partner/[code]/accept-button.js": {
       "U1": 3,
@@ -135,11 +110,6 @@
       "U1": 40,
       "U2": 30,
       "U5": 3
-    },
-    "app/notifications/notification-centre.js": {
-      "U1": 17,
-      "U2": 21,
-      "U5": 4
     },
     "app/page.js": {
       "U1": 11,
@@ -290,11 +260,6 @@
       "U1": 11,
       "U2": 22,
       "U5": 5
-    },
-    "app/reset-password/reset-form.js": {
-      "U1": 2,
-      "U2": 12,
-      "U5": 3
     },
     "app/start/router-form.js": {
       "U1": 18,

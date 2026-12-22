@@ -1,12 +1,13 @@
 // Button — Figma "CINEMATCH / Light v4 / Button" (19:2072). Variant = Primary (gold) | Secondary (sage) | Outline (paper);
-// "text" is the plain link-style action of the header frame (Log in). Size = Regular | Small (both 48 high, X-15).
+// "text" is the plain link-style action of the header frame (Log in). Size = Regular | Small (both 48 high);
+// compact (36 high) is only for a button inside a table row (X-15, 22/12/2026).
 // Hover and Focus are CSS states (:hover, :focus-visible), not props. With href it renders a link.
 import styles from './button.module.css';
 import { cx } from './cx.js';
 import Icon from './icons.js';
 
 /**
- * @param {{ variant?: 'primary'|'secondary'|'outline'|'text', size?: 'regular'|'small', disabled?: boolean,
+ * @param {{ variant?: 'primary'|'secondary'|'outline'|'text', size?: 'regular'|'small'|'compact', disabled?: boolean,
  *           icon?: string, iconPosition?: 'start'|'end', href?: string, type?: 'button'|'submit'|'reset',
  *           fullWidth?: boolean, busy?: boolean, className?: string, children: React.ReactNode }} props
  */

@@ -2,12 +2,19 @@
 // SC-07 Reset password, in the order of docs/screens/screen-spec-SC-07.md: frame → title and account email →
 // password fields → button and note → error state (expired-link panel) → success state.
 // The new password goes to Supabase Auth only (SR-221, BR-004).
+// Look: Light v4 tokens and app/components/ui/ (frames 61:3110, 61:4199; states Password too short,
+// Passwords do not match, Saving, Success, Link expired).
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useT } from '../../lib/i18n/client.js';
 import { checkPassword } from '../../lib/auth/signup-input.js';
 import AuthFrame from '../components/auth/frame.js';
-import { Field, PasswordHint, postJson } from '../components/auth/fields.js';
-import { C, card, panel, button, fieldError, help } from '../components/auth/styles.js';
+import { PasswordHint, postJson } from '../components/auth/fields.js';
+import Panel from '../components/ui/panel.js';
+import TextField from '../components/ui/text-field.js';
+import Button from '../components/ui/button.js';
+import Notice from '../components/ui/notice.js';
+import Icon from '../components/ui/icons.js';
+import styles from '../components/auth/auth.module.css';
 
 // SC-10 (project dashboard) is not built yet: /locations stands in, as after sign-in (Open question 2)
 const AFTER_RESET = '/locations';
@@ -15,14 +22,15 @@ const AFTER_RESET = '/locations';
 function ExpiredPanel({ email }) {
   const t = useT();
   return (
-    <section style={{ ...card, borderColor: '#f5c2c2' }}>
-      <div role="alert" style={{ ...panel, background: C.redSoft, borderColor: '#f5c2c2', color: C.red, fontWeight: 700 }}>{t('reset.expired.title')}</div>
-      <p style={{ margin: '1rem 0' }}>{t('reset.expired.text')}</p>
-      <a href={email ? `/forgot-password?email=${encodeURIComponent(email)}` : '/forgot-password'}
-        style={{ ...button(false, 'secondary'), display: 'block', textAlign: 'center', textDecoration: 'none', boxSizing: 'border-box' }}>
-        {t('reset.expired.button')}
-      </a>
-    </section>
+    <Panel padding="large" elevated>
+      <div className={styles.stack}>
+        <Notice tone="danger" title={t('reset.expired.title')} />
+        <p className={styles.text}>{t('reset.expired.text')}</p>
+        <Button variant="secondary" fullWidth href={email ? `/forgot-password?email=${encodeURIComponent(email)}` : '/forgot-password'}>
+          {t('reset.expired.button')}
+        </Button>
+      </div>
+    </Panel>
   );
 }
 
@@ -72,44 +80,50 @@ export default function ResetForm({ email, expired: expiredAtLoad }) {
     content = <ExpiredPanel email={email} />;
   } else if (done) {
     content = (
-      <section role="status" style={card}>
-        <h1 style={{ fontSize: '1.875rem', margin: '0 0 0.5rem' }}>{t('reset.success.title')}</h1>
-        <p style={{ color: C.muted, margin: '0 0 1.25rem' }}>{t('reset.success.text')}</p>
-        <a href={AFTER_RESET} style={{ ...button(false), display: 'block', textAlign: 'center', textDecoration: 'none', boxSizing: 'border-box' }}>{t('reset.continue')}</a>
-      </section>
+      <Panel padding="large" elevated role="status">
+        <div className={styles.stack}>
+          <h1 className={styles.screenTitle}>{t('reset.success.title')}</h1>
+          <p className={styles.muted}>{t('reset.success.text')}</p>
+          <Button fullWidth href={AFTER_RESET}>{t('reset.continue')}</Button>
+        </div>
+      </Panel>
     );
   } else {
     content = (
-      <section style={card}>
-        {/* Row 2: title and the account email */}
-        <h1 style={{ fontSize: '1.875rem', margin: '0 0 0.5rem' }}>{t('reset.title')}</h1>
-        {email ? <p style={{ color: C.muted, margin: '0 0 1.25rem' }}>{t('reset.for_account')} <strong style={{ color: C.text }}>{email}</strong></p> : null}
-        <form onSubmit={submit} noValidate>
-          <fieldset disabled={submitting} style={{ border: 'none', padding: 0, margin: 0 }}>
-            {/* Rows 3–4 */}
-            <Field id="new_password" label={t('reset.new_password')} error={passwordError ? t(passwordError) : null} hint={<PasswordHint password={password} />}>
-              {(p) => <input {...p} name="new_password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} />}
-            </Field>
-            <Field id="repeat_password" label={t('reset.repeat')} error={repeat && !matches ? t('reset.mismatch') : null}
-              hint={matches ? <span style={{ color: C.green, fontWeight: 600 }}>✓ {t('reset.matches')}</span> : null}>
-              {(p) => <input {...p} name="repeat_password" type="password" autoComplete="new-password" value={repeat} onChange={e => setRepeat(e.target.value)} />}
-            </Field>
-            {/* Row 5: disabled until rows 3–4 are valid; Loading state while saving */}
-            <button type="submit" disabled={!ready || submitting} style={button(!ready || submitting)}>
-              {submitting ? t('reset.submitting') : t('reset.submit')}
-            </button>
-          </fieldset>
-          {/* Row 6 */}
-          <p style={{ ...help, marginTop: '1rem' }}>{t('reset.signout_note')}</p>
-          {failure ? <p role="alert" style={fieldError}>{t(failure)}</p> : null}
-        </form>
-      </section>
+      <Panel padding="large" elevated>
+        <div className={styles.stackLarge}>
+          {/* Row 2: title and the account email */}
+          <div>
+            <h1 className={styles.screenTitle}>{t('reset.title')}</h1>
+            {email ? <p className={styles.muted}>{t('reset.for_account')} <strong>{email}</strong></p> : null}
+          </div>
+          <form onSubmit={submit} noValidate className={styles.stack}>
+            <fieldset disabled={submitting} className={styles.fieldset}>
+              {/* Rows 3–4 */}
+              <TextField id="new_password" name="new_password" type="password" autoComplete="new-password" label={t('reset.new_password')}
+                value={password} onChange={e => setPassword(e.target.value)}
+                error={passwordError ? t(passwordError) : null} hint={<PasswordHint password={password} />} />
+              <TextField id="repeat_password" name="repeat_password" type="password" autoComplete="new-password" label={t('reset.repeat')}
+                value={repeat} onChange={e => setRepeat(e.target.value)}
+                error={repeat && !matches ? t('reset.mismatch') : null}
+                hint={matches ? <span className={styles.matches}><Icon name="check" size="small" />{t('reset.matches')}</span> : null} />
+              {/* Row 5: disabled until rows 3–4 are valid; Saving state while saving */}
+              <Button type="submit" fullWidth disabled={!ready || submitting} busy={submitting}>
+                {submitting ? t('reset.submitting') : t('reset.submit')}
+              </Button>
+            </fieldset>
+            {/* Row 6 */}
+            <p className={styles.small}>{t('reset.signout_note')}</p>
+            {failure ? <Notice tone="danger">{t(failure)}</Notice> : null}
+          </form>
+        </div>
+      </Panel>
     );
   }
 
   return (
     <AuthFrame>
-      <div style={{ maxWidth: '36rem', margin: '0 auto' }}>{content}</div>
+      <div className={styles.narrow}>{content}</div>
     </AuthFrame>
   );
 }

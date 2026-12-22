@@ -1,23 +1,28 @@
 'use client';
-// Form parts shared by SC-04, SC-06, SC-07: labelled field with its error announced (aria-describedby,
-// role=alert), password length meter, and the Resend button locked for 60 seconds (SR-214).
+// Form parts shared by SC-04, SC-06, SC-07: password length meter and the Resend button locked for 60 seconds
+// (SR-214). Fields themselves are app/components/ui/text-field.js, select.js and checkbox.js.
 import { useEffect, useState } from 'react';
 import { useT } from '../../../lib/i18n/client.js';
 import { PASSWORD_MIN, PASSWORD_MAX } from '../../../lib/auth/signup-input.js';
-import { C, label as labelStyle, input as inputStyle, fieldError, help, button } from './styles.js';
+import { COUNTRY_CODES } from '../../../lib/auth/countries.js';
+import Button from '../ui/button.js';
+import Icon from '../ui/icons.js';
+import styles from './auth.module.css';
 
-export function Field({ id, label, error, hint, children, optional }) {
-  const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined;
-  return (
-    <div style={{ marginBottom: '1rem' }}>
-      <label htmlFor={id} style={labelStyle}>
-        {label}{optional ? <span style={{ fontWeight: 400, color: C.muted }}> {optional}</span> : null}
-      </label>
-      {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined, style: { ...inputStyle, borderColor: error ? C.red : C.border } })}
-      {hint ? <div id={`${id}-hint`} style={help}>{hint}</div> : null}
-      {error ? <div id={`${id}-error`} role="alert" style={fieldError}>{error}</div> : null}
-    </div>
-  );
+/**
+ * Country choices named in the page language and sorted by name. Built after mount: the region names of
+ * Intl.DisplayNames differ between Node and the browser, so building them during the server render made the
+ * hydration fail (the server sent one list, the browser built another).
+ */
+export function useCountryOptions(locale) {
+  const [options, setOptions] = useState([]);
+  useEffect(() => {
+    let names;
+    try { names = new Intl.DisplayNames([locale], { type: 'region' }); } catch { names = null; }
+    setOptions(COUNTRY_CODES.map(code => ({ value: code, label: names?.of(code) || code }))
+      .sort((a, b) => a.label.localeCompare(b.label, locale)));
+  }, [locale]);
+  return options;
 }
 
 /** Length-based meter: Supabase Auth enforces the rules; this only guides the user (SC-04 row 5, SC-07 row 3). */
@@ -31,10 +36,11 @@ export function PasswordHint({ password }) {
   const t = useT();
   if (!password) return t('auth.password.hint');
   const strength = passwordStrength(password);
-  const color = strength === 'strong' ? C.green : strength === 'fair' ? '#b45309' : C.red;
   return (
     <>
-      {t('auth.password.hint')} · <span style={{ color, fontWeight: 600 }}>{strength === 'strong' ? '✓ ' : ''}{t(`auth.password.${strength}`)}</span>
+      {t('auth.password.hint')} · <span className={`${styles.strength} ${styles[strength]}`}>
+        {strength === 'strong' ? <Icon name="check" size="small" /> : null}{t(`auth.password.${strength}`)}
+      </span>
     </>
   );
 }
@@ -54,11 +60,11 @@ export function ResendButton({ onResend, lockSeconds = 60, startLocked = true })
     setSent(true);
   }
   return (
-    <div>
-      <button type="button" onClick={resend} disabled={left > 0} style={button(left > 0, 'secondary')}>
+    <div className={styles.resend}>
+      <Button variant="secondary" fullWidth onClick={resend} disabled={left > 0}>
         {left > 0 ? t('auth.resend_wait', { seconds: left }) : t('auth.resend')}
-      </button>
-      {sent ? <p role="status" style={{ ...help, textAlign: 'center' }}>{t('auth.resent')}</p> : null}
+      </Button>
+      {sent ? <p role="status" className={styles.small}>{t('auth.resent')}</p> : null}
     </div>
   );
 }

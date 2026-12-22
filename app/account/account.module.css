@@ -1,0 +1,54 @@
+/* SC-08 My account — Light v4 tokens only (frames 61:3139, 61:4326). Narrow screens: one column in the
+   order Profile, Sign-in, Language, Documents, Notifications, Delete (Screen Spec SC-08 §8). */
+.page { display: grid; gap: var(--space-24); width: 100%; max-width: 52rem; margin: 0 auto; }
+
+.fieldset { display: grid; gap: var(--space-24); min-width: 0; margin: 0; padding: 0; border: 0; }
+
+.sectionTitle {
+  margin: 0 0 var(--space-16);
+  font-family: var(--font-serif);
+  font-size: var(--fs-section-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-serif);
+  color: var(--color-navy);
+}
+
+.form { display: grid; gap: var(--space-20); }
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-16);
+  margin: 0 0 var(--space-16);
+  font-size: var(--fs-control);
+}
+
+.facts dt { color: var(--color-muted); }
+.facts dd { margin: 0 0 var(--space-8); color: var(--color-navy); overflow-wrap: anywhere; }
+
+@media (min-width: 768px) {
+  .facts { grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); }
+  .facts dd { margin-bottom: 0; }
+}
+
+.verified { color: var(--color-success); font-weight: var(--font-weight-bold); }
+.notVerified { color: var(--color-danger); font-weight: var(--font-weight-bold); }
+.note { color: var(--color-muted); }
+
+.text { margin: 0; font-size: var(--fs-control); color: var(--color-body); }
+.warn { margin: 0; font-size: var(--fs-small); font-weight: var(--font-weight-bold); color: var(--color-danger); }
+
+.link { color: var(--color-teal); font-weight: var(--font-weight-bold); text-decoration: none; }
+.link:hover { text-decoration: underline; text-underline-offset: var(--underline-offset); }
+.link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+
+/* Delete area: a separate landmark with a danger border */
+.danger { border-color: var(--color-danger); }
+.danger .sectionTitle { color: var(--color-danger); }
+.deleteForm { display: grid; gap: var(--space-16); max-width: 28rem; }
+
+.dangerButton:not(:disabled):not([aria-disabled="true"]) { color: var(--color-danger); border-color: var(--color-danger); }
+
+.unavailable { width: 100%; max-width: 52rem; margin: 0 auto; }

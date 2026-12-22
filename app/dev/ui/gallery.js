@@ -130,6 +130,10 @@ export default function Gallery() {
               <Button variant={v} disabled>{t('devui.variant.disabled')}</Button>
             </Variant>
           ))}
+          <Variant label={t('devui.variant.compact')}>
+            <Button variant="text" size="compact">{t('devui.sample.open')}</Button>
+            <Button variant="outline" size="compact">{t('devui.sample.short')}</Button>
+          </Variant>
           <Variant label={t('devui.variant.with_icon')}>
             <Button icon="arrow">{t('devui.sample.next')}</Button>
             <Button variant="outline" icon="search" iconPosition="start">{t('devui.sample.search')}</Button>
