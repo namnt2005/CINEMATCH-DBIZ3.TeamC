@@ -20,7 +20,7 @@ Both live in a new migration and a node:sqlite twin. Old migrations are not chan
 | PROJECT_SHORTLIST (`project_shortlist`) | M3 | **read and write** (US-4 Scenario 2) | `shortlist_id`, `project_id`, `location_id`, `role` |
 | PROJECT, PROJECT_MEMBER | M0 | read: the user's projects, the caller's role | `project_id`, `title`, `shoot_date`; `role` (owner / edit / view) |
 | `v_project_readiness` | M0 | read: Locations gauge after a write | `project_id`, `locations_score`, `locations_action` |
-| ORGANISATION (`organisation`) | M4 | read: C3, SC-18 #9 | `org_id`, `slug`, `name`, `provinces`, `org_status`, `verified_at`, `verified_until` |
+| ORGANISATION (`organisation`) | M4 | read: C3, SC-18 #9 | `org_id`, `slug`, `org_name`, `provinces` (JSON array of `province_id`), `org_status`, `verified_at`, `verified_until` |
 | PROVINCE_NOTICE (`province_notice`) | M7 | read: C4 (counts only) | `province_id`, `delivery_status`, `response` |
 | LOCATION_INTEREST (`location_interest`) | M7 | read: SC-18 #8 order, distinct `project_id` per location (decision 15) | `location_id`, `project_id` |
 
@@ -54,7 +54,7 @@ There is no database row and no personal data.
 | `rows[]` | exactly 8, fixed order | `visual_fit`, `crew`, `night`, `truck`, `lodging`, `weather`, `permit`, `province_readiness` |
 | `rows[i].cells[j].state` | `meets` \| `caution` \| `to_verify` | rows 1–7; **never empty** (FR-017, SR-182, BR-003) |
 | `rows[i].cells[j].note` | i18n key + values | e.g. `compare.note.month_rainy` |
-| `rows[7].cells[j]` | `{ index, components_used, small_sample, reason }` | the province's `readiness_index` (§5); `index` null → *—* with `reason` = `not_enough_data` \| `sign_in` |
+| `rows[7].cells[j]` | `{ index, components_used, small_sample, reason }` | the province's `readiness_index` (§5), shown rounded to 1 decimal; `index` null → *—* with `reason` = `not_enough_data` \| `sign_in` |
 | `dropped[]` | slugs | unknown slugs and slugs beyond 4 (R2) |
 
 Mapping of the states: research R4 table.
@@ -83,22 +83,26 @@ Formula decided by Nguyễn Trần Nam, 23/12/2026, provisional until VFDA confi
 |---|---|---|
 | `province_id`, `slug`, `name`, `region` | from `province` | |
 | `c1_raw` | numeric(5,1) or null | **Verified locations**: % of `c1_n` locations with `intake_status = 'published'` (a published location always has a verified contact, BR-004) |
+| `c1_score` | numeric(5,2) or null | = `c1_raw` |
 | `c1_n` | integer | locations of the province with `intake_status` ∈ {`awaiting_contact`, `published`}; `unpublished` locations are left out (BR-008) |
 | `c2_raw` | numeric(5,1) or null | **Data completeness**: mean, over published locations, of the % of the 9 columns holding a value: `crew_capacity`, `airport_km`, `lodging_20km`, `truck_access`, `grid_power`, `months_to_avoid`, `rainy_months`, `night_shooting_allowed`, `permit_complexity`. Only NULL counts as no value; an empty list `[]` in `months_to_avoid` or `rainy_months` counts as a value (*no month*, as the seed records it) |
+| `c2_score` | numeric(5,2) or null | = `c2_raw` |
 | `c2_n` | integer | published locations of the province |
-| `c3_raw` | numeric(5,1) or null | **Verified partners**: min(`c3_n` / 5, 1) × 100 |
+| `c3_raw` | integer or null | **Verified partners**: number of organisations counted (= `c3_n`) |
+| `c3_score` | numeric(5,2) or null | min(`c3_raw` / 5, 1) × 100 |
 | `c3_n` | integer | organisations with `org_status = 'active'`, `verified_until` ≥ today and the province in `provinces` |
 | `c4_raw` | numeric(5,1) or null | **Province response**: % of `c4_n` notices with a non-empty `response` |
+| `c4_score` | numeric(5,2) or null | = `c4_raw` |
 | `c4_n` | integer | notices of the province with `delivery_status = 'downloaded'` |
 | `c1_small` … `c4_small` | boolean | n < 10 → *small sample* (SR-192) |
-| `components_used` | integer 0–4 | k = components with n > 0; a component with n = 0 has raw NULL, shows *—* and is left out |
+| `components_used` | integer 0–4 | k = components with n > 0; a component with n = 0 has raw and score NULL, shows *—* and is left out |
 | `verified_locations` | integer | the C1 numerator: published locations of the province |
 | `fresh_contact` | boolean | ≥ 1 contact of the province with `verified_at` in the last 12 months (SR-195) |
 | `enough_data` | boolean | `verified_locations` ≥ 5 **and** `fresh_contact` (decision 2) |
-| `readiness_index` | numeric(4,1) or null | Σ(raw × 25) / (25 × k) over the k components used, 1 decimal; NULL when `enough_data` is false or k = 0 → *—* and *Not enough data yet* |
+| `readiness_index` | **NUMERIC(5,2)** or null (spec FR-019) | Σ(score × 25) / (25 × k) over the k components used, stored with 2 decimals and **shown rounded to 1 decimal**; NULL when `enough_data` is false or k = 0 → *—* and *Not enough data yet* |
 | `computed_at` | timestamp | time of reading (decision 5) |
 
-Display: *computed from k / 4 components* next to the index. Every component shows its raw value and n. Access: `authenticated` only on Postgres; API 401 for guests (R9). The public page `/provinces/method` gives the formula, weights and condition (SR-193). There is no history, so the trend is hidden (decision 4).
+Display: the index rounded to 1 decimal, *computed from k / 4 components* next to it. Every component shows its **raw** value (the original measure: a percentage for C1, C2, C4; a number of organisations for C3), its **score** 0–100 (the value weighted 25 %) and n (SC-18 #5, #6). Access: `authenticated` only on Postgres; API 401 for guests (R9). The public page `/provinces/method` gives the formula, weights and condition (SR-193). There is no history, so the trend is hidden (decision 4).
 
 Seed values the tests check (from `data/seed/`; the seed is not changed):
 

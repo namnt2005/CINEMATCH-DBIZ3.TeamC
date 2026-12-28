@@ -34,7 +34,7 @@
 
 **Province page (US-5).** `/provinces/[slug]` (SC-18) shows a province from the new view `v_province_readiness` (platform data only, BR-007):
 
-- the readiness index from four components C1–C4 (25 % each), each with its raw value and sample size;
+- the readiness index from four components C1–C4 (25 % each), each with its raw value, score and sample size;
 - the condition for a score (≥ 5 verified locations and ≥ 1 authority contact verified in the last 12 months);
 - featured locations, suppliers and the other provinces of the region;
 - a redirect from pre-2025 names.
@@ -62,6 +62,7 @@ Decided by **Nguyễn Trần Nam, 23/12/2026, provisional until VFDA confirms**.
    - **C1 Verified locations**: % of published locations among the province's locations with `intake_status` `awaiting_contact` or `published`; n = those locations (`unpublished` left out, BR-008; refined 23/12/2026).
    - **C2 Data completeness**: mean % of the nine logistics and season columns holding a value (`crew_capacity`, `airport_km`, `lodging_20km`, `truck_access`, `grid_power`, `months_to_avoid`, `rainy_months`, `night_shooting_allowed`, `permit_complexity`) over published locations; n = published locations. Only NULL is no value; `[]` in the two month lists counts as a value (*no month*). The decision says *nearest_airport*; the column in `data/` is `airport_km`.
    - **C3 Verified partners**: min(VFDA Verified organisations still valid that serve the province / 5, 1) × 100; n = those organisations.
+   - Each component returns `raw` (the original measure: a percentage, or for C3 the number of organisations), `score` (0–100, the value weighted 25 %), `n` and `small_sample`. `readiness_index` is NUMERIC(5,2) as in spec FR-019 and is shown rounded to 1 decimal.
    - **C4 Province response**: % of downloaded province notices with a recorded response; n = downloaded notices.
    - A component with n = 0 shows *—*, is left out, and the index is re-weighted over the k remaining components, labelled *computed from k / 4 components*.
    - **Condition for a score**: ≥ 5 verified locations **and** ≥ 1 authority contact verified in the last 12 months; otherwise *—* and *Not enough data yet*.
@@ -96,7 +97,7 @@ Decided by **Nguyễn Trần Nam, 23/12/2026, provisional until VFDA confirms**.
 - **New in one migration** (`supabase/migrations/20261223000100_m3_compare_province.sql`): the function `app_set_shortlist` and the view `v_province_readiness` (granted to `authenticated` only). Each has a node:sqlite twin.
 - **Unchanged**: no table or column added, nothing changed in `data/`, no old migration edited.
 
-**Testing**: `node --test` offline (sqlite + seed; Supabase through `tests/contracts/supabase-fake.js`), the PGlite check of the new migration (as M7 and M10), `npm run test:rls` with a new member-only file `tests/rls/m3-compare-rls.test.js` (online, Nam Tran), `npm run test:visual` at 360 / 390 / 768 / 1440, browser walk-through by the Tester.
+**Testing**: `node --test` offline (sqlite + seed; Supabase through `tests/contracts/supabase-fake.js`), the PGlite check of the new migration in `tests/unit/m3-migration-*.test.js` (as M7 and M10), `npm run test:rls` with a new member-only file `tests/rls/m3-compare-rls.test.js` (online, Nam Tran), `npm run test:visual` at 360 / 390 / 768 / 1440, browser walk-through by the Tester.
 
 **Target Platform**: web, desktop and phone (minimum 360 px).
 
@@ -172,6 +173,7 @@ app/
 │   ├── locations.module.css
 │   ├── match/match-view.js, page.js     # SC-15 chip change and Change (slice 1)
 │   ├── [slug]/page.js                   # SC-16 #13 Add to comparison, #11 province block
+│   ├── [slug]/add-to-compare.js         # SC-16 #13 client button (basket)
 │   └── compare/                         # SC-17 (static, before [slug])
 │       ├── page.js                      # server: reads ids, query, project=
 │       ├── compare-client.js            # table, legend, set buttons, notices
@@ -180,7 +182,11 @@ app/
 │   ├── method/page.js                   # public: formula, weights, condition (static, before [slug])
 │   └── [slug]/
 │       ├── page.js                      # SC-18 (guest: public facts only; old slug → redirect)
+│       ├── province-view.js             # pure display rules (index 1 decimal, k / 4, small sample, guest model)
 │       └── province.module.css
+├── projects/[id]/
+│   ├── dashboard-view.js                # SC-12: separate compareHref on the Locations gauge (action unchanged)
+│   └── dashboard-client.js              # shows the compare link
 └── api/
     ├── locations/compare/route.js       # GET (static, before [slug])
     ├── locations/extract-scene/route.js # + catalog
@@ -192,17 +198,21 @@ lib/
 ├── catalog/validator.js                 # + catalogForClient()
 ├── db/compare.js, db/sqlite/compare.js, db/supabase/compare.js
 ├── db/shortlist.js, db/sqlite/shortlist.js, db/supabase/shortlist.js
-├── db/provinces.js, db/sqlite/provinces.js, db/supabase/provinces.js
+├── db/provinces.js                      # existing listProvinces unchanged; + getProvincePage
+├── db/sqlite/provinces.js, db/supabase/provinces.js   # new twins of getProvincePage
 ├── db/province-readiness-view.sql       # one body, rendered per database
+├── provinces/render-view.js             # renders the view body for sqlite / postgres (as lib/readiness/render-view.js)
 ├── db/admin-locations.js                # reserved slug `compare` (R3)
 └── i18n/en.json, vi.json                # compare.*, province.*, match.change.*
 supabase/migrations/20261223000100_m3_compare_province.sql   # app_set_shortlist, v_province_readiness, grants
 tests/
-├── unit/        compare-basket, compare-rows (BR-003), province-readiness-view (C1–C4, fixture), reserved-slug, route-order
+├── unit/        compare-basket, compare-rows (BR-003), province-readiness-view, province-readiness-fixture (Ninh Bình),
+│                m3-reserved-slug, m3-route-order, m3-route-order-method,
+│                m3-migration-shortlist, m3-migration-province (static + PGlite, as tests/unit/m10-migration-*.test.js)
 ├── contracts/   compare-api, shortlist-api, province-api, extract-scene-catalog
-├── foundational/ m3-compare-migration (static + PGlite)
-├── rls/         m3-compare-rls.test.js (member fixtures only; online)
-└── visual/      compare.spec.js, province.spec.js, SC-15 edited-criteria states
+├── perf/        m3-compare-timing.test.js (only with RUN_PERF=1; not in npm test)
+├── rls/         m3-compare-rls.test.js (member fixtures only; online, npm run test:rls by Nguyễn Trần Nam)
+└── visual/      match-edit.spec.js (SC-15 edited criteria), compare.spec.js, province.spec.js
 ```
 
 **Structure Decision**: The existing single Next.js repository is used, with pages and Route Handlers in `app/` and shared logic and database access in `lib/` (node:sqlite / Supabase twins chosen by `lib/db/source.js`), as in features 001–010. No other project folder is created.
