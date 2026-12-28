@@ -18,7 +18,7 @@ The points that the spec and the Screen Specs do not settle are listed under *Op
 
 - **Decision**: Four checks, all with the same text.
   - The basket helper refuses a fifth slug.
-  - SC-14 and SC-16 show *Maximum 4 locations — remove one to add another* in an `aria-live` notice (spec edge case; SC-14 *Success*).
+  - SC-14 and SC-16 show *Maximum 4 — remove one to add another* (the exact text of spec §3 Edge cases) in an `aria-live` notice (spec edge case; SC-14 *Success*).
   - An address with more than 4 ids shows the first 4 and a notice *Only 4 locations can be compared; the others were left out*.
   - The API answers `422 TOO_MANY_LOCATIONS` when it receives more than 4.
 - **Rationale**: User constraint *quá 4 địa điểm báo rõ*. FR-016 output `compare_set UUID[]` is max 4.
@@ -108,7 +108,7 @@ The points that the spec and the Screen Specs do not settle are listed under *Op
   - **Missing components**: a component with **n = 0** shows *—*, is left out, and the index is re-weighted over the k remaining components. The page says *computed from k / 4 components*.
   - **Condition for a score** (SR-195; Open question 2): **≥ 5 verified locations** (the C1 numerator) **and ≥ 1 authority contact verified in the last 12 months** (`authority_contact.verified_at` ≥ now − 12 months, on a location of the province). Otherwise `readiness_index` is NULL and the page shows *—* with *Not enough data yet* (US-5 Scenario 2).
   - **Small sample**: a component with n < 10 carries the text label *small sample* (SR-192).
-  - **Index**: `readiness_index` = Σ (raw × 25) / (25 × k), over the components with n > 0, rounded to 1 decimal.
+  - **Index**: `readiness_index` = the mean of the scores (0–100) of the components with n > 0, i.e. Σ(score × 25) / (25 × k); stored as NUMERIC(5,2) (spec FR-019) and shown rounded to 1 decimal. Each component has `raw` (the original measure: a percentage, or for C3 a number of organisations) and `score` (= raw for C1, C2, C4; min(raw / 5, 1) × 100 for C3).
   - **Method page**: a public page `/provinces/method` (*How the index is calculated*, SR-193) states the four components, their sources, the weights, the re-weighting and the condition. It shows no province's numbers. Because it is a static segment, it resolves before `/provinces/[slug]`, and no province slug is `method`.
   - **Trend** (SC-18 #4; Open question 4): the view keeps no history, so the trend panel is hidden and shows *Not enough history to draw a trend yet*. It appears only once ≥ 2 quarters of history exist; storing that history is a later change.
   - **US-5 Scenario 1** is tested with a fixture created inside the test: 5 published locations with verified contacts in one province, one contact verified within 12 months, removed after the test. **The seed is not changed**, and no seed province meets the condition (Ninh Bình has 2 published locations).
