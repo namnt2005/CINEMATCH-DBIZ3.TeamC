@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { statusLabel, availabilityLabel, rowAction, publishState, verifiedLine } from './admin-locations-view.js';
+import { statusLabel, availabilityLabel, rowAction, publishState, verifiedLine, slugNotice } from './admin-locations-view.js';
 import { useT } from '../../../lib/i18n/client.js';
 import { sceneLabel } from '../../locations/labels.js';
 import Panel from '../../components/ui/panel.js';
@@ -190,17 +190,18 @@ export default function AdminLocationsClient({ provinces, staffName }) {
   async function save() {
     setBusy(true); setBanner(null);
     let id = selectedId;
+    let slugText = null; // R3: *Slug đã được đặt thành …* when a reserved slug got a suffix
     if (id === 'new' || formDirty) {
       const res = id === 'new' ? await call(API, 'POST', payloadFromForm(form)) : await call(`${API}/${id}`, 'PUT', payloadFromForm(form));
       if (!res.ok) {
         setBusy(false);
         if (res.status === 422) { setErrors(fieldErrors(t, res.data)); setBanner({ type: 'error', text: t('admin.banner.check_fields') }); }
-        else if (['SLUG_TAKEN', 'SLUG_RESERVED'].includes(res.data.error)) { const key = `admin.api.${res.data.error}`; setErrors({ name_en: t(key) }); setBanner({ type: 'error', text: t(key) }); }
+        else if (res.data.error === 'SLUG_TAKEN') { const key = 'admin.api.SLUG_TAKEN'; setErrors({ name_en: t(key) }); setBanner({ type: 'error', text: t(key) }); }
         else setBanner({ type: 'error', text: t('admin.banner.save_failed') });
         return;
       }
       setErrors({});
-      if (id === 'new') { id = res.data.location_id; setSelectedId(id); }
+      if (id === 'new') { id = res.data.location_id; setSelectedId(id); slugText = slugNotice(res.data, t); }
     }
     if (contactDirty && !isBlank(contact)) {
       const res = await call(`${API}/${id}/authority-contact`, 'PUT', contactPayload(contact));
@@ -214,7 +215,7 @@ export default function AdminLocationsClient({ provinces, staffName }) {
     }
     await loadDetail(id); await loadList();
     setBusy(false);
-    setBanner({ type: 'success', text: t('admin.banner.saved') });
+    setBanner({ type: 'success', text: slugText ? `${t('admin.banner.saved')} ${slugText}` : t('admin.banner.saved') });
   }
 
   async function verify() {

@@ -1,6 +1,6 @@
 # PR: M3 — so sánh địa điểm, chỉ số sẵn sàng của tỉnh, đổi tiêu chí cảnh quay
 
-Nhánh `011-m3-compare` → `main` · Feature `specs/011-m3-compare` · 29/12/2026 · Commit `06f7bd8` … `feat(M3): compare, provincial index, scene criteria change`
+Nhánh `011-m3-compare` → `main` · Feature `specs/011-m3-compare` · 29/12/2026 · Commit `06f7bd8` … `b971faa`, `fix(M3): reserved slug suffix, province link on SC-16, rainy months wording`
 
 Nhánh này làm US-4 (so sánh tối đa 4 địa điểm, chọn địa điểm chính và dự phòng), US-5 (chỉ số sẵn sàng của tỉnh, SC-18) và phần còn lại của SC-15 (đổi một tiêu chí sang giá trị khác trong danh mục). Mọi lệnh đều chạy offline. **Chưa lệnh nào chạy trên Supabase**: migration chưa đẩy lên, và `test:rls`, `check:supabase` cùng phép đo thời gian T067 là việc của Nam Tran (mục 7). **Chưa có kịch bản trình duyệt nào được chạy**: các kịch bản này đã giao cho Tester (mục 8).
 
@@ -9,13 +9,14 @@ Nhánh này làm US-4 (so sánh tối đa 4 địa điểm, chọn địa điể
 | Lát | Commit | Yêu cầu | Code chính | Test tự động |
 |---|---|---|---|---|
 | Kế hoạch | `06f7bd8`, `8a815a8`, `d88563a`, `f63b424` | — | `specs/011-m3-compare/` (plan, research, data-model, contracts, quickstart, tasks); `docs/build/known-limitations.md` | — |
-| 1 — SC-15 đổi tiêu chí (US-1) | `7f26128` | FR-012, SR-092, SR-093 | Không ai được tạo địa điểm có slug `compare` (`SLUG_RESERVED`, 409) ở `lib/db/admin-shape.js`; API trích xuất trả thêm `catalog` (lấy từ `config/scene-catalog.json`); `match-view.js` (`changeChip`, `chipOptions`, `mappingLines`); SC-15: bấm nhãn chip mở hộp thoại chọn giá trị trong danh mục, nút *Change* trên dòng ánh xạ, chữ *(changed by you)*, vùng đọc cho trình đọc màn hình | `match-change-chip`, `catalog-for-client`, `contracts/extract-scene-catalog`, `m3-reserved-slug`, `match-edit.spec.js` |
+| 1 — SC-15 đổi tiêu chí (US-1) | `7f26128` | FR-012, SR-092, SR-093 | Slug `compare` dành riêng ở `lib/db/admin-shape.js` (bản sửa sau đó đổi sang tự thêm hậu tố, xem dòng *Sửa*); API trích xuất trả thêm `catalog` (lấy từ `config/scene-catalog.json`); `match-view.js` (`changeChip`, `chipOptions`, `mappingLines`); SC-15: bấm nhãn chip mở hộp thoại chọn giá trị trong danh mục, nút *Change* trên dòng ánh xạ, chữ *(changed by you)*, vùng đọc cho trình đọc màn hình | `match-change-chip`, `catalog-for-client`, `contracts/extract-scene-catalog`, `m3-reserved-slug`, `match-edit.spec.js` |
 | 2 — So sánh tối đa 4 (US-4 kịch bản 1) | `c541e5c` | FR-016, FR-017, BR-003, Q4 | `lib/locations/basket.js` (tối đa 4, lưu ở sessionStorage); `lib/locations/compare.js` (8 hàng, ✓ / △ / *to verify*); `lib/db/compare.js` (SQLite và Supabase); `GET /api/locations/compare`; ô *So sánh* và khay trên SC-14; nút *Add to comparison* trên SC-16; SC-17 `/locations/compare`; cờ `COMPARE_AND_SHORTLIST` bật | `compare-basket`, `compare-rows`, `contracts/compare-api`, `m3-route-order`, `compare.spec.js` |
 | 3 — Địa điểm chính và dự phòng (US-4 kịch bản 2) | `b0c2a8b` | FR-018, BR-008, quyết định 8–9 | Hàm `app_set_shortlist` (Postgres); `lib/db/shortlist.js` (SQLite và Supabase); `GET/POST /api/projects/[id]/shortlist`; chế độ dự án của API so sánh và SC-17 (nút đặt chính/dự phòng, chọn dự án, lý do khi chỉ có quyền xem); liên kết *Compare the shortlist* trên SC-12 | `m3-migration-shortlist` (PGlite), `contracts/shortlist-api`, `contracts/compare-project-api`, `compare-shortlist-mode`, `dashboard-compare-link`, `tests/rls/m3-compare-rls.test.js` |
 | 4 — Chỉ số sẵn sàng của tỉnh (US-5) | `c6c7de3` | FR-019, FR-020, BR-006, BR-007, Q4, SR-112, SR-192 – SR-194 | View `v_province_readiness`: một thân SQL dùng cho cả SQLite và Postgres (`lib/db/province-readiness-view.sql`, `lib/provinces/render-view.js`); `lib/provinces/shape.js`; `lib/db/provinces.js` (SQLite và Supabase); `GET /api/provinces/[slug]` (308 với tên cũ, 401 với khách); SC-18 `/provinces/[slug]`; trang công khai `/provinces/method`; hàng 8 của SC-17 và khối #11 của SC-16 lấy số từ view | `province-readiness-view`, `province-readiness-fixture`, `m3-migration-province` (PGlite), `m3-route-order-method`, `contracts/province-api`, `province-view`, `compare-row-readiness`, `province.spec.js` |
-| Hoàn thiện | `feat(M3): compare, provincial index, scene criteria change` | Hiệu năng trong plan, SC-001, SC-004 | `tests/perf/m3-compare-timing.test.js` (T067: đã viết, **chưa chạy**); 4 ảnh `part-locations-project` chụp lại; tài liệu | — |
+| Hoàn thiện | `b971faa` | Hiệu năng trong plan, SC-001, SC-004 | `tests/perf/m3-compare-timing.test.js` (T067: đã viết, **chưa chạy**); 4 ảnh `part-locations-project` chụp lại; tài liệu | — |
+| Sửa theo quyết định của Nam Tran (29/12) | `fix(M3): reserved slug suffix, province link on SC-16, rainy months wording` | R3, FR-016, SR-112, BR-003, Q4 | **Dòng 106**: tên trùng slug dành riêng (`compare`, `match`, `search`, `extract-scene`) thì tự đặt hậu tố trống đầu tiên (`compare-2`, `compare-3`, …) qua `resolveSlug`, ở cả SQLite và Supabase. Câu trả lời khi tạo có thêm `requested_slug`; SC-35 báo *Slug đã được đặt thành …*; bỏ lỗi `SLUG_RESERVED`. **Dòng 114**: tên tỉnh trên breadcrumb SC-16 là link tới `/provinces/[slug]`; khách đi qua `/login?next=…` (`provincePageHref`, thêm `province.slug` vào dữ liệu SC-16). **Dòng 108**: giữ code, sửa research R4 dòng 6 | `m3-reserved-slug` (viết lại), `sc16-province-link`, `compare-weather-empty` |
 
-Không sửa test cũ nào. `docs/spec/`, `docs/screens/` và `data/` không đổi (`start_feature.py --check` OK; seed và `load_check` PASS, `git status` sạch dưới `data/`).
+Không sửa test cũ nào của `main`. Riêng `tests/unit/m3-reserved-slug.test.js` (test T003 do chính nhánh này viết) được viết lại theo quyết định dòng 106, vì nó khẳng định lỗi `SLUG_RESERVED` mà quyết định đã bỏ. `docs/spec/`, `docs/screens/` và `data/` không đổi (`start_feature.py --check` OK; seed và `load_check` PASS, `git status` sạch dưới `data/`).
 
 ## 2. Migration mới
 
@@ -54,6 +55,9 @@ Chưa ảnh nào được so với frame Figma: các frame SC-17 và SC-18 chưa
 | `npm run check:i18n` | vi/en đủ |
 | `npm run check:ui` | OK, tổng U1–U5 bằng baseline `{"U1":0,"U2":3,"U3":0,"U4":0,"U5":2}` |
 | `npm run test:visual` (chạy riêng, sau build) | Lần 1: 386 đạt, **4 lỗi** (`part-locations-project`), 6 bỏ qua. Sau khi chụp lại có duyệt: **390 đạt, 0 lỗi, 6 bỏ qua** |
+| Sau bản sửa: `npm test` | 1519 test: 1514 đạt, 0 lỗi, 5 bỏ qua (RED trước: 16 test, 10 đỏ) |
+| Sau bản sửa: `npm run build`, `check:i18n`, `check:ui` | OK; vi/en đủ; bằng baseline |
+| Sau bản sửa: `npm run test:visual` | **390 đạt, 0 lỗi, 6 bỏ qua**. Hai lần chạy trước đó đỏ 18 ảnh admin (SC-34, SC-37, SC-41), vì server dev admin không tải được font *Inter* từ Google Fonts và lưu font dự phòng vào `.next/visual-admin/`. Nam Tran đã duyệt xoá cache này; không ảnh chuẩn nào đổi |
 | `uv run tools/start_feature.py --check` | OK |
 | `python3 tools/build_supabase.py --check` | OK |
 | `python3 data/seed/generate_seed.py && python3 data/seed/check_seed.py` | PASS (50 bảng, 463 dòng), `data/` sạch |
@@ -62,16 +66,17 @@ Chưa ảnh nào được so với frame Figma: các frame SC-17 và SC-18 chưa
 | `npm run test:rls`, `npm run check:supabase` | **Chưa chạy**, việc của Nam Tran sau `db push` |
 | `RUN_PERF=1 … tests/perf/m3-compare-timing.test.js` (T067) | **Chưa chạy**, theo yêu cầu, để Nam Tran chạy |
 
-## 5. Điểm còn mở (build-log §3)
+## 5. Các điểm của build-log §3
 
-| Dòng | Nội dung | Cần ai |
+| Dòng | Nội dung | Trạng thái |
 |---|---|---|
-| 106 | research R3 nói địa điểm tên *Compare* nhận slug `compare-2`; tasks.md và bản dựng thì từ chối với `SLUG_RESERVED` (409) | Nguyễn Trần Nam chọn: từ chối hay `compare-2` |
-| 107 | SC-17 dựng theo mockup vì frame chưa xuất. Ô *+ Add location* là nút đặt trên bảng, không phải cột thứ tư. Nút *Download comparison PDF* chưa làm (`docs/build/known-limitations.md` dòng 1) | Designer so ảnh `cmp-*` với frame |
-| 108 | `rainy_months = []` nghĩa là *meets* (đã có dữ liệu, không có tháng mưa), theo §3 dòng 6 và C2; research R4 lại nói là *to verify* | Nguyễn Trần Nam xác nhận |
-| 113 | SC-18 dựng với C1–C4 theo quyết định 1. Biểu đồ xu hướng bị ẩn (quyết định 4), dòng *Last updated* tính khi mở trang (quyết định 5). Mockup có 5 thành phần và biểu đồ theo quý | Designer so ảnh `prov-*` với frame |
-| 114 | Breadcrumb của SC-16 chưa có link sang SC-18: thêm link sẽ làm đổi ảnh SC-16 của khách | Nguyễn Trần Nam quyết |
-| 117 | `loc-sc16-member-w768` đã cũ nhưng vẫn đạt (mục 3) | Nam Tran duyệt chụp lại |
+| 106 | Slug dành riêng: research R3 ghi `compare-2`, còn bản dựng ban đầu thì từ chối | Đã giải quyết 29/12: tự thêm hậu tố, thông báo *Slug đã được đặt thành …* |
+| 107 | SC-17 dựng theo mockup vì frame chưa xuất; nút PDF chưa làm (`docs/build/known-limitations.md` dòng 1) | Giao design keeper so với frame Figma khi duyệt PR (M3C-24) |
+| 108 | `rainy_months = []` | Đã giải quyết 29/12: `[]` = không có tháng nào → *đạt*; chỉ NULL → *cần xác minh*; đã sửa research R4 |
+| 113 | SC-18 có C1–C4, không có biểu đồ, *Last updated* tính khi mở trang | Giao design keeper so với frame Figma khi duyệt PR (M3C-24) |
+| 114 | Link tỉnh trên breadcrumb SC-16 | Đã giải quyết 29/12: link tới SC-18, khách đi qua đăng nhập |
+| 117 | `loc-sc16-member-w768` đã cũ nhưng vẫn đạt. Ảnh SC-16 cũng chưa có màu link breadcrumb mới (dưới ngưỡng) | Mở: chờ Nam Tran duyệt chụp lại |
+| 118 | Quyết định dòng 106 ghi *compare, method…*. `method` là route cạnh `/provinces/[slug]`, nơi slug lấy từ seed. Cạnh `/locations/[slug]` thì danh sách là `compare`, `match`, `search`, `extract-scene`; có test báo lỗi khi thêm thư mục tĩnh mới mà quên đưa vào danh sách | Mở: Nguyễn Trần Nam xác nhận danh sách |
 
 ## 6. Người duyệt (chủ file, AGENTS.md §7)
 
@@ -97,11 +102,14 @@ Chưa ảnh nào được so với frame Figma: các frame SC-17 và SC-18 chưa
 
 ## 8. Chưa làm: kịch bản trình duyệt — giao Tester (docs/test/tester-backlog.md)
 
-- 23 kịch bản, M3C-01 … M3C-23, *assigned to Tester*, chưa chạy. Các kịch bản này chạy trên localhost, rồi trên Preview sau M3C-N1:
+- 26 kịch bản, M3C-01 … M3C-26, *assigned to Tester*, chưa chạy (M3C-24 là việc của design keeper khi duyệt PR). Các kịch bản này chạy trên localhost, rồi trên Preview sau M3C-N1:
   - M3C-01 … 03: lát 1;
   - M3C-04 … 09: lát 2;
   - M3C-10 … 14: lát 3;
   - M3C-15 … 21: lát 4;
   - M3C-22: SC-004, xem mã nguồn trong cửa sổ riêng tư (T069);
-  - M3C-23: SC-001, đo giờ đi từ mô tả cảnh đến danh sách 3 địa điểm, dưới 10 phút (T070).
+  - M3C-23: SC-001, đo giờ đi từ mô tả cảnh đến danh sách 3 địa điểm, dưới 10 phút (T070);
+  - M3C-24: design keeper so SC-17, SC-18 với frame Figma khi duyệt PR;
+  - M3C-25: link tỉnh trên SC-16 (khách và thành viên);
+  - M3C-26: tạo hai địa điểm tên *Compare* trên SC-35 → `compare-2`, `compare-3`.
 - M3C-21 chưa chạy được trên seed (*seed chưa có tỉnh đủ dữ liệu*). Offline, trường hợp này đã có `tests/unit/province-readiness-fixture.test.js` kiểm.

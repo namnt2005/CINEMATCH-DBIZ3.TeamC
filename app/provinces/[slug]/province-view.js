@@ -70,3 +70,10 @@ export function methodModel(t) {
     small: t('province.method.small', { n: SMALL_BELOW })
   };
 }
+
+/** SC-16 breadcrumb → SC-18 (build-log §3 row 114): a member opens the page, a guest signs in first (Q4); no slug → null. */
+export function provincePageHref(slug, signedIn) {
+  if (!slug) return null;
+  const href = `/provinces/${slug}`;
+  return signedIn ? href : `/login?next=${encodeURIComponent(href)}`;
+}

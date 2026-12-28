@@ -13,7 +13,7 @@ import AddToCompare from './add-to-compare.js';
 import { COMPARE_AND_SHORTLIST } from '../feature-flags.js';
 import { listProjects } from '../../../lib/db/projects.js';
 import { provinceReadinessMap } from '../../../lib/db/provinces.js';
-import { indexText } from '../../provinces/[slug]/province-view.js';
+import { indexText, provincePageHref } from '../../provinces/[slug]/province-view.js';
 import Breadcrumb from '../../components/ui/breadcrumb.js';
 import StatusBadge from '../../components/ui/status-badge.js';
 import Chip from '../../components/ui/chip.js';
@@ -142,7 +142,7 @@ export default async function LocationDetailPage({ params }) {
     <main className={styles.page}>
       <Breadcrumb label={t('ui.breadcrumb')} items={[
         { label: t('search.title'), href: '/locations' },
-        { label: location.province.name },
+        { label: location.province.name, href: provincePageHref(location.province.slug, signedIn) },
         { label: location.name_en }
       ]} />
 

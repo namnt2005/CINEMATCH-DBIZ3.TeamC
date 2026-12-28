@@ -28,7 +28,7 @@ The points that the spec and the Screen Specs do not settle are listed under *Op
 
 - **Decision**:
   - Static folders `app/locations/compare/` and `app/api/locations/compare/`. In the App Router a static segment always wins over a dynamic one, so `compare` never reaches SC-16 or `GET /api/locations/[slug]`.
-  - Two tests: a route test (the compare page and API answer, not the SC-16 *not found*) and a slug guard. `compare` becomes a reserved slug, so a location named *Compare* gets the slug `compare-2` (`lib/db/admin-locations.js` slug builder; no seed slug is `compare`).
+  - Two tests: a route test (the compare page and API answer, not the SC-16 *not found*) and a slug guard. `compare` becomes a reserved slug, so a location named *Compare* gets the slug `compare-2` (`lib/db/admin-locations.js` slug builder; no seed slug is `compare`). Confirmed by Nam Tran, 29/12/2026 (build-log §3 row 106): every static route next to `[slug]` (`compare`, `match`, `search`, `extract-scene`) is reserved; the first free suffix is used (`compare-2`, `compare-3`, …) and SC-35 says *Slug đã được đặt thành …*; there is no `SLUG_RESERVED` error (`resolveSlug` in `lib/db/admin-shape.js`).
 - **Rationale**: User constraint *xử lý trước /locations/[slug]*. A location whose slug equals `compare` would otherwise be unreachable.
 - **Alternatives considered**: A query flag on `/locations` (does not match the SC-17 route), or middleware rewriting (not needed).
 
@@ -59,11 +59,12 @@ The points that the spec and the Screen Specs do not settle are listed under *Op
 | 3 Night shooting | `yes` | `ask` (*permission needed*), `no` (*not allowed*) | empty |
 | 4 Truck access | `true` | `false` | empty |
 | 5 Lodging within 20 km | `true` | `false` | empty |
-| 6 Weather in the shooting month (SR-183) | month not in `rainy_months` nor `months_to_avoid`, and `rainy_months` recorded | month in `rainy_months` or `months_to_avoid` | no shooting month chosen, or `rainy_months` empty |
+| 6 Weather in the shooting month (SR-183) | month not in `rainy_months` nor `months_to_avoid`, and `rainy_months` recorded (an empty list `[]` counts as recorded) | month in `rainy_months` or `months_to_avoid` | no shooting month chosen, or `rainy_months` NULL (no data yet) |
 | 7 Permit complexity | `low` | `medium`, `high` (with the level as text) | empty |
 
 - **Rationale**:
   - Clarifications Q3 gives the data for rows 3 and 6.
+  - Row 6: an empty list `[]` in `rainy_months` or `months_to_avoid` means *no month recorded*, so the month is clear and the cell meets; only NULL (no data yet) gives to verify. Decided by Nam Tran, 29/12/2026, with build-log §3 row 6 and decision C2 (23/12/2026); build-log §3 row 108.
   - BR-003: missing data never counts for or against. FR-017: never an empty cell.
   - Using the scoring engine keeps one source for the match score (#4).
 - **Alternatives considered**: Computing the rows in the browser (two sources of truth). A database view (the rows depend on the query in the address).
