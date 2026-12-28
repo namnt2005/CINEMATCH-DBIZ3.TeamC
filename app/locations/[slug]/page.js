@@ -9,6 +9,8 @@ import { noDataLabel, nightShootingLabel, rainyMonthsLabel, monthsToAvoidLabel }
 import LocationMap from '../../components/map/location-map.js';
 import LocationPhoto from './location-photo.js';
 import InterestButton from './interest-button.js';
+import AddToCompare from './add-to-compare.js';
+import { COMPARE_AND_SHORTLIST } from '../feature-flags.js';
 import { listProjects } from '../../../lib/db/projects.js';
 import Breadcrumb from '../../components/ui/breadcrumb.js';
 import StatusBadge from '../../components/ui/status-badge.js';
@@ -150,6 +152,8 @@ export default async function LocationDetailPage({ params }) {
           {['vfda_staff', 'admin'].includes(session.role) ? null : (
             <InterestButton locationId={location.location_id} signedIn={signedIn} projects={myProjects} loginHref={loginHref} />
           )}
+          {/* SC-16 #13, behind the flag (specs/011-m3-compare R12) */}
+          {COMPARE_AND_SHORTLIST ? <AddToCompare slug={location.slug} /> : null}
         </div>
         {location.availability ? <StatusBadge status={location.availability} label={t(`availability.${location.availability}`)} /> : null}
       </header>

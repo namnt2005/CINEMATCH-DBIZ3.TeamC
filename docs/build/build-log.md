@@ -561,6 +561,20 @@ did and what the humans decided.
 | Spec issues | §3 rows 91 and 93 closed by row 105; row 106 (reserved slug: research R3 says `compare-2`, the build refuses) |
 | Commit | `feat(M3): SC-15 change a criterion from the catalogue`. Not pushed |
 
+### Entry 38: 28/12/2026 Nam Tran — 011-m3-compare slice 2, compare up to four locations (US-4 Scenario 1)
+
+| Field | Value |
+|---|---|
+| Path and agent | Claude Code (VS Code extension), `/speckit-implement` prompt of Nam Tran, branch `011-m3-compare`. Entry 37 was committed as `7f26128`. Reviewer: **none yet** |
+| RED | T016–T019: 30 tests, 28 failed, 2 passed at once (characterisation: the seed rows the test reads exist; the `[slug]` files have no `compare` branch) |
+| Code | `lib/locations/basket.js` (sessionStorage `cinematch.compare`, max 4); `lib/locations/compare.js` (`buildComparison`, 8 rows, R4 mapping); `lib/db/compare.js` + sqlite/supabase twins; `GET /api/locations/compare` (400 `NO_LOCATIONS`, 422 `TOO_MANY_LOCATIONS`, `dropped` with `not_found`); SC-14 *Compare* checkbox and tray; SC-16 *Add to comparison*; SC-17 page, client and CSS; 66 keys `compare.*` in vi and en; `COMPARE_AND_SHORTLIST = true` |
+| Fix found by the captures | The visually hidden labels inside the table escaped its scroll frame and made the page scroll sideways below 1024 px; the frame is now `position: relative` |
+| Reference images (approved by Nam Tran, 28/12/2026) | With the flag on, SC-14 cards gained the *Compare* checkbox and SC-16 *Add to comparison*: `loc-sc14-default` ×4, `loc-sc14-filters-open` ×3, `loc-sc16-guest`, `loc-sc16-no-photo`, `loc-sc16-member` ×4 each (19 images) re-recorded with `--update-snapshots` on those 4 tests only; no test code changed. New: `tests/visual/compare.spec.js`, 20 `cmp-*` images. `locations` + `compare` + `match-edit` then 68 of 68, twice |
+| Commands and results | `npm test` 1447 tests: **1444 pass, 0 fail, 3 skipped** (no RED test left; T049 not written yet); `npm run build` OK; `check:ui` OK (no total rises); `check:i18n` complete |
+| Tester | `docs/test/tester-backlog.md` M3C-04 … M3C-09, *assigned to Tester*, not run |
+| Spec issues | §3 rows 107–110 |
+| Commit | `feat(M3): compare up to four locations`. Not pushed |
+
 ## 3. Spec issues found while building
 
 Every gap the build uncovers goes back to `docs/spec/` as an open question or a spec change. It
@@ -674,6 +688,10 @@ is never fixed silently in code.
 | 104 | E3 batch 3, SC-35 (22/12/2026) | `useT()` (`lib/i18n/client.js`) returns a new function on every render. SC-35 listed `t` among the dependencies of its list loader (already so on `main`), so the list effect ran after every render and fetched `/api/admin/locations` without end (the capture never reached *network idle*). | Fixed in `app/admin/locations/admin-locations-client.js` only: the loaders read `t` through a ref and depend on the filters. No other screen has an effect that depends on `t` (searched in `app/`). Memoising `useT` is a `lib/` change, not allowed in E3. | Open — SYS owner (`useT` could return a stable function per dictionary). |
 | 105 | 011-m3-compare slice 1, Entry 37 (28/12/2026) | Rows 91 and 93: SC-15 interactions 3 and 5 needed the catalogue in the page. | `POST /api/locations/extract-scene` now also returns `catalog` (decision 13, additive); a chip label and *Change* on a mapping line open the catalogue values of the group. Rows 91 (SC-15 part) and 93 are closed by this row. | Resolved 28/12/2026. |
 | 106 | 011-m3-compare slice 1, Entry 37 (28/12/2026) | research.md R3 says a location named *Compare* gets the slug `compare-2`; tasks.md T003/T004 (and the build) refuse it with `SLUG_RESERVED` (409, *change the English name*). | Built as tasks.md: refused, no row written; SC-35 shows `admin.api.SLUG_RESERVED`. research.md not changed. | Open — Nguyễn Trần Nam to confirm refuse vs `compare-2`. |
+| 107 | 011-m3-compare slice 2, Entry 38 (28/12/2026) | SC-17 frames `84:6603` … `84:7820` are listed but not exported (*N1 pending*, decision 14). Built from `docs/screens/img/SC-17.png` and the tokens. Gaps from the mockup: the *+ Add location* slot is a button above the table, not a fourth table column (a column of empty cells would be read out by screen readers); *Download comparison PDF* (#11) is not built (decision 11, `docs/build/known-limitations.md`); *Set as primary / backup* (#10) comes in slice 3; the row 8 link to SC-18 comes in slice 4. | Built as described. | Open — designer to compare the `cmp-*` captures with the frames. |
+| 108 | 011-m3-compare slice 2, Entry 38 (28/12/2026) | research R4 row 6 says weather is *to verify* when `rainy_months` is *empty*. §3 row 6 (30/10/2026) and decision C2 say `[]` = none recorded (data present) and only `null` = no data. | Built with row 6 / C2: `[]` with a month not to avoid → *meets*; `null` → *to verify*. Tam Cốc (`rainy_months = []`) in March shows *meets* (test `compare-rows`). | Open — Nguyễn Trần Nam to confirm. |
+| 109 | 011-m3-compare slice 2, Entry 38 (28/12/2026) | The compare contract names the month `month=1..12`; SC-14 writes it as `shoot_month` (`use-filter-state.js`), and research R1 says the address carries the SC-14 query. | The API and SC-17 accept both (`shoot_month` first); the tray link writes `shoot_month`. | Resolved 28/12/2026 (additive). |
+| 110 | 011-m3-compare slice 2, Entry 38 (28/12/2026) | The compare contract has 422 `TOO_MANY_LOCATIONS`; tasks.md T019 wrote `TOO_MANY`. | Built and tested with the contract name `TOO_MANY_LOCATIONS`. | Resolved 28/12/2026. |
 
 ## 4. Agent mistakes worth remembering
 
