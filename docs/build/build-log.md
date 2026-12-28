@@ -604,6 +604,20 @@ did and what the humans decided.
 | Spec issues | §3 rows 113–117 |
 | Commit | `feat(M3): provincial readiness index and province page`. Not pushed |
 
+### Entry 41: 29/12/2026 Nam Tran — 011-m3-compare closed (polish, full offline run)
+
+| Field | Value |
+|---|---|
+| Path and agent | Claude Code (VS Code extension), `/speckit-implement` prompt of Nam Tran, branch `011-m3-compare`. Reviewer: **none yet** |
+| Commits | Plan `06f7bd8`, `8a815a8`, `d88563a`, `f63b424`; slice 1 `7f26128` (SC-15, FR-012); slice 2 `c541e5c` (compare, FR-016, FR-017); slice 3 `b0c2a8b` (shortlist, FR-018); slice 4 `c6c7de3` (provincial index, FR-019, FR-020); close `feat(M3): compare, provincial index, scene criteria change` (Nam Tran's message, used in place of the `docs(M3): close …` of tasks.md T072). Not pushed |
+| T067 | `tests/perf/m3-compare-timing.test.js` written, outside the `npm test` globs, skipped unless `RUN_PERF=1`; **not run** at Nam Tran's request (row M3C-N1). No time measured yet |
+| T068 commands and results | `npm test` 1509 tests: **1504 pass, 0 fail, 5 skipped**; `npm run build` OK; `npm run build:ci-check` OK (`/locations/compare`, `/provinces/[slug]`, `/provinces/method`, `/api/provinces/[slug]` in the route list); `check:i18n` complete; `check:ui` OK (equal to the baseline, not lowered); `npm run test:visual` alone after the build: first run 386 pass, **4 fail** (`part-locations-project`), 6 skipped, then after re-recording **390 pass, 0 fail, 6 skipped**; `start_feature.py --check` OK; `build_supabase.py --check` OK; seed generate + check PASS (50 tables, 463 rows); `load_check.py` SQLite PASS; `git status` shows no change under `data/`, `docs/spec/`, `docs/screens/` |
+| Reference images (approved by Nam Tran, 29/12/2026) | `part-locations-project` ×4 (`tests/visual/partners.spec.js`, old, from E3 batch 3): the SC-14 cards in the project workspace gained the *Compare* checkbox in slice 2, the page grew from 5356 to 5860 px at 360 px. Re-recorded with `--update-snapshots` on that test only; no test code changed. `loc-sc16-member-w768` still not re-recorded (§3 row 117) |
+| Tester | `docs/test/tester-backlog.md` M3C-22 (SC-004, T069) and M3C-23 (SC-001 timed, T070) added; M3C-N1 (T071) now lists `node scripts/seed-supabase.mjs --reset` and the optional T067 run. Open: M3C-01 … M3C-23 and M3C-N1, *assigned to Tester* / Nam Tran, not run |
+| Known limitations | `docs/build/known-limitations.md` row 1 still lists the comparison PDF (SC-17 #11) |
+| Review | `docs/design/review/011-m3-compare/PR.md` |
+| Spec issues | Open: §3 rows 106, 107, 108, 113, 114, 117 |
+
 ## 3. Spec issues found while building
 
 Every gap the build uncovers goes back to `docs/spec/` as an open question or a spec change. It
@@ -785,3 +799,4 @@ is never fixed silently in code.
 | Entry 37 | The agent's new contract test assumed the mock extractor maps *fishing village* to `village` without running it (it maps *waterside village* to `floating_village`). | The RED run: the case stayed red after the code. | Run the extractor on the sample text before writing an expected value. |
 | Entry 37 | The agent re-recorded 12 old SC-15 reference images before reading the tasks.md rule *an old reference image changes only with Nam Tran's approval*. | Self-check while writing the close-out. | Images restored from `HEAD`, approval asked, then re-recorded. Read the *Order rule* block of tasks.md before any `--update-snapshots`. |
 | Entry 40 | The new SC-18 guest capture first looked for *Not enough data yet* in `page.content()`; the page also carries the i18n dictionary for the client, so the text was always there and the test failed for the wrong reason. | The first run of `province.spec.js`. | Check what a guest can see in the rendered `main`, not in the whole document, when the page ships its messages. |
+| Entry 41 | Slice 2 turned the compare flag on and re-recorded only the SC-14/SC-16 captures of `locations.spec.js`; `partners.spec.js` also captures SC-14 (from a project) and was not run until the full close-out run, where its 4 images failed. | The full `npm run test:visual` of T068. | After a change that shows on a shared screen (a flag, a shared component), run the whole visual suite, not only the spec files of the slice. |

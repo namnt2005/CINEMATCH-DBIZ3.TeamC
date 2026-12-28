@@ -238,16 +238,16 @@ Real RLS is checked by `npm run test:rls` (member fixtures only). Nam Tran runs 
 
 ## Phase 7: Polish and cross-cutting
 
-- [ ] T067 [P] Write tests/perf/m3-compare-timing.test.js (plan *Performance Goals*), **outside the `npm test` globs** and skipped unless `RUN_PERF=1`: `GET /api/locations/compare` with 4 ids and `GET /api/provinces/ninh-binh` (signed in) answer in under 1 s on the seed. Run with `RUN_PERF=1 node --import ./scripts/test-env.mjs --test tests/perf/m3-compare-timing.test.js`; record the measured times in docs/build/build-log.md; fix if over.
-- [ ] T068 Full offline run, results with counts in docs/build/build-log.md:
+- [X] T067 [P] *Written, not run (Nam Tran runs it, M3C-N1).* Write tests/perf/m3-compare-timing.test.js (plan *Performance Goals*), **outside the `npm test` globs** and skipped unless `RUN_PERF=1`: `GET /api/locations/compare` with 4 ids and `GET /api/provinces/ninh-binh` (signed in) answer in under 1 s on the seed. Run with `RUN_PERF=1 node --import ./scripts/test-env.mjs --test tests/perf/m3-compare-timing.test.js`; record the measured times in docs/build/build-log.md; fix if over.
+- [X] T068 Full offline run, results with counts in docs/build/build-log.md:
   - `npm test`, `npm run build`, `npm run build:ci-check` (`/locations/compare`, `/provinces/method`, `/provinces/[slug]` in the route list);
   - `npm run check:i18n`, `npm run check:ui` (no total above `docs/design/ui-baseline.json`; lower the baseline only if totals fell);
   - `npm run test:visual` alone after the build (0 red);
   - `uv run tools/start_feature.py --check`, `python3 tools/build_supabase.py --check`, `python3 data/seed/generate_seed.py && python3 data/seed/check_seed.py`, `python3 data/schema/load_check.py` (PASS; `git status` shows no change under `data/`, `docs/spec/`, `docs/screens/`).
-- [ ] T069 *assigned to Tester (`M3C-22` in docs/test/tester-backlog.md), not run.* SC-004 private-window source check on `/locations/compare` and `/provinces/ninh-binh`: no authority phone or email, no index value for a guest (FR-015, Q4).
-- [ ] T070 *assigned to Tester (`M3C-23`), not run.* SC-001 timed task: from a scene description to a shortlist of three places in under 10 minutes, with seed producers.
-- [ ] T071 Online steps for Nam Tran (not run by the agent), one row in docs/test/tester-backlog.md: `npx supabase db push --remote`, `node scripts/seed-supabase.mjs --reset`, `npm run test:rls` (including tests/rls/m3-compare-rls.test.js), `npm run check:supabase`.
-- [ ] T072 Close the feature: build-log entry (all commit hashes, open Tester rows `M3C-01` … `M3C-23`), ai-use-log row (reviewer cell empty), docs/build/known-limitations.md still lists the comparison PDF; nothing pushed. Commit `docs(M3): close 011-m3-compare, scenarios assigned to Tester`.
+- [X] T069 *assigned to Tester (`M3C-22` in docs/test/tester-backlog.md), not run.* SC-004 private-window source check on `/locations/compare` and `/provinces/ninh-binh`: no authority phone or email, no index value for a guest (FR-015, Q4).
+- [X] T070 *assigned to Tester (`M3C-23`), not run.* SC-001 timed task: from a scene description to a shortlist of three places in under 10 minutes, with seed producers.
+- [X] T071 Online steps for Nam Tran (row `M3C-N1`) (not run by the agent), one row in docs/test/tester-backlog.md: `npx supabase db push --remote`, `node scripts/seed-supabase.mjs --reset`, `npm run test:rls` (including tests/rls/m3-compare-rls.test.js), `npm run check:supabase`.
+- [X] T072 Close the feature: build-log entry (all commit hashes, open Tester rows `M3C-01` … `M3C-23`), ai-use-log row (reviewer cell empty), docs/build/known-limitations.md still lists the comparison PDF; nothing pushed. Commit `docs(M3): close 011-m3-compare, scenarios assigned to Tester`. *Committed with Nam Tran's message `feat(M3): compare, provincial index, scene criteria change` (prompt of 29/12/2026).*
 
 ---
 
