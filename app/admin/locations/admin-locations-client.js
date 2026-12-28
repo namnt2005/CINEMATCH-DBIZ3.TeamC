@@ -195,7 +195,7 @@ export default function AdminLocationsClient({ provinces, staffName }) {
       if (!res.ok) {
         setBusy(false);
         if (res.status === 422) { setErrors(fieldErrors(t, res.data)); setBanner({ type: 'error', text: t('admin.banner.check_fields') }); }
-        else if (res.data.error === 'SLUG_TAKEN') { setErrors({ name_en: t('admin.api.SLUG_TAKEN') }); setBanner({ type: 'error', text: t('admin.api.SLUG_TAKEN') }); }
+        else if (['SLUG_TAKEN', 'SLUG_RESERVED'].includes(res.data.error)) { const key = `admin.api.${res.data.error}`; setErrors({ name_en: t(key) }); setBanner({ type: 'error', text: t(key) }); }
         else setBanner({ type: 'error', text: t('admin.banner.save_failed') });
         return;
       }

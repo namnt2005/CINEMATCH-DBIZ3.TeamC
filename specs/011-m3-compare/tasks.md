@@ -61,12 +61,12 @@ Real RLS is checked by `npm run test:rls` (member fixtures only). Nam Tran runs 
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the starting point in docs/build/build-log.md (new entry *011-m3-compare start*):
+- [X] T001 Record the starting point in docs/build/build-log.md (new entry *011-m3-compare start*):
   - `uv run tools/start_feature.py --check` (expected OK);
   - `npm test` (pass / fail / skip counts);
   - `npm run check:ui` (U1–U5 totals) and `npm run check:i18n`;
   - `git status` clean except `specs/011-m3-compare/tasks.md`.
-- [ ] T002 [P] Confirm the touch points still match plan.md and note any drift in the same build-log entry: `app/locations/feature-flags.js` (`COMPARE_AND_SHORTLIST = false`), `app/locations/locations-client.js` (lines using the flag), `app/locations/match/match-view.js` (`extractionChips`, `withoutChips`), `lib/catalog/validator.js` (`getSceneCatalog`), `lib/db/provinces.js` (only `listProvinces`, which stays unchanged), `lib/db/client.js` (where `v_project_readiness` is created), latest migration `supabase/migrations/20261222000200_m10_reports_bucket.sql`.
+- [X] T002 [P] Confirm the touch points still match plan.md and note any drift in the same build-log entry: `app/locations/feature-flags.js` (`COMPARE_AND_SHORTLIST = false`), `app/locations/locations-client.js` (lines using the flag), `app/locations/match/match-view.js` (`extractionChips`, `withoutChips`), `lib/catalog/validator.js` (`getSceneCatalog`), `lib/db/provinces.js` (only `listProvinces`, which stays unchanged), `lib/db/client.js` (where `v_project_readiness` is created), latest migration `supabase/migrations/20261222000200_m10_reports_bucket.sql`.
 
 ---
 
@@ -76,10 +76,10 @@ Real RLS is checked by `npm run test:rls` (member fixtures only). Nam Tran runs 
 
 ### Tests first (RED)
 
-- [ ] T003 [P] Write tests/unit/m3-reserved-slug.test.js (R3, FR-016): creating or renaming a location whose slug would be `compare` is refused with `SLUG_RESERVED` (409) in both twins of `lib/db/admin-locations.js`; no seed slug is `compare` (read from the location seed CSV). Run: RED.
+- [X] T003 [P] Write tests/unit/m3-reserved-slug.test.js (R3, FR-016): creating or renaming a location whose slug would be `compare` is refused with `SLUG_RESERVED` (409) in both twins of `lib/db/admin-locations.js`; no seed slug is `compare` (read from the location seed CSV). Run: RED.
 ### Code
 
-- [ ] T004 Add the reserved-slug check (`RESERVED_SLUGS = ['compare']`) in lib/db/admin-locations.js, used by lib/db/sqlite/admin-locations.js and lib/db/supabase/admin-locations.js before the `SLUG_TAKEN` check. Turns T003 green. `npm test` green.
+- [X] T004 Add the reserved-slug check (`RESERVED_SLUGS = ['compare']`) in lib/db/admin-locations.js, used by lib/db/sqlite/admin-locations.js and lib/db/supabase/admin-locations.js before the `SLUG_TAKEN` check. Turns T003 green. `npm test` green.
 
 ---
 
@@ -91,23 +91,23 @@ Real RLS is checked by `npm run test:rls` (member fixtures only). Nam Tran runs 
 
 ### Tests first (RED)
 
-- [ ] T005 [P] [US1] Write tests/contracts/extract-scene-catalog.test.js (contract extract-scene-catalog, FR-012, decision 13): `POST /api/locations/extract-scene` answers the existing fields unchanged plus `catalog` with `version`, `scene_types`, `era`, `crowd_scale` (the `crew_capacity` values), `time_of_day`, each equal to `config/scene-catalog.json` read in the test; the same with the mock provider and with the fallback (`LLM_PROVIDER=gemini`, no key). Run: RED.
-- [ ] T006 [P] [US1] Write tests/unit/catalog-for-client.test.js (FR-012): `catalogForClient()` from lib/catalog/validator.js returns exactly the four groups and the version, no synonyms and no province mergers. Run: RED.
-- [ ] T007 [P] [US1] Write tests/unit/match-change-chip.test.js (FR-012, SR-092, SR-093): new pure helpers in app/locations/match/match-view.js:
+- [X] T005 [P] [US1] Write tests/contracts/extract-scene-catalog.test.js (contract extract-scene-catalog, FR-012, decision 13): `POST /api/locations/extract-scene` answers the existing fields unchanged plus `catalog` with `version`, `scene_types`, `era`, `crowd_scale` (the `crew_capacity` values), `time_of_day`, each equal to `config/scene-catalog.json` read in the test; the same with the mock provider and with the fallback (`LLM_PROVIDER=gemini`, no key). Run: RED.
+- [X] T006 [P] [US1] Write tests/unit/catalog-for-client.test.js (FR-012): `catalogForClient()` from lib/catalog/validator.js returns exactly the four groups and the version, no synonyms and no province mergers. Run: RED.
+- [X] T007 [P] [US1] Write tests/unit/match-change-chip.test.js (FR-012, SR-092, SR-093): new pure helpers in app/locations/match/match-view.js:
   - `changeChip(attributes, group, from, to, catalog)` replaces the value only when `to` is in `catalog[group]`, else returns the attributes unchanged with `refused: 'not_in_catalog'`;
   - a changed value that came from a synonym keeps its mapping line with `changed_by_user: true` (never dropped);
   - `extractionChips` of the changed attributes is what SC-14 receives (SR-092). Run: RED.
 
 ### Code
 
-- [ ] T008 [US1] Add `catalogForClient()` to lib/catalog/validator.js (FR-012). Turns T006 green.
-- [ ] T009 [US1] Add `catalog: catalogForClient()` to the answer of app/api/locations/extract-scene/route.js, additive only (FR-012, contract). Turns T005 green.
-- [ ] T010 [US1] Add `changeChip` and the `changed_by_user` mapping flag to app/locations/match/match-view.js, leaving `extractionChips` and `withoutChips` behaviour unchanged (FR-012). Turns T007 green.
-- [ ] T011 [US1] SC-15 interactions 3 and 5 in app/locations/match/page.js (screen rules 1–5): a chip opens a `select` with the catalogue values of its group; *Change* on the mapping line opens the same choice; the line then reads *… → value (changed by you)*; announced through the existing live region. Keys `match.change.*` in lib/i18n/vi.json and lib/i18n/en.json.
-- [ ] T012 [US1] Capture SC-15 *Edited criteria* (after a chip change and after *Change*; no data written) at 4 widths in a new file tests/visual/match-edit.spec.js (screen rules 6–7). Second run passes.
-- [ ] T013 [US1] `npm run check:ui`: new code counts 0 in U1–U5, no total rises.
-- [ ] T014 [US1] `npm run check:i18n`: vi and en complete.
-- [ ] T015 [US1] Close the slice: `npm test` green with no RED test left (no test of a later slice exists yet); build-log entry with the commit hash and the §3 rows for SC-15 gaps (decision 14); ai-use-log row; quickstart Slice 1 steps 1–5 written as `M3C-01` … `M3C-03` in docs/test/tester-backlog.md, *assigned to Tester*, not run. Commit `feat(M3): SC-15 change a criterion from the catalogue`.
+- [X] T008 [US1] Add `catalogForClient()` to lib/catalog/validator.js (FR-012). Turns T006 green.
+- [X] T009 [US1] Add `catalog: catalogForClient()` to the answer of app/api/locations/extract-scene/route.js, additive only (FR-012, contract). Turns T005 green.
+- [X] T010 [US1] Add `changeChip` and the `changed_by_user` mapping flag to app/locations/match/match-view.js, leaving `extractionChips` and `withoutChips` behaviour unchanged (FR-012). Turns T007 green.
+- [X] T011 [US1] SC-15 interactions 3 and 5 in app/locations/match/page.js (screen rules 1–5): a chip opens a `select` with the catalogue values of its group; *Change* on the mapping line opens the same choice; the line then reads *… → value (changed by you)*; announced through the existing live region. Keys `match.change.*` in lib/i18n/vi.json and lib/i18n/en.json.
+- [X] T012 [US1] Capture SC-15 *Edited criteria* (after a chip change and after *Change*; no data written) at 4 widths in a new file tests/visual/match-edit.spec.js (screen rules 6–7). Second run passes.
+- [X] T013 [US1] `npm run check:ui`: new code counts 0 in U1–U5, no total rises.
+- [X] T014 [US1] `npm run check:i18n`: vi and en complete.
+- [X] T015 [US1] Close the slice: `npm test` green with no RED test left (no test of a later slice exists yet); build-log entry with the commit hash and the §3 rows for SC-15 gaps (decision 14); ai-use-log row; quickstart Slice 1 steps 1–5 written as `M3C-01` … `M3C-03` in docs/test/tester-backlog.md, *assigned to Tester*, not run. Commit `feat(M3): SC-15 change a criterion from the catalogue`.
 
 ---
 

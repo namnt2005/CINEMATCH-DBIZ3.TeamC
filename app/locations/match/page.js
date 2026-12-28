@@ -4,6 +4,8 @@
 // Look: Light v4 tokens and app/components/ui/. States of the frames: 01 Describe empty, 02 Describe sample,
 // 03 Extracting, 04 Confirm criteria, 05 Network retry (only when Gemini and the rule-based extractor both fail,
 // X-10), 06 Fallback confirmation, 07 No understood attributes, 08 Edited criteria.
+// Interactions 3 and 5 (specs/011-m3-compare): a chip label, or *Change* on a mapping line, opens the catalogue
+// values of the same group; only those values can be chosen (FR-012, SR-092, SR-093). Nothing is written.
 import React, { useState } from 'react';
 import {
   DEFAULT_SHOOT_MONTH,
@@ -13,7 +15,11 @@ import {
   searchQuery,
   extractionChips,
   extractorLabel,
-  withoutChips
+  withoutChips,
+  chipOptions,
+  changeChip,
+  mappingLines,
+  valueLabel
 } from './match-view.js';
 import { useT } from '../../../lib/i18n/client.js';
 import PageHeader from '../../components/ui/page-header.js';
@@ -23,6 +29,8 @@ import Button from '../../components/ui/button.js';
 import Chip from '../../components/ui/chip.js';
 import Notice from '../../components/ui/notice.js';
 import FilterDropdown from '../../components/ui/filter-dropdown.js';
+import Dialog from '../../components/ui/dialog.js';
+import Select from '../../components/ui/select.js';
 import EmptyState from '../../components/ui/empty-state.js';
 import ErrorState from '../../components/ui/error-state.js';
 import LoadingState from '../../components/ui/loading-state.js';
@@ -37,6 +45,10 @@ export default function SceneMatchPage() {
   const [error, setError] = useState(null);
   const [shootMonth, setShootMonth] = useState(DEFAULT_SHOOT_MONTH);
   const [removed, setRemoved] = useState([]);
+  // The chip being changed ({ kind, value, label }) and the value picked in the dialog
+  const [editing, setEditing] = useState(null);
+  const [choice, setChoice] = useState('');
+  const [announce, setAnnounce] = useState('');
 
   const handleAnalyze = async () => {
     if (!description || description.trim().length < 10) {
@@ -62,6 +74,7 @@ export default function SceneMatchPage() {
       const data = await res.json();
       setExtractedData(data);
       setRemoved([]);
+      setAnnounce('');
       // BR-003: a description without a month leaves the field empty, even after an earlier one had a month
       setShootMonth(monthFromExtraction(data));
     } catch (err) {
@@ -73,6 +86,23 @@ export default function SceneMatchPage() {
 
   const edited = withoutChips(extractedData, removed);
   const chips = extractedData ? extractionChips(edited, t) : [];
+
+  const catalog = extractedData?.catalog;
+  const lines = extractedData ? mappingLines(edited) : [];
+
+  const openChange = (chip) => { setEditing(chip); setChoice(chip.value); };
+
+  const applyChange = () => {
+    if (!editing) return;
+    const { extraction, refused } = changeChip(extractedData, { kind: editing.kind, from: editing.value, to: choice }, catalog);
+    setEditing(null);
+    if (refused) return;
+    setExtractedData(extraction);
+    // A value the user removed earlier and now picks again is shown again
+    const key = editing.kind === 'scene' || editing.kind === 'time' ? `${editing.kind}-${choice}` : editing.kind;
+    setRemoved(r => r.filter(k => k !== key));
+    setAnnounce(t('match.change.done', { value: valueLabel(editing.kind, choice, t) }));
+  };
 
   const handleSearch = () => {
     if (!edited || !edited.attributes || chips.length === 0) return;
@@ -124,9 +154,25 @@ export default function SceneMatchPage() {
               ) : null}
 
               {/* Mapped synonyms, announced (SC-15 §8) */}
-              {extractedData.mapped_synonyms && extractedData.mapped_synonyms.length > 0 ? (
+              {lines.length > 0 ? (
                 <Notice tone="warning" role="status" title={t('match.synonyms')}>
-                  {extractedData.mapped_synonyms.map(m => t('match.synonym_item', { original: m.original, mapped: m.mapped })).join('; ')}
+                  <ul className={styles.mappingList}>
+                    {lines.map(line => (
+                      <li key={line.key} className={styles.mappingLine}>
+                        <span>
+                          {t('match.synonym_item', { original: line.original, mapped: valueLabel('scene', line.mapped, t) })}
+                          {line.changed_by_user ? ` ${t('match.change.by_you')}` : ''}
+                        </span>
+                        {catalog ? (
+                          <Button variant="text" size="small" aria-haspopup="dialog"
+                            aria-label={t('match.change.line_label', { original: line.original })}
+                            onClick={() => openChange({ ...line.chip, label: line.original })}>
+                            {t('match.change.button')}
+                          </Button>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
                 </Notice>
               ) : null}
 
@@ -137,10 +183,15 @@ export default function SceneMatchPage() {
                 <div className={styles.chips}>
                   {chips.map(chip => (
                     <Chip key={chip.key} label={chip.label} removeLabel={t('match.chip.remove', { label: chip.label })}
-                      onRemove={() => setRemoved(r => [...r, chip.key])} />
+                      onRemove={() => setRemoved(r => [...r, chip.key])}
+                      onEdit={catalog ? () => openChange(chip) : undefined}
+                      editLabel={t('match.change.chip_label', { label: chip.label })} />
                   ))}
                 </div>
               )}
+
+              {/* The result of a change, read by screen readers (SC-15 §8) */}
+              <p role="status" className="visually-hidden">{announce}</p>
 
               <FilterDropdown id="shoot-month" label={t('match.month_label')}
                 value={shootMonth === null ? '' : String(shootMonth)}
@@ -154,6 +205,17 @@ export default function SceneMatchPage() {
           )}
         </Panel>
       </div>
+
+      <Dialog open={editing !== null} onClose={() => setEditing(null)} onConfirm={applyChange}
+        title={t('match.change.title', { label: editing?.label || '' })}
+        confirmLabel={t('match.change.apply')} cancelLabel={t('ui.cancel')}>
+        {editing ? (
+          <Select id="change-value" label={t('match.change.label')} value={choice}
+            onChange={(e) => setChoice(e.target.value)}
+            options={chipOptions(editing, catalog, t).map(o => ({ value: o.value, label: o.label }))} />
+        ) : null}
+        <p className={styles.small}>{t('match.change.hint')}</p>
+      </Dialog>
     </main>
   );
 }

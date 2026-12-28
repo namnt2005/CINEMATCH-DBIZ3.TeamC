@@ -30,9 +30,9 @@ Feature: `011-m3-compare` · [plan.md](plan.md) · [contracts/](contracts/) · [
 
 | # | Step | Expected |
 |---|---|---|
-| 1 | `/locations/match`: paste *A fishing village at dawn, 1970s, about 30 extras* → *Analyse description* | chips for village, dawn, 1970s, 15–50; the mapping line *"fishing village" → village* with *Change* (announced by `aria-live`) |
+| 1 | `/locations/match`: paste *A fishing village at dawn, 1970s, about 30 extras* → *Analyse description* | chips for floating village, dawn, 1970s, 15–50 (rule-based extractor, `LLM_PROVIDER=mock`); the mapping line *"waterside village" → floating village* with *Change* (announced by `aria-live`) |
 | 2 | Tap the chip *1970s* → choose *Postwar 1975–2000* | the chip shows the new value; only catalogue values were offered |
-| 3 | *Change* on the mapping line → choose *Floating village* | the chip changes; the line reads *… → floating village (changed by you)* and stays visible |
+| 3 | *Change* on the mapping line → choose *Village* | the chip changes; the line reads *… → village (changed by you)* and stays visible |
 | 4 | *Find matching locations* | SC-14 searches with exactly the chips shown (SR-092) |
 | 5 | Repeat with the model off (`LLM_PROVIDER=gemini` without a key) | fallback notice; chips still editable (spec edge case) |
 

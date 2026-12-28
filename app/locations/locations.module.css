@@ -26,6 +26,8 @@
 .panelTitle { margin: 0; font-family: var(--font-serif); font-size: var(--fs-section-title); font-weight: var(--font-weight-bold); line-height: var(--lh-serif); color: var(--color-navy); }
 .muted { margin: 0; font-size: var(--fs-control); color: var(--color-muted); }
 .small { margin: 0; font-size: var(--fs-small); color: var(--color-muted); }
+.mappingList { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-8); }
+.mappingLine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); }
 .placeholderRows { display: grid; gap: var(--space-8); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; }
 @media (max-width: 767px) {
