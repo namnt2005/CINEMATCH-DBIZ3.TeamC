@@ -40,3 +40,15 @@ export function readinessText(t, cell, locale = 'en') {
   const value = new Intl.NumberFormat(locale === 'vi' ? 'vi-VN' : 'en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(cell.index);
   return { value, note: cell.small_sample ? t('compare.readiness.small_sample') : '' };
 }
+
+/**
+ * SC-17 #10 *Set as primary* / *Set as backup* (decision 9, research R7): owner and edit members set; a view member
+ * sees the buttons disabled with the reason; a guest gets the sign-in link that keeps ids, the query and project=;
+ * a member without project= first chooses one of their projects.
+ */
+export function setAction({ signedIn, permission = null, projectId = null, slugs = [], query = {} } = {}) {
+  if (!signedIn) return { kind: 'login', href: `/login?next=${encodeURIComponent(compareHref(slugs, query, projectId))}` };
+  if (!projectId) return { kind: 'choose' };
+  if (permission === 'owner' || permission === 'edit') return { kind: 'set', disabled: false };
+  return { kind: 'set', disabled: true, reason: 'compare.set.view_only' };
+}

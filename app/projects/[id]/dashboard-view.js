@@ -42,7 +42,9 @@ export function gaugeCards(row, labels, projectId = null) {
       action: row ? row[`${gauge}_action`] ?? null : null,
       // M0 §3 edge case (H1): the module has not reported — — with "not calculated yet"
       notReported: Boolean(row) && row[`${gauge}_action`] === 'not_reported',
-      button: BUTTONS[gauge](projectId)
+      button: BUTTONS[gauge](projectId),
+      // FR-018 (specs/011-m3-compare): a separate link to the project's shortlist comparison once it has rows
+      ...(gauge === 'locations' ? { compareHref: projectId && score !== null && score > 0 ? `/locations/compare?project=${projectId}` : null } : {})
     };
   });
 }

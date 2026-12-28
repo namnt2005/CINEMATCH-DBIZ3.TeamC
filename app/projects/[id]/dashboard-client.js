@@ -44,6 +44,7 @@ function GaugeCard({ card, row, documentTypes }) {
           </p>
         ) : null}
         {card.button.href ? <a href={card.button.href} className={styles.link}>{t(card.button.label)}</a> : null}
+        {card.compareHref ? <a href={card.compareHref} className={styles.link}>{t('dashboard.compare_shortlist')}</a> : null}
         {card.button.phase2 ? <Badge tone="neutral" label={t('dashboard.phase2')} className={styles.badgeStart} /> : null}
       </div>
     </li>

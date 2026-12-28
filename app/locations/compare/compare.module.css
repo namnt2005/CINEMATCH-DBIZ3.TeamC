@@ -20,6 +20,8 @@
 .name:hover { text-decoration: underline; text-underline-offset: var(--underline-offset); }
 .name:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .province { font-size: var(--fs-small); color: var(--color-muted); }
+.setButtons { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.choose { max-width: 24rem; }
 .unpublished { font-size: var(--fs-small); font-weight: var(--font-weight-bold); color: var(--color-danger); }
 .score { font-size: var(--fs-section-title); font-weight: var(--font-weight-bold); color: var(--color-navy); }
 .scoreLabel { font-size: var(--fs-small); font-weight: var(--font-weight-regular); color: var(--color-teal); }

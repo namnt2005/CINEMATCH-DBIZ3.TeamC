@@ -54,7 +54,7 @@ Feature: `011-m3-compare` · [plan.md](plan.md) · [contracts/](contracts/) · [
 | # | Step | Expected |
 |---|---|---|
 | 1 | As a guest on SC-17, *Set as primary* | sign-in page; after sign-in the same comparison opens again (`next=` keeps `ids`, query and `project=`) |
-| 2 | Lena Park, `project=<The Last Ferry>`: *Set as primary* on Tràng An | green strip *Tràng An set as primary location*; SC-12 *Locations* gauge rises (US-4 Scenario 2) |
+| 2 | Lena Park, comparison of Tràng An and Tam Cốc, *Save to project* → *Monsoon Signal* (no shortlist yet): *Set as primary* on Tràng An | green strip *Tràng An set as primary location*; SC-12 *Locations* gauge rises from 0 to 75 (US-4 Scenario 2). *The Last Ferry* already has Tràng An as primary (build-log §3 row 111) |
 | 3 | *Set as primary* on another location | the new one primary; the strip names the previous primary as now backup (decision 8) |
 | 4 | Daniel Okafor (`view`) on *Rice and Salt* | buttons disabled with the reason; the API answers 403 |
 | 5 | SC-12 *Locations* gauge → SC-17 with `project=` | the project's shortlist compared; *Cửa Vạn* (unpublished backup of *Quiet Harbour Blues*) shows *No longer published* (BR-008) |

@@ -575,6 +575,20 @@ did and what the humans decided.
 | Spec issues | §3 rows 107–110 |
 | Commit | `feat(M3): compare up to four locations`. Not pushed |
 
+### Entry 39: 29/12/2026 Nam Tran — 011-m3-compare slice 3, shortlist primary and backup from the comparison (US-4 Scenario 2)
+
+| Field | Value |
+|---|---|
+| Path and agent | Claude Code (VS Code extension), `/speckit-implement` prompt of Nam Tran, branch `011-m3-compare`. Entry 38 was committed as `c541e5c`. Reviewer: **none yet** |
+| RED | T032–T036: 25 tests, 22 failed, 1 skipped (PGlite), 2 passed at once (characterisation: the seed has Cửa Vạn unpublished on the Quiet Harbour shortlist; `dashboard-view` keeps its action). T036 (`tests/rls/m3-compare-rls.test.js`) is online only, written, not run |
+| Code | Migration `supabase/migrations/20261223000100_m3_compare_province.sql`: `public.app_set_shortlist` (SECURITY DEFINER, `search_path ''`, one primary, update rather than duplicate, returns `locations_score` from `app.project_readiness`); `lib/db/shortlist.js` + sqlite twin (one transaction, same rules and codes) + supabase twin (RPC); `GET`/`POST /api/projects/[id]/shortlist` (no `DELETE`); project mode of `GET /api/locations/compare` (`project=`: 401 guest, 404 `PROJECT_NOT_FOUND`, shortlist columns with `shortlist_role`, unpublished kept with `published: false`, `context.project`); `setAction` in `compare-view.js`; SC-17 set buttons, role badges, success strip naming the demoted primary, *Save to project* select, view-only reason, sign-in links for guests; SC-12 *Locations* card link *Compare the shortlist* when `locations_score > 0`; 24 keys (`compare.set.*`, `compare.context.project`, `dashboard.compare_shortlist`) in vi and en |
+| PGlite | `@electric-sql/pglite` 0.6.4 installed in a scratch folder (not a dependency): `M3_PGLITE=<path> node --test tests/unit/m3-migration-shortlist.test.js` **6 of 6 pass** (the function runs on the seed: primary, demote, view refused) |
+| Reference images (approved by Nam Tran, 29/12/2026) | SC-12 gained *Compare the shortlist* on The Last Ferry's *Locations* card: `proj-sc12-default` ×4; SC-17 columns gained the set buttons (sign-in links for a guest): `cmp-sc17-default`, `cmp-sc17-full`, `cmp-sc17-too-many` ×4 each — 16 images re-recorded with `--update-snapshots` on those 4 tests only; no test code changed. New: `cmp-sc17-project-owner`, `cmp-sc17-project-view`, `cmp-sc17-choose` ×4 (12 images) and a guest sign-in-link test. `compare` + `projects` + `locations` + `match-edit`: 104 of 104, twice. No capture writes the shortlist |
+| Commands and results | `npm test` 1472 tests: **1468 pass, 0 fail, 4 skipped** (the 3 old ones and the PGlite case without `M3_PGLITE`); `npm run build` OK; `check:ui` OK (no total rises); `check:i18n` complete |
+| Tester | `docs/test/tester-backlog.md` M3C-10 … M3C-14, *assigned to Tester*, not run; M3C-15 for Nam Tran (`db push --remote`, reseed, `test:rls`, `check:supabase`) |
+| Spec issues | §3 rows 111–112 |
+| Commit | `feat(M3): shortlist primary and backup from the comparison`. Not pushed |
+
 ## 3. Spec issues found while building
 
 Every gap the build uncovers goes back to `docs/spec/` as an open question or a spec change. It
@@ -692,6 +706,8 @@ is never fixed silently in code.
 | 108 | 011-m3-compare slice 2, Entry 38 (28/12/2026) | research R4 row 6 says weather is *to verify* when `rainy_months` is *empty*. §3 row 6 (30/10/2026) and decision C2 say `[]` = none recorded (data present) and only `null` = no data. | Built with row 6 / C2: `[]` with a month not to avoid → *meets*; `null` → *to verify*. Tam Cốc (`rainy_months = []`) in March shows *meets* (test `compare-rows`). | Open — Nguyễn Trần Nam to confirm. |
 | 109 | 011-m3-compare slice 2, Entry 38 (28/12/2026) | The compare contract names the month `month=1..12`; SC-14 writes it as `shoot_month` (`use-filter-state.js`), and research R1 says the address carries the SC-14 query. | The API and SC-17 accept both (`shoot_month` first); the tray link writes `shoot_month`. | Resolved 28/12/2026 (additive). |
 | 110 | 011-m3-compare slice 2, Entry 38 (28/12/2026) | The compare contract has 422 `TOO_MANY_LOCATIONS`; tasks.md T019 wrote `TOO_MANY`. | Built and tested with the contract name `TOO_MANY_LOCATIONS`. | Resolved 28/12/2026. |
+| 111 | 011-m3-compare slice 3, Entry 39 (29/12/2026) | quickstart Slice 3 step 2 sets Tràng An as primary of *The Last Ferry*, but the seed already has Tràng An as its primary (and the gauge at 100), so nothing would rise. | quickstart step 2 and tester row M3C-11 use *Monsoon Signal* (no shortlist, gauge 0 → 75), reached through *Save to project* (R7). | Resolved 29/12/2026. |
+| 112 | 011-m3-compare slice 3, Entry 39 (29/12/2026) | The compare contract lists `context.project` as `{ id, title }`; SC-17 also needs the caller's permission to enable or disable the set buttons (decision 9). | `context.project` also carries `permission` (additive; members only). | Resolved 29/12/2026 (additive). |
 
 ## 4. Agent mistakes worth remembering
 
