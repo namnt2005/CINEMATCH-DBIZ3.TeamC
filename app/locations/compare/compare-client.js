@@ -218,6 +218,7 @@ export default function CompareClient({ ids = '', query = {}, projectId = null, 
                         <td key={data.columns[i].slug}>
                           <span className={styles.index}>{r.value}</span>
                           {r.note ? <span className={styles.note}>{r.note}</span> : null}
+                          {cell.href ? <a href={cell.href} className={styles.readinessLink}>{t('compare.readiness.open')}</a> : null}
                         </td>
                       );
                     }

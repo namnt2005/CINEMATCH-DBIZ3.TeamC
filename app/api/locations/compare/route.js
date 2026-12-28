@@ -6,6 +6,7 @@ import { MAX_COMPARE } from '../../../../lib/locations/basket.js';
 import { getSession } from '../../../../lib/auth/session.js';
 import { apiMessage } from '../../../../lib/i18n/index.js';
 import { isUuid } from '../../../../lib/api/projects.js';
+import { provinceReadinessMap } from '../../../../lib/db/provinces.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,7 +64,9 @@ export async function GET(req) {
       dropped = ids.filter((s) => !found.has(s)).map((slug) => ({ slug, reason: 'not_found' }));
     }
 
-    const table = buildComparison(locations, queryFrom(params), {}, session.isAuthenticated);
+    // Row 8 (FR-017, FR-019, Q4): the province index from v_province_readiness, read for signed-in callers only
+    const readiness = session.isAuthenticated ? await provinceReadinessMap(locations.map((l) => l.province_id)) : {};
+    const table = buildComparison(locations, queryFrom(params), readiness, session.isAuthenticated);
     const context = {};
     if (project) context.project = project.project;
     if (table.query.shoot_month) context.shoot_month = table.query.shoot_month;

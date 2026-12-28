@@ -1,0 +1,33 @@
+/* SC-18 Provincial readiness index — Light v4 tokens (specs/011-m3-compare R13; mockup docs/screens/img/SC-18.png). */
+.page { width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--space-32) var(--content-gutter) var(--space-48); display: grid; gap: var(--space-24); min-width: 0; }
+.guest { display: grid; gap: var(--space-16); max-width: 40rem; }
+.top, .bottom { display: grid; gap: var(--space-16); min-width: 0; align-items: start; }
+.side { display: grid; gap: var(--space-16); align-content: start; min-width: 0; }
+.panelTitle { margin: 0 0 var(--space-12); font-size: var(--fs-control); font-weight: var(--font-weight-bold); color: var(--color-navy); }
+.index { text-align: center; border-color: var(--color-navy); }
+.value { margin: 0; font-family: var(--font-serif); font-size: calc(var(--fs-page-title) * 2); font-weight: var(--font-weight-bold); line-height: var(--lh-serif); color: var(--color-navy); }
+.outOf { font-family: var(--font-sans); font-size: var(--fs-body); font-weight: var(--font-weight-regular); color: var(--color-muted); }
+.note { margin: var(--space-4) 0 0; font-weight: var(--font-weight-bold); color: var(--color-body); }
+.small { margin: var(--space-8) 0 0; font-size: var(--fs-small); color: var(--color-muted); }
+.muted { font-size: var(--fs-small); color: var(--color-muted); }
+.list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-8); font-size: var(--fs-control); }
+.peer { display: flex; justify-content: space-between; gap: var(--space-12); }
+.peerValue { font-weight: var(--font-weight-bold); color: var(--color-navy); }
+.sample { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-8); }
+.components { min-width: 0; }
+.link { color: var(--color-teal); text-decoration: none; }
+.link:hover { text-decoration: underline; text-underline-offset: var(--underline-offset); }
+.link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+
+@media (min-width: 1024px) {
+  .top { grid-template-columns: 1fr 2fr 1fr; }
+  .bottom { grid-template-columns: 3fr 2fr; }
+}
+
+/* /provinces/method */
+.method { display: grid; gap: var(--space-16); max-width: 48rem; }
+.method h2 { margin: 0; font-size: var(--fs-section-title); color: var(--color-navy); }
+.method p { margin: 0; color: var(--color-body); }
+.componentList { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-12); }
+.componentItem { display: grid; gap: var(--space-4); }
+.componentName { font-weight: var(--font-weight-bold); color: var(--color-navy); }

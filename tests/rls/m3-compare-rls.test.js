@@ -1,4 +1,5 @@
-// Online checks of M3 compare and shortlist on cinematch-dev (specs/011-m3-compare T036; FR-018, decisions 8–10).
+// Online checks of M3 compare and shortlist on cinematch-dev (specs/011-m3-compare T036; FR-018, decisions 8–10) and of
+// v_province_readiness (T050; FR-019, BR-007, Q4, decision 3).
 // NOT part of `npm test`. Run: npm run test:rls (= node --env-file=.env --test tests/rls/*.test.js), by Nam Tran,
 // after `npx supabase db push` of 20261223000100_m3_compare_province.sql and the reseed. Member fixtures only: two
 // member accounts made with the admin API (no email is sent), removed afterwards with the secret key; the next
@@ -104,5 +105,19 @@ describe('M3 shortlist rights on cinematch-dev (npm run test:rls, T036)', () => 
     assert.ok(del.error || (del.data ?? []).length === 0, 'no row deleted');
     const { data } = await admin.from('project_shortlist').select('role').eq('project_id', a.projectId);
     assert.equal(data.length, 2);
+  });
+
+  // T050 (FR-019, BR-007, Q4, decision 3): the province view is granted to authenticated only
+  test('Q4 / decision 3: a guest (publishable key, no session) reads no row of v_province_readiness', async () => {
+    const guest = createClient(URL, PUBLISHABLE, options);
+    const { data, error } = await guest.from('v_province_readiness').select('province_id, readiness_index');
+    assert.ok(error || (data ?? []).length === 0, `a guest read ${data?.length} rows`);
+  });
+
+  test('FR-019: a signed-in member reads 34 rows, each with its sample sizes', async () => {
+    const { data, error } = await b.client.from('v_province_readiness').select('province_id, c1_n, c2_n, c3_n, c4_n, components_used, readiness_index');
+    assert.equal(error, null, error?.message);
+    assert.equal(data.length, 34);
+    for (const row of data) for (const k of ['c1_n', 'c2_n', 'c3_n', 'c4_n']) assert.ok(Number.isInteger(Number(row[k])), `${k} present`);
   });
 });

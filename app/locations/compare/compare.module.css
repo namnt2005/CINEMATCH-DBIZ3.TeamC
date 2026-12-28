@@ -37,3 +37,4 @@
 .index { display: block; font-weight: var(--font-weight-bold); color: var(--color-navy); }
 
 .legend { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-20); font-size: var(--fs-small); color: var(--color-muted); }
+.readinessLink { display: block; margin-top: var(--space-4); font-size: var(--fs-small); color: var(--color-teal); text-underline-offset: var(--underline-offset); }
