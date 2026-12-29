@@ -68,6 +68,7 @@ test('live fix 4: SC-14 passes the photo and its credit to the card; the card an
   const card = fs.readFileSync('app/components/ui/location-card.js', 'utf8');
   assert.match(card, /styles\.credit/);
   assert.match(card, /onError=/); // a photo that cannot load falls back to the "No approved photo yet" frame
+  assert.match(card, /showImage && loaded && credit/); // the credit belongs to a photo on screen
   const photo = fs.readFileSync('app/locations/[slug]/location-photo.js', 'utf8');
   assert.match(photo, /photoCredit\(t, image\.usage_right\)/);
 });

@@ -4,8 +4,8 @@
 // Score come from the data through props; the whole card is one link to the location page.
 // subtitle: the name in the other language; placeholder: the "No approved photo yet" frame when there is no
 // photo; actions: buttons kept above the card link (SC-14 compare and shortlist, behind a flag for now).
-// credit: the small line under the photo ("Ảnh: <usage_right>", live fix 4); a photo that cannot load falls back to
-// the placeholder frame and drops its credit.
+// credit: the small line under the photo ("Ảnh: <usage_right>", live fix 4), shown once the photo has loaded; a photo
+// that cannot load falls back to the placeholder frame and drops its credit.
 import { useEffect, useRef, useState } from 'react';
 import Icon from './icons.js';
 import styles from './location-card.module.css';
@@ -26,18 +26,20 @@ export default function LocationCard({
   const compact = density === 'compact';
   const imgRef = useRef(null);
   const [failed, setFailed] = useState(false);
-  // A server-rendered <img> may fail before React attaches onError (as SC-16 location-photo.js)
+  const [loaded, setLoaded] = useState(false);
+  // A server-rendered <img> may load or fail before React attaches its handlers (as SC-16 location-photo.js)
   useEffect(() => {
     const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth === 0) setFailed(true);
+    if (img && img.complete) (img.naturalWidth === 0 ? setFailed : setLoaded)(true);
   }, [image?.src]);
   const showImage = image && !compact && !failed;
   return (
     <article className={cx(styles.card, styles[density], className)} aria-current={density === 'selected' ? 'true' : undefined}>
       {showImage ? (
-        <img ref={imgRef} className={styles.image} src={image.src} alt={image.alt} loading="lazy" onError={() => setFailed(true)} />
+        <img ref={imgRef} className={styles.image} src={image.src} alt={image.alt} loading="lazy"
+          onLoad={() => setLoaded(true)} onError={() => setFailed(true)} />
       ) : null}
-      {showImage && credit ? <p className={styles.credit}>{credit}</p> : null}
+      {showImage && loaded && credit ? <p className={styles.credit}>{credit}</p> : null}
       {!showImage && placeholder && !compact ? (
         <div className={styles.placeholder}><Icon name="photo" /><span>{placeholder}</span></div>
       ) : null}
