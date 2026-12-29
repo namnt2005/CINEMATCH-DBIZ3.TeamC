@@ -1,4 +1,5 @@
 import { extractScene } from '../../../../lib/extraction/index.js';
+import { catalogForClient } from '../../../../lib/catalog/validator.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,8 @@ export async function POST(req) {
 
     const extraction = await extractScene(description.trim());
 
-    return Response.json(extraction, { status: 200 });
+    // Additive (specs/011-m3-compare contracts/extract-scene-catalog.contract.md): the values SC-15 may offer
+    return Response.json({ ...extraction, catalog: catalogForClient() }, { status: 200 });
   } catch (err) {
     return Response.json(
       { error: 'Invalid JSON request payload', details: err.message },

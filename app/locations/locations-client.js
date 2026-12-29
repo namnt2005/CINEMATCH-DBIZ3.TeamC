@@ -4,11 +4,17 @@
 // Every filter is kept in the page URL (use-filter-state.js). Look: Light v4 tokens and app/components/ui/.
 // States: Default, Filters open (below 1024 px), Loading, Empty, Error. Opened from a project (project=, X-05) it sits
 // in the project workspace (page.js) and keeps project= in the URL and on its links.
+// Behind COMPARE_AND_SHORTLIST (specs/011-m3-compare R12): a *Compare* checkbox per card (#9) and the tray (#12,
+// *Comparing n / 4*, *View comparison*); a fifth location is refused with a notice (FR-016, spec edge case).
 import React, { useState, useEffect } from 'react';
 import { deserializeFilterState, serializeFilterState } from './use-filter-state.js';
 import { useT } from '../../lib/i18n/client.js';
 import { availabilityText, reasonText, sceneLabel } from './labels.js';
 import { COMPARE_AND_SHORTLIST } from './feature-flags.js';
+import { add as addToBasket, remove as removeFromBasket, read as readBasket, write as writeBasket, MAX_COMPARE } from '../../lib/locations/basket.js';
+import { compareHref } from './compare/compare-view.js';
+import Checkbox from '../components/ui/checkbox.js';
+import Notice from '../components/ui/notice.js';
 import PageHeader from '../components/ui/page-header.js';
 import Button from '../components/ui/button.js';
 import SearchField from '../components/ui/search-field.js';
@@ -37,6 +43,28 @@ export default function LocationsClient({ projectId = null, inWorkspace = false 
     crew_size: '',
     shoot_month: null
   });
+  const [basket, setBasket] = useState([]);
+  const [refused, setRefused] = useState(false);
+
+  // The basket lives in sessionStorage (R1): read once in the browser
+  useEffect(() => {
+    if (COMPARE_AND_SHORTLIST && typeof window !== 'undefined') setBasket(readBasket(window.sessionStorage));
+  }, []);
+
+  const toggleCompare = (slug, checked) => {
+    const current = readBasket(window.sessionStorage);
+    if (!checked) {
+      const next = removeFromBasket(current, slug);
+      writeBasket(window.sessionStorage, next);
+      setBasket(next);
+      setRefused(false);
+      return;
+    }
+    const { slugs, refused: why } = addToBasket(current, slug);
+    writeBasket(window.sessionStorage, slugs);
+    setBasket(slugs);
+    setRefused(why === 'max');
+  };
 
   // Load filters from URL on mount
   useEffect(() => {
@@ -133,10 +161,8 @@ export default function LocationsClient({ projectId = null, inWorkspace = false 
                   reasons={(loc.match_reason_codes || []).map(code => reasonText(t, code))}
                   placeholder={t('detail.no_photos')}
                   actions={COMPARE_AND_SHORTLIST ? (
-                    <>
-                      <Button variant="outline" size="small">{t('search.compare')}</Button>
-                      <Button variant="outline" size="small">{t('search.shortlist')}</Button>
-                    </>
+                    <Checkbox id={`compare-${loc.slug}`} label={t('search.compare')} checked={basket.includes(loc.slug)}
+                      onChange={(e) => toggleCompare(loc.slug, e.target.checked)} />
                   ) : null}
                 />
               </li>
@@ -144,6 +170,18 @@ export default function LocationsClient({ projectId = null, inWorkspace = false 
           </ul>
         </section>
       )}
+
+      {COMPARE_AND_SHORTLIST && basket.length > 0 ? (
+        <div className={styles.tray} aria-label={t('compare.tray.label')} role="region">
+          <p className={styles.count}>{t('compare.tray.count', { count: basket.length, max: MAX_COMPARE })}</p>
+          <div role="status" className={styles.trayNotice}>
+            {refused ? <Notice tone="warning" role="none">{t('compare.tray.max')}</Notice> : null}
+          </div>
+          <Button href={compareHref(basket, filters, projectId)} icon="arrow" size="small" disabled={basket.length < 2}>
+            {t('compare.tray.view')}
+          </Button>
+        </div>
+      ) : null}
     </Root>
   );
 }

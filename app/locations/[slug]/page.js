@@ -9,7 +9,11 @@ import { noDataLabel, nightShootingLabel, rainyMonthsLabel, monthsToAvoidLabel }
 import LocationMap from '../../components/map/location-map.js';
 import LocationPhoto from './location-photo.js';
 import InterestButton from './interest-button.js';
+import AddToCompare from './add-to-compare.js';
+import { COMPARE_AND_SHORTLIST } from '../feature-flags.js';
 import { listProjects } from '../../../lib/db/projects.js';
+import { provinceReadinessMap } from '../../../lib/db/provinces.js';
+import { indexText, provincePageHref } from '../../provinces/[slug]/province-view.js';
 import Breadcrumb from '../../components/ui/breadcrumb.js';
 import StatusBadge from '../../components/ui/status-badge.js';
 import Chip from '../../components/ui/chip.js';
@@ -50,7 +54,8 @@ function FactBlock({ title, facts, noData }) {
 /**
  * SC-16 Location detail — header, scene types, availability, approved photos (F-M3-13),
  * Logistics (#8), Seasons and permits (#9), the local authority contact (#10)
- * and the mini map with nearby locations (#12). The province index (#11) is not built yet.
+ * the provincial readiness block (#11, signed-in only: specs/011-m3-compare R9, Q4) and the mini map with nearby
+ * locations (#12).
  * Look: Light v4 tokens and app/components/ui/. States: Default, Loading (loading.js), Error (error.js),
  * NotFound (not-found.js), contact Guest / Member / Pending / Denied / Contact fetch error, photo error,
  * with or without coordinates, season data present or "no data yet".
@@ -86,6 +91,10 @@ export default async function LocationDetailPage({ params }) {
   const myProjects = signedIn
     ? ((await listProjects(session).catch(() => ({ projects: [] }))).projects || []).map(p => ({ project_id: p.project_id, project_name: p.project_name, permission: p.permission, stage: p.stage }))
     : [];
+  // SC-16 #11 (SR-112, Q4): the same values as SC-18, read only for a signed-in user, so a guest page holds no index
+  const provinceIndex = signedIn
+    ? (await provinceReadinessMap([location.province.province_id]).catch(() => ({})))[location.province.province_id] ?? null
+    : null;
   const hasCoordinates = Number.isFinite(location.coordinates?.lat) && Number.isFinite(location.coordinates?.lng);
   const contactTitle = t('location.contact.title');
 
@@ -133,7 +142,7 @@ export default async function LocationDetailPage({ params }) {
     <main className={styles.page}>
       <Breadcrumb label={t('ui.breadcrumb')} items={[
         { label: t('search.title'), href: '/locations' },
-        { label: location.province.name },
+        { label: location.province.name, href: provincePageHref(location.province.slug, signedIn) },
         { label: location.name_en }
       ]} />
 
@@ -150,6 +159,8 @@ export default async function LocationDetailPage({ params }) {
           {['vfda_staff', 'admin'].includes(session.role) ? null : (
             <InterestButton locationId={location.location_id} signedIn={signedIn} projects={myProjects} loginHref={loginHref} />
           )}
+          {/* SC-16 #13, behind the flag (specs/011-m3-compare R12) */}
+          {COMPARE_AND_SHORTLIST ? <AddToCompare slug={location.slug} /> : null}
         </div>
         {location.availability ? <StatusBadge status={location.availability} label={t(`availability.${location.availability}`)} /> : null}
       </header>
@@ -194,6 +205,22 @@ export default async function LocationDetailPage({ params }) {
 
         {/* Local authority contact (SC-16 #10) */}
         {contactBlock}
+
+        {/* Provincial readiness (SC-16 #11), signed-in only */}
+        {provinceIndex ? (
+          <MetadataCard
+            title={t('province.index')}
+            missingText={NO_DATA}
+            rows={[
+              { label: location.province.name, value: <>
+                <strong>{indexText(provinceIndex.index, locale)}</strong>
+                {provinceIndex.index === null ? <span className={styles.small}> · {t('province.not_enough')}</span> : null}
+              </> },
+              { label: t('province.components'), value: [t('province.used', { k: provinceIndex.components_used }), provinceIndex.small_sample ? t('province.small_sample') : null].filter(Boolean).join(' · ') },
+              { label: t('compare.readiness.open'), value: <a href={`/provinces/${provinceIndex.slug}`} className={styles.link}>{location.province.name}</a> }
+            ]}
+          />
+        ) : null}
       </div>
 
       {/* Mini map + nearby published locations within 30 km (SC-16 #12, F-M3-14) */}

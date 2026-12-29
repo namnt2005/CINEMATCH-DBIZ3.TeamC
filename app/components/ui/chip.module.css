@@ -49,7 +49,22 @@ span.chip { cursor: default; }
 
 .remove:hover { background: var(--color-sand); }
 
+/* SC-15: the label of a removable chip opens the catalogue choice */
+.edit {
+  min-height: var(--space-24);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: var(--underline-offset);
+  cursor: pointer;
+}
+
 .chip:focus-visible,
+.edit:focus-visible,
 .remove:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);

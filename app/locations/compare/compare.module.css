@@ -1,0 +1,40 @@
+/* SC-17 Location comparison — Light v4 tokens (specs/011-m3-compare R13). */
+.page { width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--space-32) var(--content-gutter) var(--space-48); display: grid; gap: var(--space-24); min-width: 0; }
+.stack { display: grid; gap: var(--space-16); min-width: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-12); justify-content: flex-end; }
+
+/* SR-185: the table scrolls in its own frame; the criteria column stays pinned on the left */
+.frame { position: relative; overflow-x: auto; min-width: 0; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); }
+.frame:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-control); color: var(--color-body); }
+.table th, .table td { padding: var(--space-12) var(--space-16); text-align: left; vertical-align: top; border-bottom: var(--border-width) solid var(--color-border); }
+.table tbody tr:last-child > * { border-bottom: 0; }
+.criteria { position: sticky; left: 0; z-index: 1; min-width: 9rem; max-width: 12rem; background: var(--color-paper); color: var(--color-navy); font-weight: var(--font-weight-bold); border-right: var(--border-width) solid var(--color-border); }
+.location { min-width: 12rem; font-weight: var(--font-weight-regular); }
+.location > * { display: block; }
+.location > * + * { margin-top: var(--space-4); }
+
+.photo, .photoMissing { width: 100%; height: 8rem; border-radius: var(--radius-card); object-fit: cover; }
+.photoMissing { display: flex; align-items: center; justify-content: center; background: var(--color-sand); color: var(--color-muted); }
+.name { font-family: var(--font-serif); font-size: var(--fs-body); font-weight: var(--font-weight-bold); line-height: var(--lh-serif); color: var(--color-navy); text-decoration: none; overflow-wrap: anywhere; }
+.name:hover { text-decoration: underline; text-underline-offset: var(--underline-offset); }
+.name:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.province { font-size: var(--fs-small); color: var(--color-muted); }
+.setButtons { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.choose { max-width: 24rem; }
+.unpublished { font-size: var(--fs-small); font-weight: var(--font-weight-bold); color: var(--color-danger); }
+.score { font-size: var(--fs-section-title); font-weight: var(--font-weight-bold); color: var(--color-navy); }
+.scoreLabel { font-size: var(--fs-small); font-weight: var(--font-weight-regular); color: var(--color-teal); }
+
+/* SC-17 #7: symbol and word, readable in black and white */
+.symbol { margin-right: var(--space-4); font-weight: var(--font-weight-bold); }
+.meets { color: var(--color-success); }
+.caution { color: var(--color-warning); }
+.to_verify { color: var(--color-danger); }
+.verify { color: var(--color-danger); font-style: italic; margin-right: var(--space-4); }
+.meets .note, .caution .note { color: var(--color-body); }
+.note { font-size: var(--fs-small); color: var(--color-muted); }
+.index { display: block; font-weight: var(--font-weight-bold); color: var(--color-navy); }
+
+.legend { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-20); font-size: var(--fs-small); color: var(--color-muted); }
+.readinessLink { display: block; margin-top: var(--space-4); font-size: var(--fs-small); color: var(--color-teal); text-underline-offset: var(--underline-offset); }
