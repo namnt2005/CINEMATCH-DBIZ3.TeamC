@@ -77,7 +77,7 @@ export default function SiteHeader({ state }) {
       closeKey={pathname}
       menuOpenLabel={t('ui.menu.open')}
       menuCloseLabel={t('ui.menu.close')}
-      brand={<Logo layout="full" size="small" wordmark={t('frame.brand')} href="/locations" />}
+      brand={<Logo layout="full" size="small" wordmark={t('frame.brand')} label={t('header.home')} href="/" />}
       tools={<LanguageSwitch />}
       nav={<HeaderNav label={t('header.nav')} items={navItems(state, t)} pathname={pathname} />}
       actions={actions}

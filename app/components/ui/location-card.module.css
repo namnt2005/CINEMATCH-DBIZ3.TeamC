@@ -28,6 +28,14 @@
   background: var(--color-sand);
 }
 
+.credit {
+  margin: 0;
+  padding: var(--space-4) var(--space-16) 0;
+  font-size: var(--fs-caption);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
 .body {
   display: grid;
   gap: var(--space-12);

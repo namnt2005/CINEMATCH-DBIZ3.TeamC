@@ -19,7 +19,7 @@ function Mark() {
 /**
  * @param {{ layout?: 'full'|'mark'|'full-inverse'|'mark-inverse', size?: 'regular'|'small', wordmark?: string,
  *           label?: string, href?: string, className?: string }} props
- * wordmark: the brand text (from the dictionary). label: accessible name when only the mark shows.
+ * wordmark: the brand text (from the dictionary). label: accessible name when only the mark shows, or of the link.
  */
 export default function Logo({ layout = 'full', size = 'regular', wordmark, label, href, className }) {
   const inverse = layout.endsWith('inverse');
@@ -32,7 +32,9 @@ export default function Logo({ layout = 'full', size = 'regular', wordmark, labe
   );
   const props = {
     className: cx(styles.logo, styles[size], inverse && styles.inverse, className),
-    ...(!full || !wordmark ? { 'aria-label': label || wordmark, role: href ? undefined : 'img' } : {})
+    // A link with an explicit label is named by it, wordmark or not (the header logo: "CINEMATCH — home")
+    ...(href && label ? { 'aria-label': label }
+      : !full || !wordmark ? { 'aria-label': label || wordmark, role: href ? undefined : 'img' } : {})
   };
   return href ? <a href={href} {...props}>{content}</a> : <span {...props}>{content}</span>;
 }
