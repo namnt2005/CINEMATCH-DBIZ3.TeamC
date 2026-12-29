@@ -10,3 +10,19 @@ export function reasonText(t, { key, vars = {} }) {
   if (vars.crew) values.crew = t(`crew.${vars.crew}`);
   return t(key, values);
 }
+
+/**
+ * Live fix 1 (29/12/2026): the SC-14 score needs something to match against — a scene description (its scene types)
+ * or a criterion in the URL (crew size, shooting month, province, region). The name search (q) only narrows the list.
+ */
+export function hasMatchCriteria(filters = {}) {
+  return Boolean(
+    (Array.isArray(filters.scene_types) && filters.scene_types.length) ||
+    filters.crew_size || filters.shoot_month ||
+    (Array.isArray(filters.provinces) && filters.provinces.length) || filters.region
+  );
+}
+
+/** "x% match" on an SC-14 card, or null (no "%") when the URL has no criterion yet. */
+export const scoreText = (t, filters, score) =>
+  hasMatchCriteria(filters) && score !== null && score !== undefined ? t('search.score', { score }) : null;

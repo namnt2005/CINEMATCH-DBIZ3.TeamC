@@ -1,6 +1,7 @@
 'use client';
 // SC-14 Location suggestions (/locations): search box, crew and month filters, the scene types chosen on SC-15 as
-// removable chips, result cards with score, availability and the reasons they match (SC-002, BR-002).
+// removable chips, result cards with score, availability and the reasons they match (SC-002, BR-002). The score shows
+// only when the URL has a scene description or a criterion (labels.js hasMatchCriteria, live fix 1).
 // Every filter is kept in the page URL (use-filter-state.js). Look: Light v4 tokens and app/components/ui/.
 // States: Default, Filters open (below 1024 px), Loading, Empty, Error. Opened from a project (project=, X-05) it sits
 // in the project workspace (page.js) and keeps project= in the URL and on its links.
@@ -9,7 +10,7 @@
 import React, { useState, useEffect } from 'react';
 import { deserializeFilterState, serializeFilterState } from './use-filter-state.js';
 import { useT } from '../../lib/i18n/client.js';
-import { availabilityText, reasonText, sceneLabel } from './labels.js';
+import { availabilityText, reasonText, sceneLabel, scoreText } from './labels.js';
 import { COMPARE_AND_SHORTLIST } from './feature-flags.js';
 import { add as addToBasket, remove as removeFromBasket, read as readBasket, write as writeBasket, MAX_COMPARE } from '../../lib/locations/basket.js';
 import { compareHref } from './compare/compare-view.js';
@@ -155,7 +156,7 @@ export default function LocationsClient({ projectId = null, inWorkspace = false 
                   subtitleLang="vi"
                   province={loc.province_name}
                   href={withProject(`/locations/${loc.slug}`, projectId)}
-                  score={t('search.score', { score: loc.score })}
+                  score={scoreText(t, filters, loc.score)}
                   status={loc.availability ? <StatusBadge status={loc.availability} label={availabilityText(t, loc.availability)} /> : null}
                   reasonsLabel={t('search.why')}
                   reasons={(loc.match_reason_codes || []).map(code => reasonText(t, code))}
