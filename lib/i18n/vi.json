@@ -241,6 +241,7 @@
   "detail.permit.high": "Cao",
   "detail.permit.low": "Thấp",
   "detail.permit.medium": "Trung bình",
+  "photo.credit": "Ảnh: {credit}",
   "detail.photo.alt": "Ảnh {name}",
   "detail.photo.missing": "Ảnh minh hoạ chưa có",
   "detail.photo.source": "Nguồn:",

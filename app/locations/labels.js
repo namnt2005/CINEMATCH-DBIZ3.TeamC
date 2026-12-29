@@ -26,3 +26,7 @@ export function hasMatchCriteria(filters = {}) {
 /** "x% match" on an SC-14 card, or null (no "%") when the URL has no criterion yet. */
 export const scoreText = (t, filters, score) =>
   hasMatchCriteria(filters) && score !== null && score !== undefined ? t('search.score', { score }) : null;
+
+/** The small credit line under a photo: "Ảnh: <usage_right>" as written (licence + author, CC BY / BY-SA; live fix 4). */
+export const photoCredit = (t, usageRight) =>
+  usageRight && String(usageRight).trim() ? t('photo.credit', { credit: String(usageRight).trim() }) : null;

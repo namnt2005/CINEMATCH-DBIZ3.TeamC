@@ -10,7 +10,7 @@
 import React, { useState, useEffect } from 'react';
 import { deserializeFilterState, serializeFilterState } from './use-filter-state.js';
 import { useT } from '../../lib/i18n/client.js';
-import { availabilityText, reasonText, sceneLabel, scoreText } from './labels.js';
+import { availabilityText, reasonText, sceneLabel, scoreText, photoCredit } from './labels.js';
 import { COMPARE_AND_SHORTLIST } from './feature-flags.js';
 import { add as addToBasket, remove as removeFromBasket, read as readBasket, write as writeBasket, MAX_COMPARE } from '../../lib/locations/basket.js';
 import { compareHref } from './compare/compare-view.js';
@@ -160,6 +160,8 @@ export default function LocationsClient({ projectId = null, inWorkspace = false 
                   status={loc.availability ? <StatusBadge status={loc.availability} label={availabilityText(t, loc.availability)} /> : null}
                   reasonsLabel={t('search.why')}
                   reasons={(loc.match_reason_codes || []).map(code => reasonText(t, code))}
+                  image={loc.photo ? { src: loc.photo.image_url, alt: t('detail.photo.alt', { name: loc.name_en }) } : undefined}
+                  credit={loc.photo ? photoCredit(t, loc.photo.usage_right) : null}
                   placeholder={t('detail.no_photos')}
                   actions={COMPARE_AND_SHORTLIST ? (
                     <Checkbox id={`compare-${loc.slug}`} label={t('search.compare')} checked={basket.includes(loc.slug)}

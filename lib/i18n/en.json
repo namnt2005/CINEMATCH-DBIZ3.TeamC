@@ -241,6 +241,7 @@
   "detail.permit.high": "High",
   "detail.permit.low": "Low",
   "detail.permit.medium": "Medium",
+  "photo.credit": "Photo: {credit}",
   "detail.photo.alt": "Photo of {name}",
   "detail.photo.missing": "Photo not available",
   "detail.photo.source": "Source:",

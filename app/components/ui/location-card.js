@@ -1,8 +1,12 @@
+'use client';
 // Location Card — Figma "CINEMATCH / Light v4 / Location Card" (19:2076): Density = Default | Selected | Compact
 // (Compact 400 × 240); 768/390 per "Responsive Location Card" (21:16978). Texts Name, Province, Reason, Missing,
 // Score come from the data through props; the whole card is one link to the location page.
 // subtitle: the name in the other language; placeholder: the "No approved photo yet" frame when there is no
 // photo; actions: buttons kept above the card link (SC-14 compare and shortlist, behind a flag for now).
+// credit: the small line under the photo ("Ảnh: <usage_right>", live fix 4); a photo that cannot load falls back to
+// the placeholder frame and drops its credit.
+import { useEffect, useRef, useState } from 'react';
 import Icon from './icons.js';
 import styles from './location-card.module.css';
 import { cx } from './cx.js';
@@ -11,18 +15,30 @@ import { cx } from './cx.js';
  * @param {{ density?: 'default'|'selected'|'compact', name: string, province?: string, reasons?: string[],
  *           reasonsLabel?: string, missing?: string[], missingLabel?: string, score?: string, scoreLabel?: string,
  *           status?: React.ReactNode, image?: {src: string, alt: string}, href?: string, headingLevel?: 2|3|4,
- *           subtitle?: string, subtitleLang?: string, placeholder?: string, actions?: React.ReactNode, className?: string }} props
+ *           subtitle?: string, subtitleLang?: string, placeholder?: string, actions?: React.ReactNode, className?: string,
+ *           credit?: string }} props
  */
 export default function LocationCard({
   density = 'default', name, province, reasons = [], reasonsLabel, missing = [], missingLabel, score, scoreLabel,
-  status, image, href, headingLevel = 3, subtitle, subtitleLang, placeholder, actions, className
+  status, image, href, headingLevel = 3, subtitle, subtitleLang, placeholder, actions, className, credit
 }) {
   const Heading = `h${headingLevel}`;
   const compact = density === 'compact';
+  const imgRef = useRef(null);
+  const [failed, setFailed] = useState(false);
+  // A server-rendered <img> may fail before React attaches onError (as SC-16 location-photo.js)
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) setFailed(true);
+  }, [image?.src]);
+  const showImage = image && !compact && !failed;
   return (
     <article className={cx(styles.card, styles[density], className)} aria-current={density === 'selected' ? 'true' : undefined}>
-      {image && !compact ? <img className={styles.image} src={image.src} alt={image.alt} loading="lazy" /> : null}
-      {!image && placeholder && !compact ? (
+      {showImage ? (
+        <img ref={imgRef} className={styles.image} src={image.src} alt={image.alt} loading="lazy" onError={() => setFailed(true)} />
+      ) : null}
+      {showImage && credit ? <p className={styles.credit}>{credit}</p> : null}
+      {!showImage && placeholder && !compact ? (
         <div className={styles.placeholder}><Icon name="photo" /><span>{placeholder}</span></div>
       ) : null}
       <div className={styles.body}>

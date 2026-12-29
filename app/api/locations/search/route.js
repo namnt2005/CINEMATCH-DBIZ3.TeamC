@@ -1,4 +1,5 @@
 import { searchLocations } from '../../../../lib/db/search.js';
+import { getFirstApprovedPhotos } from '../../../../lib/db/locations.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,9 @@ export async function GET(req) {
     // Execute search with deterministic scoring
     const scoredResults = await searchLocations(criteria);
 
+    // The first approved photo of each card, with its usage right for the credit line (SC-14 #5, live fix 4)
+    const photos = await getFirstApprovedPhotos(scoredResults.map(item => item.location_id));
+
     // Format output cards matching API contract
     const results = scoredResults.map(item => {
       const loc = item.location;
@@ -52,7 +56,8 @@ export async function GET(req) {
         match_reason_codes: item.match_reason_codes,
         crew_capacity: loc.crew_capacity,
         availability: loc.availability,
-        permit_complexity: loc.permit_complexity
+        permit_complexity: loc.permit_complexity,
+        photo: photos.get(item.location_id) ?? null
       };
     });
 
